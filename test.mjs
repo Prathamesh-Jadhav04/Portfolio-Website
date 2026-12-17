@@ -374,3 +374,61 @@ for(const gesture of [[40,0,120],[80,74,200],[130,20,1000],[0,200,220]])assert.e
 assert.match(home,/aria-keyshortcuts="\/"/)
 assert.match(home,/class="readingLine"/)
 console.log('Passed navigation progress, easing, search shortcut and swipe thresholds')
+
+const discoveryBuild=await build({entryPoints:['src/discovery.ts'],bundle:true,platform:'node',format:'esm',write:false})
+const discovery=await import('data:text/javascript;base64,'+Buffer.from(discoveryBuild.outputFiles[0].contents).toString('base64'))
+assert.deepEqual(discovery.parseStack('SQL,garbage,Java,SQL'),['Java','SQL'])
+assert.deepEqual(discovery.readPair('canteen,reader'),['canteen','reader'])
+for(const invalid of [null,'reader,reader','reader,foo','a,b,c','__proto__,reader'])assert.deepEqual(discovery.readPair(invalid),['causal','nuro'])
+assert.ok(discovery.techMatch(1,'Spring Boot')&&discovery.techMatch(1,'Java'))
+assert.ok(discovery.matches(0,'Minimal Reader','RSS javascript'))
+assert.equal(discovery.matches(0,'Minimal Reader','java'),false)
+const projectCard=await (await serve('/?project=reader')).text()
+assert.match(projectCard,/<meta property="og:title" content="Minimal Reader/)
+assert.match(projectCard,/<title>Minimal Reader/)
+assert.equal(await (await serve('/?project=__proto__')).text(),home)
+assert.equal(await (await serve('/?project=%3Cscript%3E')).text(),home)
+assert.equal((await serve('/?project=reader',{method:'HEAD'})).body,null)
+console.log('Passed combined filters, comparison URL validation and project previews')
+
+const manifest16=await (await serve('/manifest.webmanifest')).json()
+assert.equal(manifest16.display,'standalone')
+assert.match(home,/rel="manifest"/)
+for(const image of manifest16.icons){
+ const buf=Buffer.from(await (await serve(image.src)).arrayBuffer())
+ assert.equal(buf.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+ assert.equal(buf.readUInt32BE(16)+'x'+buf.readUInt32BE(20),image.sizes)
+}
+for(const item of manifest16.shortcuts)assert.equal((await serve(item.url)).status,200)
+const robots16=await (await serve('/robots.txt')).text()
+assert.match(robots16,/sitemap.xml/)
+const map16=await (await serve('/sitemap.xml')).text()
+assert.doesNotMatch(map16,/admin|api\//)
+const noteLinks=[...home.matchAll(/href="(\/notes\/[^"]+)"/g)].map(m=>m[1])
+assert.equal(new Set(noteLinks).size,3)
+for(const link of noteLinks){
+ assert.ok(map16.includes(link))
+ const article=await serve(link)
+ assert.equal(article.status,200)
+ assert.match(article.headers.get('Content-Security-Policy'),/object-src 'none'/)
+ const content=await article.text()
+ const json=JSON.parse(content.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])
+ assert.ok(json.mainEntityOfPage.endsWith(link))
+ assert.equal(json['@type'],'Article')
+ assert.ok(content.includes('<h1>'+json.headline+'</h1>'))
+ assert.ok(noteLinks.some(dest=>dest!==link&&content.includes('href="'+dest+'"')))
+ assert.match(content,/href="\/\?project=/)
+}
+assert.equal((await serve('/notes/missing')).status,404)
+assert.equal(shell.match(/<article><h3>/g).length,33)
+const offlineItems=['Reader JavaScript RSS','Java Spring Boot','JavaScript React'].map(innerText=>({innerText}))
+const result16={}
+let onSearch16
+const finder16={value:'reader rss',addEventListener:(_,fn)=>{onSearch16=fn}}
+runInNewContext(scripts.at(-2)[1],{document:{querySelector:q=>q==='output'?result16:finder16,querySelectorAll:()=>offlineItems}})
+for(const [phrase,count] of [['reader rss',1],['java',1],['zzz',0],['',3]]){
+ finder16.value=phrase
+ onSearch16()
+ assert.equal(offlineItems.filter(item=>!item.hidden).length,count)
+}
+console.log('Passed offline search, installation assets, engineering notes and sitemap')
