@@ -3,6 +3,8 @@ import {BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizonta
 
 import {external} from './links'
 import Sound from './Sound'
+import Commands from './Commands'
+import type {Appearance} from './appearance'
 import Art from './Art'
 import Skyline from './Skyline'
 const projects=[
@@ -108,7 +110,9 @@ const categories=[
  ['Food & dining',1,'#ffe0c3'],['Reading',0,'#ceefdf'],['E-commerce',2,'#cfeaff'],
  ['Healthcare',4,'#e0d9ff'],['Workplace',3,'#ffdae1'],['Journaling',5,'#ffe9a6']
 ] as const
-export function Projects({children}:{children:React.ReactNode}){
+export function Projects({children,theme,commands,dismiss}:{
+ children:React.ReactNode;theme:Appearance;commands:boolean;dismiss:()=>void
+}){
  const [view,setView]=useState(initial),[filters,showFilters]=useState(false)
  const [saved,save]=useState<string[]>([]),[message,notify]=useState('')
  const {query,scope,list,alpha,current}=view
@@ -141,6 +145,29 @@ export function Projects({children}:{children:React.ReactNode}){
  function close(){
   if(history.state?.gallery)history.back()
   else update({current:-1})
+ }
+ function navigate(section:string){
+  const gallery=section==='saved'||section==='projects'
+  const id=gallery?'projects':section
+  dialog.current?.close()
+  const url=new URL(location.href)
+  url.searchParams.delete('project')
+  if(gallery){
+   url.searchParams.delete('q')
+   if(section==='saved')url.searchParams.set('scope','Saved')
+   else url.searchParams.delete('scope')
+  }
+  url.hash=id
+  if(project)history.replaceState(null,'',url)
+  else if(location.href!==url.href)history.pushState(null,'',url)
+  setView(readURL())
+  requestAnimationFrame(()=>{
+   const node=document.getElementById(id)
+   if(!node)return
+   node.tabIndex=-1
+   node.focus({preventScroll:true})
+   node.scrollIntoView({block:'start'})
+  })
  }
  function bookmark(id:string){
   const already=saved.includes(id)
@@ -220,5 +247,8 @@ export function Projects({children}:{children:React.ReactNode}){
   {categories.map(([label,index,color],i)=><button key={label} aria-haspopup="dialog" aria-label={label+' · '+titles[index]} onClick={()=>update({...initial,current:index},true)}>
    <span style={{backgroundColor:color}}><Art index={i}/></span>{label}
   </button>)}
- </nav></>
+ </nav>
+ {commands&&<Commands theme={theme} dismiss={dismiss} navigate={navigate} projects={projects}
+  openProject={index=>update({...initial,current:index},!project)}/>}
+ </>
 }

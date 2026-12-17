@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Check,Download,Github,Mail,Menu,X,Pause,Play,CodeXml,Layers,Database,Wrench,MapPin,GraduationCap} from 'lucide-react'
+import {useAppearance,type Appearance} from './appearance'
+import {Moon,Sun,Search} from 'lucide-react'
 import Contact from './Contact'
 import {Projects} from './Work'
 import {external,github,resume} from './links'
@@ -14,14 +16,21 @@ const skills=[
 function Brand(){
  return <a href="#home" aria-label="Prathamesh Jadhav home" className="brand">Prathu<span>.</span></a>
 }
-function Header(){
+function Header({theme,show}:{theme:Appearance,show:()=>void}){
  const [open,setOpen]=useState(false)
  const trigger=useRef<HTMLButtonElement>(null)
  return <header className="wrap" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false)}}>
   <Brand/>
   <button ref={trigger} aria-controls="nav" aria-expanded={open} aria-label="Toggle navigation" className="icon hamburger" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
   <nav aria-label="Main" id="nav" className={open?'open':''}>{navigation.map(n=><a key={n} onClick={()=>setOpen(false)} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
-  <div className="account"><a href={github} {...external} aria-label="Visit GitHub profile"><Github/><span>GitHub</span></a>
+  <div className="account">
+   <button className="launcher" aria-label="Open command palette" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Search commands and projects" onClick={()=>{setOpen(false);show()}}>
+    <Search aria-hidden="true"/><kbd>{theme.mac?'⌘ K':'Ctrl K'}</kbd>
+   </button>
+   <button className="icon themeButton" onClick={()=>{setOpen(false);theme.toggle()}} aria-label={theme.dark?'Switch to light mode':'Switch to dark mode'} title={theme.dark?'Light mode':'Dark mode'}>
+    <Sun aria-hidden="true"/><Moon aria-hidden="true"/>
+   </button>
+   <a className="githubLink" href={github} {...external} aria-label="Visit GitHub profile"><Github/><span>GitHub</span></a>
    <a className="btn primary" href={resume} download><Download/>Résumé</a></div>
  </header>
 }
@@ -76,10 +85,23 @@ function About(){
  </section>
 }
 export default function App(){
+ const theme=useAppearance()
+ const [commands,setCommands]=useState(false)
+ useEffect(()=>{
+  function shortcut(event:KeyboardEvent){
+   if(event.isComposing||event.defaultPrevented||event.altKey||event.shiftKey)return
+   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+    event.preventDefault()
+    if(!event.repeat)setCommands(open=>!open)
+   }
+  }
+  document.addEventListener('keydown',shortcut)
+  return ()=>document.removeEventListener('keydown',shortcut)
+ },[])
  return <div id="home">
   <a className="skip" href="#projects">Skip to projects</a>
-  <Header/>
-  <main><Hero/><Projects><About/><Contact/></Projects></main>
+  <Header theme={theme} show={()=>setCommands(true)}/>
+  <main><Hero/><Projects theme={theme} commands={commands} dismiss={()=>setCommands(false)}><About/><Contact/></Projects></main>
   <footer className="wrap">
    <div className="footnav"><Brand/><nav aria-label="Footer">{navigation.map(n=><a key={n} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
    <div className="links"><a aria-label="GitHub profile" href={github} {...external}><Github/></a><a href="#contact" aria-label="Message me"><Mail/></a></div></div>

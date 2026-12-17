@@ -1,3 +1,4 @@
+import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
@@ -10,6 +11,27 @@ const home=await (await serve('/')).text()
 assert.equal(home.match(/<article/g).length,8)
 assert.match(home,/Prathamesh/)
 assert.match(home,/Technical skills/)
+assert.match(home,/Open command palette/)
+assert.match(home,/aria-keyshortcuts="Control\+k Meta\+k"/)
+assert.match(home,/Switch to dark mode/)
+const beforePaint=home.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+assert.ok(beforePaint)
+for(const [choice,systemDark,expected] of [
+ [null,false,'light'],[null,true,'dark'],['light',true,'light'],['dark',false,'dark'],
+ ['other',true,'dark'],['blocked',false,'light'],['blocked',true,'dark']
+]){
+ const meta={content:'#ffffff'}
+ const document={documentElement:{dataset:{}},querySelector:()=>meta}
+ const localStorage={getItem(key){
+  assert.equal(key,'pj-theme')
+  if(choice==='blocked')throw Error('Storage disabled')
+  return choice
+ }}
+ runInNewContext(beforePaint,{document,localStorage,matchMedia:()=>({matches:systemDark})})
+ assert.equal(document.documentElement.dataset.theme,expected)
+ assert.equal(meta.content,expected==='dark'?'#141418':'#ffffff')
+}
+console.log('Passed: palette trigger, theme preference, device default, inaccessible storage.')
 for(const [,url] of home.matchAll(/(?:src|href)="(\/[^"]+)"/g)){
  const response=await serve(url); assert.equal(response.status,200,url)
  assert.ok((await response.arrayBuffer()).byteLength>40)

@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="theme-color" content="#ffffff"/><title>Prathamesh Jadhav | Software Developer</title>
+<meta name="theme-color" content="#ffffff"/><script>
+  // Apply the preference before CSS loads, including on direct project links.
+  (function(){
+    let saved
+    try {saved=localStorage.getItem('pj-theme')} catch {}
+    const dark=saved==='dark'||(saved!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)
+    document.documentElement.dataset.theme=dark?'dark':'light'
+    if(dark)document.querySelector('meta[name="theme-color"]').content='#141418'
+  })()
+</script>
+<title>Prathamesh Jadhav | Software Developer</title>
 <meta name="description" content="Explore Prathamesh Jadhav’s software projects, technical skills and C-DAC studies at MET Nashik, Maharashtra. View work on GitHub, download a resume or get in touch."/>
 <meta property="og:title" content="Prathamesh Jadhav — Software Developer"/>
 <meta property="og:description" content="Explore my Java, .NET and JavaScript work through interactive project examples."/>
