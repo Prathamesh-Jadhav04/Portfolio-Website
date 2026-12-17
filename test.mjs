@@ -25,3 +25,13 @@ assert.equal(await post(),429)
 assert.equal(db.prepare('select count(*) as n from inquiries').get().n,3)
 assert.equal(db.prepare('select message from inquiries limit 1').get().message,"I'd like to know more.")
 console.log('Passed: HTML, project count, asset requests, PDF download, form checks, database writes, throttling.')
+for(const [,id] of home.matchAll(/href="#([\w-]+)"/g))assert.ok(home.includes('id="'+id+'"'),id)
+for(const label of ['Switch to day','Turn on sound','View projects','Save passage','Read about Smart Canteen System','Technical skills','Get in touch'])assert.ok(home.includes(label),label)
+for(const [,url] of home.matchAll(/href="(\/assets\/[^"]+.css)"/g)){
+ const css=await (await serve(url)).text()
+ for(const [,file] of css.matchAll(/url\(["']?(\/assets\/[^"')]+\.woff2)/g)){
+   const res=await serve(file)
+   assert.equal(res.status,200,file);assert.equal(res.headers.get('Content-Type'),'font/woff2')
+ }
+}
+console.log('Passed: in-page links, controls, local fonts.')
