@@ -90,7 +90,7 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
     <a href="#contact" className="btn secondary"><Mail/>Get in touch</a></div><Assistant/>
   </div>
   <div className="heroArt">
-   <img className="originalDP" aria-hidden={tech} src="/prxthu_04.jpg" alt="Prathamesh’s Instagram avatar" width="150" height="150" fetchPriority="high"/>
+   <img className="originalDP" aria-hidden={tech} src="/prathu-hd.webp" alt="Prathamesh’s illustrated avatar" width="1254" height="1254" fetchPriority="high"/>
    {tech&&<div className="featureCity">
     <Skyline day={day} paused={paused}/>
     <button className="icon daylight" onClick={()=>setDay(!day)} aria-label={day?'Show night scene':'Show day scene'}>{day?<Moon/>:<Sun/>}</button>

@@ -4,7 +4,7 @@
 
 - Edit src/projects.ts and src/Catalog.ts for project descriptions, stages, technical decisions and links. Keep IDs stable for shared project links.
 - Update src/links.ts for the public profile and résumé. Replace the PDF under public/ when publishing a new résumé.
-- Keep public/prxthu_04.jpg available locally. The homepage uses it without an Instagram request.
+- The homepage uses public/prathu-hd.webp. The original Instagram thumbnail is preserved at public/prxthu_04.jpg.
 - src/Assistant.tsx matches questions against public project data and curated answers in the browser. Review the skill and education answers when the profile changes. No AI service credentials are required.
 
 ## Runtime
