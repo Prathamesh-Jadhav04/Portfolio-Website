@@ -1,0 +1,265 @@
+import {runInNewContext} from 'node:vm'
+import assert from 'node:assert/strict'
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+import worker from './dist/server/index.js'
+const db=new DatabaseSync(':memory:')
+db.exec(readFileSync('./drizzle/0000_romantic_mercury.sql','utf8'))
+const DB={prepare:sql=>({bind:(...args)=>({run:()=>({meta:db.prepare(sql).run(...args)})})})}
+const serve=(path,options)=>worker.fetch(new Request('https://test.example'+path,options),{DB})
+const home=await (await serve('/')).text()
+assert.equal(home.match(/<article/g).length,8)
+assert.match(home,/Prathamesh/)
+assert.match(home,/Technical skills/)
+assert.match(home,/Open command palette/)
+assert.match(home,/aria-keyshortcuts="Control\+k Meta\+k"/)
+assert.match(home,/Switch to dark mode/)
+const beforePaint=home.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+assert.ok(beforePaint)
+for(const [choice,systemDark,expected] of [
+ [null,false,'light'],[null,true,'dark'],['light',true,'light'],['dark',false,'dark'],
+ ['other',true,'dark'],['blocked',false,'light'],['blocked',true,'dark']
+]){
+ const meta={content:'#ffffff'}
+ const document={documentElement:{dataset:{}},querySelector:()=>meta}
+ const localStorage={getItem(key){
+  assert.equal(key,'pj-theme')
+  if(choice==='blocked')throw Error('Storage disabled')
+  return choice
+ }}
+ runInNewContext(beforePaint,{document,localStorage,matchMedia:()=>({matches:systemDark})})
+ assert.equal(document.documentElement.dataset.theme,expected)
+ assert.equal(meta.content,expected==='dark'?'#141418':'#ffffff')
+}
+console.log('Passed: palette trigger, theme preference, device default, inaccessible storage.')
+for(const [,url] of home.matchAll(/(?:src|href)="(\/[^"]+)"/g)){
+ const response=await serve(url); assert.equal(response.status,200,url)
+ assert.ok((await response.arrayBuffer()).byteLength>40)
+}
+for(const url of ['/studio.webp','/shots.webp']){
+ const image=await serve(url)
+ assert.equal(image.headers.get('Content-Type'),'image/webp')
+ assert.equal(Buffer.from(await image.arrayBuffer()).toString('ascii',8,12),'WEBP')
+}
+assert.match(home,/href="\/recruiter"/)
+const recruiter=await (await serve('/recruiter')).text()
+assert.equal(await (await serve('/recruiter/')).text(),recruiter)
+assert.ok(recruiter.includes('rel="canonical" href="https://prathamesh-jadhav.juicyguild1.chatgpt.site/recruiter"'))
+assert.equal((await serve('/recruiter',{method:'HEAD'})).status,200)
+assert.equal((await serve('/recruiter',{method:'POST'})).status,405)
+for(const label of ['Nashik, India','Career timeline','Open to opportunities','Download résumé PDF','Selected projects','Backend','Full-stack','PGCP-AC','College of Engineering and Technology, Akola'])assert.ok(recruiter.includes(label),label)
+assert.equal(recruiter.match(/aria-expanded="true"/g)?.length,1)
+for(const id of ['reader','nuro','causal','spends']){
+ assert.ok(recruiter.includes('href="/?project='+id+'#projects"'))
+ assert.ok(recruiter.includes('aria-controls="summary-'+id+'"'))
+ assert.ok(recruiter.includes('id="summary-'+id+'"'))
+}
+assert.equal(recruiter.match(/href="\/Prathamesh-Jadhav-Resume.pdf"/g)?.length,2)
+console.log('Passed recruiter view, case study links, timeline and PDF controls.')
+assert.equal((await serve('/missing')).status,404)
+const pdf=await serve('/Prathamesh-Jadhav-Resume.pdf')
+assert.match(pdf.headers.get('Content-Disposition'),/attachment/)
+assert.ok((await pdf.text()).startsWith('%PDF-'))
+assert.equal((await serve('/api/contact')).status,405)
+const post=async(extra)=> (await serve('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Zoya',email:'zoya@example.com',message:"I'd like to know more.",...extra})})).status
+for(const invalid of [{name:'  '},{email:'zoya'},{email:'a@a@a.com'},{message:' '},{message:'z'.repeat(2401)},{website:'bot'}])assert.equal(await post(invalid),400)
+assert.equal(await post({message:'a'.repeat(17000)}),413)
+for(let i=0;i<3;i++)assert.equal(await post(),201)
+assert.equal(await post(),429)
+assert.equal(db.prepare('select count(*) as n from inquiries').get().n,3)
+assert.equal(db.prepare('select message from inquiries limit 1').get().message,"I'd like to know more.")
+console.log('Passed: HTML, project count, asset requests, PDF download, form checks, database writes, throttling.')
+for(const [,id] of home.matchAll(/href="#([\w-]+)"/g))assert.ok(home.includes('id="'+id+'"'),id)
+for(const label of ['Overview','Tech stack','View projects','Search projects and technologies','Save Minimal Reader','View Smart Canteen System','Explore projects by category','Technical skills','Get in touch'])assert.ok(home.includes(label),label)
+for(const [,url] of home.matchAll(/href="(\/assets\/[^"]+.css)"/g)){
+ const css=await (await serve(url)).text()
+ for(const [,file] of css.matchAll(/url\(["']?(\/assets\/[^"')]+\.woff2)/g)){
+   const res=await serve(file)
+   assert.equal(res.status,200,file);assert.equal(res.headers.get('Content-Type'),'font/woff2')
+ }
+}
+console.log('Passed: in-page links, controls, local fonts.')
+
+// Exercise the deployed service worker source with network failures, successful
+// navigation, and a server-side denial. No real user or browser data is needed.
+const sw=await serve('/sw.js')
+assert.equal(sw.status,200)
+assert.match(sw.headers.get('Content-Type'),/javascript/)
+const loading=home.match(/class="artwork loading"/g).length
+assert.equal(loading,4)
+assert.equal(home.match(/class="skeleton loading"/g).length,loading)
+const repoOptions=home.match(/<select aria-label="GitHub repository"[^>]*>(.*?)<\/select>/)?.[1]
+assert.ok(repoOptions)
+const choices=[...repoOptions.matchAll(/<option[^>]*>([^<]+)<\/option>/g)].map(m=>m[1])
+assert.equal(new Set(choices).size,27)
+const catalog=readFileSync('./src/Catalog.ts','utf8')
+const slugs=[...catalog.matchAll(/entry\('[^']+','[^']+','([^']+)'/g)].map(m=>m[1])
+assert.deepEqual([...slugs,'minimal-content-reader','Prathamesh-Jadhav04'].sort(),choices.sort())
+for (const text of ['GitHub activity','Show all 33 projects','Case studies','Snapshot · 17 Dec 2026','View CausalOTel','View SpendsTrack','View NuroSearch'])assert.ok(home.includes(text),text)
+assert.equal(home.match(/minimal-content-reader\/commit\/[a-f0-9]{40}/g).length,3)
+for (const url of ['/reader-feed.png','/reader-walk.png']){
+ const file=await serve(url)
+ assert.equal(file.headers.get('Content-Type'),'image/png')
+ assert.equal(Buffer.from(await file.arrayBuffer()).subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+}
+console.log('Passed gallery, repository list, fallback commits and case study screenshots.')
+assert.match(home,/class="jump"/)
+const listeners={}
+const origin='https://test.example'
+let serverResponse=null
+runInNewContext(await sw.text(),{
+ self:{location:{origin},addEventListener:(type,fn)=>listeners[type]=fn},
+ URL,Response,fetch:async()=>{if(!serverResponse)throw Error('Network disconnected');return serverResponse}
+})
+function open(path,method='GET',mode='navigate'){
+ let result
+ listeners.fetch({request:{url:new URL(path,origin).href,method,mode},respondWith:response=>{result=response}})
+ return result
+}
+for(const [path,method,mode] of [['/api/contact','POST'],['/signin-with-chatgpt'],['/Prathamesh-Jadhav-Resume.pdf'],['/studio.webp'],['/','GET','cors'],['https://another.example/']]){
+ assert.equal(open(path,method,mode),undefined)
+}
+assert.match(await (await open('/recruiter')).text(),/Connection lost/)
+const fallback=await open('/?project=city')
+assert.equal(fallback.headers.get('Cache-Control'),'no-store')
+const shell=await fallback.text()
+assert.match(shell,/Connection lost/)
+assert.doesNotMatch(shell,/Prathamesh|project-title|inquiries|\.pdf/)
+const scripts=[...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+const events={}
+let retries=0
+const eventTarget={addEventListener:(name,fn)=>events[name]=fn}
+runInNewContext(scripts.at(-1)[1],{window:eventTarget,document:{querySelector:()=>eventTarget},location:{reload(){retries++}}})
+events.click()
+assert.equal(retries,1)
+events.online()
+assert.equal(retries,2)
+for(const status of [200,401,403,503]){
+ serverResponse=new Response('server response',{status})
+ assert.equal(await open('/'),serverResponse)
+}
+console.log('Passed: offline document, reconnect, retry, navigation exclusions, unchanged server responses.')
+
+// Both entry points should expose the same technical showcase before hydration.
+for(const page of [home,recruiter]){
+ for(const id of ['skills','compare','architecture','contributions','certifications']){
+  assert.ok(page.includes('href="#'+id+'"'),id)
+  assert.equal(page.split('id="'+id+'"').length,2,id)
+ }
+ assert.match(page,/Technical showcase/)
+ assert.equal(page.match(/class="skillPicker"/g).length,1)
+ for(const term of ['Java','C++','Express','Selenium','GitHub Actions','C-DAC Java Exercises','Browser Automation'])assert.ok(page.includes(term),term)
+}
+const {byDate,asOf}=await import('./src/history.ts')
+const daily=Object.entries(byDate)
+assert.equal(daily.length,35)
+let total=0
+for(const [day,counts] of daily){
+ assert.equal(new Date(day).toISOString().slice(0,10),day)
+ assert.ok(day>='2026-01-01'&&day<=asOf)
+ for(const [repo,count] of Object.entries(counts)){
+  assert.ok(choices.includes(repo))
+  assert.ok(Number.isInteger(count)&&count>0)
+  total+=count
+ }
+}
+assert.equal(total,330)
+console.log('Passed technical showcase navigation, skill evidence and calendar fallback.')
+const cvText=await (await serve('/Prathamesh-Jadhav-Resume.pdf')).text()
+for(const href of ['mailto:Prathamesh.jadhav.office@gmail.com','https://www.linkedin.com/in/prathamesh-jadhav04']){
+ for(const page of [home,recruiter,cvText])assert.ok(page.includes(href),href)
+}
+for(const label of ['Print profile','Share profile','id="highlights"','Interview highlights','Get in touch'])assert.ok(recruiter.includes(label),label)
+assert.equal(recruiter.match(/<details\b/g)?.length,4)
+for(const path of ['/recruiter.png','/recruiter-full-stack.png']){
+ const qr=await serve(path)
+ assert.equal(qr.status,200)
+ assert.match(qr.headers.get('Content-Type'),/^image\/png/)
+ assert.equal(Buffer.from(await qr.arrayBuffer()).subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+}
+console.log('Passed direct contact, interview highlights, print and QR assets.')
+
+const lost=await serve('/old/project')
+assert.equal(lost.status,404)
+assert.match(lost.headers.get('content-type'),/^text\/html/)
+const missing=await lost.text()
+assert.match(missing,/View projects/)
+assert.match(missing,/href="\/recruiter"/)
+assert.equal((await serve('/old',{method:'HEAD'})).body,null)
+assert.doesNotMatch(await (await serve('/api/unknown')).text(),/<!doctype/i)
+for(const page of [home,recruiter]){
+ assert.doesNotMatch(page,/Details pending|Certificate [123]/)
+ assert.match(page,/Training/)
+}
+for(const name of ['CausalOTel','NuroSearch','Minimal Reader','SpendsTrack'])assert.ok(shell.includes(name))
+assert.doesNotMatch(shell,/mailto:|@gmail|linkedin\.com|<form/)
+console.log('Passed branded 404, public training display and offline project summaries.')
+
+const {repositories,get,resetCache,owner}=await import('./src/githubData.ts')
+const actualFetch=globalThis.fetch
+try{
+ const control=new AbortController()
+ let reads=0
+ globalThis.fetch=async url=>{
+  reads++
+  const page=Number(new URL(url).searchParams.get('page'))
+  return Response.json(Array.from({length:page===1?100:5},(_,i)=>({
+   owner:{login:owner},name:'demo-'+((page-1)*100+i),private:page===2&&i===4,language:'TypeScript'
+  })))
+ }
+ const rows=await repositories(control.signal)
+ assert.equal(rows.length,104)
+ assert.equal(reads,2)
+ assert.ok(rows.some(r=>r.name==='demo-103'))
+ assert.ok(!rows.some(r=>r.name==='demo-104'))
+ const first=await get('commits',control.signal)
+ const second=await get('commits',control.signal)
+ assert.equal(second.at,first.at)
+ assert.equal(second.cached,true)
+ assert.equal(reads,3)
+ resetCache()
+ assert.equal((await get('commits',control.signal)).cached,false)
+ assert.equal(reads,4)
+ console.log('Passed GitHub pagination, private filtering, timestamps and refresh.')
+
+ const env={DB,RESEND_API_KEY:'fake-fixture',PORTFOLIO_FROM_EMAIL:'contact@example.org'}
+ const sent=[],tasks=[]
+ globalThis.fetch=async(url,config)=>{
+  sent.push([url,config])
+  return Response.json({id:'mock'})
+ }
+ const notify=(extra={})=>worker.fetch(new Request(origin+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Asha',email:'asha@example.org',message:'Project inquiry',to:'ignored@example.org',...extra})}),env,{waitUntil:p=>tasks.push(p)})
+ assert.equal((await notify({website:'spam'})).status,400)
+ assert.equal(sent.length,0)
+ assert.equal((await notify()).status,201)
+ await Promise.all(tasks)
+ assert.equal(sent.length,1)
+ assert.equal(sent[0][0],'https://api.resend.com/emails')
+ const mail=JSON.parse(sent[0][1].body)
+ assert.deepEqual(mail.to,['Prathamesh.jadhav.office@gmail.com'])
+ assert.equal(mail.reply_to,'asha@example.org')
+ assert.equal(mail.html,undefined)
+ globalThis.fetch=async()=>{throw Error('simulated outage')}
+ assert.equal((await notify()).status,201)
+ await Promise.all(tasks)
+ assert.equal(db.prepare('select count(*) as n from inquiries where email=?').get('asha@example.org').n,2)
+ console.log('Passed mocked email alerts, anti-spam and provider failure with database retention.')
+}finally{globalThis.fetch=actualFetch}
+for(const item of ['Copy email address','Open to opportunities','Search projects and technologies','Technology','prxthu_04.jpg','Ask about Prathamesh','workHead','footSignature'])assert.ok(home.includes(item),item)
+assert.ok(home.indexOf('class="popular"')>home.indexOf('id="view-options" hidden'))
+assert.match(home,/class="heroArt"[\s\S]*?class="profileAvatar"/)
+assert.match(recruiter,/class="profileAvatar"/)
+console.log('Passed redesigned hero, filters, contact controls and GitHub avatar.')
+const dp=await serve('/prxthu_04.jpg')
+assert.equal(dp.headers.get('Content-Type'),'image/jpeg')
+assert.deepEqual(Buffer.from(await dp.arrayBuffer()),readFileSync('public/prxthu_04.jpg'))
+assert.match(home,/class="originalDP"[^>]*src="\/prxthu_04.jpg"/)
+const {build}=await import('esbuild')
+const bundle=await build({entryPoints:['src/Assistant.tsx'],bundle:true,platform:'node',format:'esm',write:false})
+const {answer}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+assert.match(answer('smart canteen').text,/Planning/)
+assert.match(answer('minimal reader').text,/Minimal Reader/)
+assert.match(answer('contact').text,/gmail/)
+assert.match(answer('resume').links[0][1],/pdf$/)
+assert.equal(answer('xyzzy').links.length,0)
+console.log('Passed assistant and exact avatar checks')

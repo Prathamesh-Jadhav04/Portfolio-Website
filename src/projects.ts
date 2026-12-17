@@ -1,0 +1,40 @@
+import {BookOpen,Store,ShoppingBag,Users,HeartPulse,MessagesSquare,CodeXml,MonitorCheck} from 'lucide-react'
+import {catalog,type Project} from './Catalog'
+
+export const projects:Project[]=[
+ {id:'reader',name:'Minimal Reader',icon:BookOpen,stage:'Web app',copy:'A reading app that remembers your place, even when your connection drops.',tags:['JavaScript','RSS','Service workers'],
+ why:'I wanted to finish an essay on a patchy connection without scrolling back to find the last paragraph.',
+ how:'A service worker caches the essays, artwork and latest news brief after the first visit. The browser stores reading positions, highlights and bookmarks. A separate worker collects headlines from RSS feeds.',
+ decision:'A cached edition stays readable through a dead zone. Its headlines can be older than the online edition until the next successful refresh.',
+ repo:'https://github.com/Prathamesh-Jadhav04/minimal-content-reader',demo:'https://prathu-minimal-reader.juicyguild1.chatgpt.site/'},
+ {id:'canteen',web:true,name:'Smart Canteen System',icon:Store,stage:'Planning',copy:'A campus menu where students can check what’s available before walking to the counter.',tags:['React','Spring Boot','PostgreSQL'],
+ why:'A short break leaves little time to stand in line, especially when a dish has already sold out.',
+ how:'I mapped two views of the same menu. Staff update availability and students filter dishes before choosing where to eat. The first milestone covers accounts, menu search and staff controls.',
+ decision:'Starting with availability gives students a useful answer before the payment and pickup flows are ready. The repository documents the plan. The menu below is an interactive concept.',
+ repo:'https://github.com/SmartCanteenSystem/SmartCanteenSystem'},
+ {id:'store',web:true,name:'Online Shopping Management System',icon:ShoppingBag,stage:'Course project',copy:'A storefront with customer accounts, products and order history.',tags:['ASP.NET Core MVC','EF Core','SQL'],
+ why:'A customer can order several products, and each product can belong to many orders.',
+ how:'I modelled customers, categories, products and orders. An order detail joins each product to its order. Registration checks user input and duplicate emails.',
+ decision:'Keeping order lines separate makes it possible to track the quantity of each product in a purchase.'},
+ {id:'employees',web:true,name:'Employee Management System',icon:Users,stage:'Course project',copy:'A searchable employee directory with validated profile editing.',tags:['C#','ASP.NET Core MVC','EF Core'],
+ why:'Finding and updating a single record should be straightforward as a directory grows.',
+ how:'I built strongly typed Razor views for listing, adding and editing employees. Query strings carry search terms. Data annotations validate contact and employment information.',
+ decision:'EF Core migrations track the database structure, and a confirmation message tells the user when an edit succeeds.'},
+ {id:'hospital',name:'Hospital Management System',icon:HeartPulse,stage:'Course project',copy:'An exploration of patient and staff records in a hospital.',tags:['Data modelling','Coursework'],
+ why:'Hospital staff need a consistent way to look up information across departments.',
+ how:'This assignment explores how patient records and staff responsibilities fit together. The example demonstrates a simple way to narrow a list by department.',
+ decision:'This is a coursework illustration using fictional records. The scope is administrative, with no clinical decision-making.'},
+ {id:'emotion',web:true,name:'Emotion Exchange Management System',icon:MessagesSquare,stage:'Course project',copy:'A place to explore how accounts and mood entries connect.',tags:['C#','ASP.NET Core MVC','EF Core'],
+ why:'A mood entry needs a clear author, even when the same person writes many entries.',
+ how:'I explored how registration, sign-in and a one-to-many database relationship could connect people to entries.',
+ decision:'The example below keeps the selection in memory and clears it when you close the project.'},
+ {id:'city',name:'Pixel City Portfolio',icon:CodeXml,stage:'Web app',copy:'An earlier version of this portfolio with a hand-coded cityscape.',tags:['React','TypeScript','Canvas','JavaScript'],
+ why:'I wanted visitors to explore a city at night while still being able to read about my work.',
+ how:'I drew the skyline, buildings and rooftop character on a reusable pixel grid. The scene animates a train, a scarf and the night sky independently.',
+ decision:'Static layers are drawn once. Animation stops when the scene leaves the screen. Try switching to daylight or turning on the ambient sound.'},
+ {id:'automation',name:'Browser Automation',icon:MonitorCheck,stage:'Practice',copy:'Testing login forms, tabs and alerts in a browser.',tags:['Java','Selenium','TestNG'],
+ why:'Manually repeating the same steps in two browsers makes it easy to miss a change.',
+ how:'I used Java and Selenium WebDriver to interact with practice forms, alerts and browser tabs. TestNG parameters separate the test inputs from the test methods.',
+ decision:'Try a small input check here. It runs locally in this page. The original Selenium exercises run separately in Java.'}
+,...catalog
+]
