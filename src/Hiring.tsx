@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {BookOpen,Check,ChevronDown,Copy,Download,FileText,Github,LockKeyhole,MessagesSquare,Printer,Share2,X} from 'lucide-react'
+import {BookOpen,Check,ChevronDown,Copy,Download,FileText,Github,Info,MessagesSquare,Printer,Share2,X} from 'lucide-react'
 import {email,linkedin,external,github,resume} from './links'
 import {projects} from './projects'
 import {evidence} from './Studies'
@@ -85,14 +85,14 @@ export function ShareProfile({full,close}:{full:boolean;close:()=>void}){
   <div className="shareQR">
    <img width="184" height="184" src={qrURL(full)} alt="QR code for the selected recruiter profile"/>
    <div><h3>{full?'Full-stack':'Backend'} profile</h3>
-    <p>Scan to open this project order on another device.</p>
+    <p>Scan to open the {full?'full-stack':'backend'} view.</p>
     <a download={'Prathamesh-Jadhav-'+(full?'Full-Stack':'Backend')+'-QR.png'} href={qrURL(full)}><Download/>Download QR</a></div>
   </div>
   <div className="copyProfile">
    <input aria-label="Recruiter profile link" ref={field} value={url} onFocus={e=>e.currentTarget.select()} readOnly/>
    <button type="button" className="btn primary" onClick={copy}>{message==='Profile link copied'?<Check/>:<Copy/>}Copy link</button>
   </div>
-  <div className="shareNotice"><LockKeyhole/><p>This profile is private. The link and QR code keep the same access settings. Anyone you send the PDF to can read it.</p></div>
+  <div className="shareNotice"><Info/><p>The link and QR code open this view. The résumé PDF includes both backend and full-stack projects.</p></div>
   <div className="shareActions">
    {systemShare&&<button type="button" className="btn secondary" onClick={()=>share()}><Share2/>Share link</button>}
    {file?<button type="button" className="btn primary" onClick={()=>share(file)}><FileText/>Share PDF</button>:<a className="btn primary" download href={resume}><Download/>Download PDF</a>}
