@@ -1,0 +1,60 @@
+// The only offline response is a generic shell. The server always handles access.
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
+self.addEventListener('fetch',event=>{
+ const request=event.request
+ if(request.method!=='GET'||request.mode!=='navigate')return
+ const url=new URL(request.url)
+ if(url.origin!==self.location.origin||!['/','/index.html'].includes(url.pathname))return
+ event.respondWith(fetch(request).catch(()=>new Response(offline,{
+  headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
+ })))
+})
+const offline=`<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline · Portfolio</title>
+<script>
+let dark=matchMedia('(prefers-color-scheme: dark)').matches
+try{const saved=localStorage.getItem('pj-theme');if(saved)dark=saved==='dark'}catch{}
+if(dark)document.documentElement.className='dark'
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fff;--ink:#0d0c22;--ghost:#eeedf2;--sub:#595667;--rose:#ffedf5}
+.dark{--bg:#141418;--ink:#faf9fb;--ghost:#292932;--sub:#cac8d0;--rose:#402837;color-scheme:dark}
+body{margin:0 auto;width:min(89.5%,1450px);background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,main,section{display:flex;gap:20px;align-items:center}
+header{height:92px}
+i{display:block;background:var(--ghost);border-radius:99px;position:relative;overflow:hidden;width:72px;height:14px}
+header i:first-child{width:108px;height:30px;margin-right:32px}
+header i:last-child{width:120px;height:44px;margin-left:auto}
+main{padding:32px 0 48px;justify-content:space-between;gap:6%}
+article{flex:1}
+aside{width:49%;aspect-ratio:1.43}
+aside i,section i{width:100%;height:100%;border-radius:24px}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+section i{aspect-ratio:4/3;border-radius:12px}
+section i:first-child{grid-column:1/-1;aspect-ratio:auto;height:54px;border-radius:99px}
+svg{padding:14px;border-radius:99px;background:var(--rose);color:#ea4c89;width:56px;height:56px}
+h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.035em;margin:12px 0;line-height:1.17}
+p{color:var(--sub);max-width:38ch;margin:0 0 24px}
+button{cursor:pointer;font:650 14px system-ui;min-height:50px;padding:0 26px;border-radius:99px;background:var(--ink);color:var(--bg);border:none}
+button:focus-visible{outline:3px solid #ea4c89;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){i:after{content:'';position:absolute;inset:0;background:var(--bg);animation:pulse 1.65s ease-in-out infinite alternate}}
+@keyframes pulse{from{opacity:0}to{opacity:.5}}
+@media(max-width:760px){header{height:72px}header i:not(:first-child,:last-child){display:none}main{display:block;padding:30px 0}aside{width:100%;margin-top:32px}section{grid-template-columns:1fr 1fr;gap:16px}}
+</style></head>
+<body><header aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></header>
+<main><article>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 18M2 9a15 15 0 0 1 4-2m4-1a15 15 0 0 1 12 3M5 13a10 10 0 0 1 5-2m5 .3c1.3.3 2.8 1 4 1.7m-11 4a6 6 0 0 1 8 0m-4 4h.01"/></svg>
+<h1>Connection lost.</h1>
+<p>We’ll reopen this portfolio when you’re back online. You can also retry now.</p>
+<button type="button">Try again</button>
+</article><aside aria-hidden="true"><i></i></aside></main>
+<section aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></section>
+<script>
+function retry(){document.querySelector('button').textContent='Reconnecting…';location.reload()}
+document.querySelector('button').addEventListener('click',retry)
+window.addEventListener('online',retry,{once:true})
+</script></body></html>`

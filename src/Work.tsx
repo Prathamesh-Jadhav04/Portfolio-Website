@@ -1,7 +1,8 @@
 import {useState,useRef,useEffect} from 'react'
-import {BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
+import {ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
 
 import {external} from './links'
+import {Artwork} from './Network'
 import Sound from './Sound'
 import Commands from './Commands'
 import type {Appearance} from './appearance'
@@ -99,7 +100,7 @@ const storeKey='pj-bookmarks-v1'
 function Cover({i}:{i:number}){
  if(i===6)return <span className="crop"><Skyline paused day={false}/></span>
  if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
- return <span className={'crop art'+i}><img alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
+ return <span className={'crop art'+i}><Artwork alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
 }
 const initial={query:'',scope:0,list:false,alpha:false,current:-1}
 function readURL(){
@@ -110,11 +111,18 @@ const categories=[
  ['Food & dining',1,'#ffe0c3'],['Reading',0,'#ceefdf'],['E-commerce',2,'#cfeaff'],
  ['Healthcare',4,'#e0d9ff'],['Workplace',3,'#ffdae1'],['Journaling',5,'#ffe9a6']
 ] as const
-export function Projects({children,theme,commands,dismiss}:{
+export function Projects({intro,children,theme,commands,dismiss}:{
+ intro:(openCity:()=>void)=>React.ReactNode
  children:React.ReactNode;theme:Appearance;commands:boolean;dismiss:()=>void
 }){
  const [view,setView]=useState(initial),[filters,showFilters]=useState(false)
  const [saved,save]=useState<string[]>([]),[message,notify]=useState('')
+ const [lastChanged,markChange]=useState('')
+ useEffect(()=>{
+  if(!message)return
+  const timer=window.setTimeout(()=>notify(''),4500)
+  return ()=>clearTimeout(timer)
+ },[message,lastChanged])
  const {query,scope,list,alpha,current}=view
  const dialog=useRef<HTMLDialogElement>(null)
  const project=projects[current]
@@ -139,7 +147,7 @@ export function Projects({children,theme,commands,dismiss}:{
  useEffect(()=>{
   if(!project){dialog.current?.close();return}
   if(!dialog.current?.open)dialog.current?.showModal()
-  dialog.current?.scrollTo(0,0)
+  dialog.current?.scrollTo({top:0,behavior:'instant'})
   dialog.current?.querySelector<HTMLElement>('#project-title')?.focus({preventScroll:true})
  },[project])
  function close(){
@@ -169,11 +177,15 @@ export function Projects({children,theme,commands,dismiss}:{
    node.scrollIntoView({block:'start'})
   })
  }
- function bookmark(id:string){
+ function bookmark(id:string,undo=false){
   const already=saved.includes(id)
   const next=already?saved.filter(k=>k!==id):[...saved,id]
   save(next)
-  try{localStorage.setItem(storeKey,JSON.stringify(next));notify(already?'Project removed from saved projects.':'Project saved on this device.')}
+  markChange(id)
+  try{
+   localStorage.setItem(storeKey,JSON.stringify(next))
+   notify(undo?'':already?'Removed from saved projects':'Saved on this device')
+  }
   catch{notify('Browser storage is unavailable. Changes last until you refresh.')}
  }
  const filtered=order.filter(i=>{
@@ -186,7 +198,13 @@ export function Projects({children,theme,commands,dismiss}:{
  })
  if(alpha)filtered.sort((a,b)=>titles[a].localeCompare(titles[b]))
  function clear(){update({query:'',scope:0});search.current?.focus({preventScroll:true})}
- return <><section className="wrap projects" aria-label="Project gallery" id="projects">
+ const cycle=filtered.includes(current)&&filtered.length>1?filtered:order
+ function step(delta:number){
+  update({current:cycle[(cycle.indexOf(current)+delta+cycle.length)%cycle.length]})
+ }
+ return <>
+ {intro(()=>update({...initial,current:projects.findIndex(p=>p.id==='city')},true))}
+ <section className="wrap projects" aria-label="Project gallery" id="projects">
   <h2 className="sr-only">Project gallery</h2>
   <div className="browse">
    <div className="scopes" role="group" aria-label="Browse projects">{tabs.map(([name,Icon],i)=><button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>)}</div>
@@ -205,14 +223,14 @@ export function Projects({children,theme,commands,dismiss}:{
    <button className="searchSubmit icon" aria-label="Search"><Search/></button>
   </form>
   <div className="popular"><b>Popular</b>{keywords.map(k=><button key={k} aria-pressed={query===k} onClick={()=>update({query:query===k?'':k})}>{k}</button>)}</div>
-  <div className="sr-only" aria-live="polite">{message}</div>
+  <div className="saveFeedback" aria-live="polite">{message&&<div><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
   <div className="sr-only" role="status">{filtered.length} {filtered.length===1?'project':'projects'} found</div>
   <div id="results" tabIndex={-1} className={list?'results list':'results'}>
    {filtered.map(i=>{
     const p=projects[i],starred=saved.includes(p.id),Icon=p.icon
     return <article key={p.id}>
      <button className="shot" aria-haspopup="dialog" onClick={()=>update({current:i},true)} aria-label={'View '+p.name}>
-      <span className="thumb"><Cover i={i}/></span>
+      <span className="thumb"><Cover i={i}/><span className="peek" aria-hidden="true">View project <ArrowUpRight/></span></span>
       <span className="meta"><span className={'symbol symbol'+i}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong><small>{p.stage==='Course project'?'Course':p.stage==='Planning'?'Concept':p.stage==='Web app'?'Web':'Practice'}</small></span>
       {list&&<span className="summary">{p.copy}</span>}
      </button>
@@ -222,21 +240,42 @@ export function Projects({children,theme,commands,dismiss}:{
   </div>
   {!filtered.length&&<div className="empty"><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
    <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={clear}>Show all projects</button></div>}
-  <dialog ref={dialog} aria-labelledby="project-title" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===dialog.current)close()}}>
+  <dialog ref={dialog} className="projectDialog" aria-labelledby="project-title"
+   onKeyDown={e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!(e.target instanceof HTMLElement)||e.target.closest('input,textarea,select,[contenteditable]'))return
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+     e.preventDefault()
+     step(e.key==='ArrowRight'?1:-1)
+    }
+   }} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===dialog.current)close()}}>
    {project&&<div className="modal">
-    <div className="modalbar"><span>{project.stage}</span><button className="icon" aria-label="Close project" onClick={close}><X/></button></div>
-    <div className="details">
+    <div className="modalbar">
+     <span className={'symbol symbol'+current}><project.icon/></span>
+     <span>{project.stage}</span>
+     <div className="pager">
+      <button className="icon" aria-label="Previous project" onClick={()=>step(-1)}><ChevronLeft/></button>
+      <span>{cycle.indexOf(current)+1} / {cycle.length}</span>
+      <button className="icon" aria-label="Next project" onClick={()=>step(1)}><ChevronRight/></button>
+     </div>
+     <button className="icon dismiss" aria-label="Close project" onClick={close}><X/></button>
+    </div>
+    <div className="details" key={project.id}>
      <h2 id="project-title" tabIndex={-1}>{project.name}</h2>
      <div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div>
+     <button className="demoLink" onClick={()=>{
+       const el=document.getElementById('try-demo')
+       el?.focus({preventScroll:true})
+       el?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+     }}>Try the demo <ArrowDown/></button>
      <h3>The problem</h3><p>{project.why}</p>
      <h3>Approach</h3><p>{project.how}</p><p>{project.decision}</p>
-     <h3>Interactive example</h3>
+     <h3 id="try-demo" tabIndex={-1}>Interactive example</h3>
      <Sample key={project.id} id={project.id}/>
      <p className="caption">{current<6?'Cover artwork is a design concept. ':''}Changes stay in this preview.</p>
      <div className="links">
       {project.repo&&<a className="btn primary" href={project.repo} {...external}><Github/>GitHub</a>}
       {project.demo&&<a className="btn secondary" href={project.demo} {...external}><Globe/>Reader · Sign-in required</a>}
-      <button className="btn secondary" onClick={()=>update({current:filtered.length>1?filtered[(filtered.indexOf(current)+1)%filtered.length]:(current+1)%projects.length})}>Next project</button>
+      <button className="btn secondary" aria-label="Continue to next project" onClick={()=>step(1)}>Next project <ArrowRight/></button>
      </div>
     </div>
    </div>}

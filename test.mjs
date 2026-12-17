@@ -64,3 +64,45 @@ for(const [,url] of home.matchAll(/href="(\/assets\/[^"]+.css)"/g)){
  }
 }
 console.log('Passed: in-page links, controls, local fonts.')
+
+// Exercise the deployed service worker source with network failures, successful
+// navigation, and a server-side denial. No real user or browser data is needed.
+const sw=await serve('/sw.js')
+assert.equal(sw.status,200)
+assert.match(sw.headers.get('Content-Type'),/javascript/)
+assert.ok(home.match(/class="skeleton loading"/g)?.length===7)
+assert.match(home,/class="jump"/)
+const listeners={}
+const origin='https://test.example'
+let serverResponse=null
+runInNewContext(await sw.text(),{
+ self:{location:{origin},addEventListener:(type,fn)=>listeners[type]=fn},
+ URL,Response,fetch:async()=>{if(!serverResponse)throw Error('Network disconnected');return serverResponse}
+})
+function open(path,method='GET',mode='navigate'){
+ let result
+ listeners.fetch({request:{url:new URL(path,origin).href,method,mode},respondWith:response=>{result=response}})
+ return result
+}
+for(const [path,method,mode] of [['/api/contact','POST'],['/signin-with-chatgpt'],['/Prathamesh-Jadhav-Resume.pdf'],['/studio.webp'],['/','GET','cors'],['https://another.example/']]){
+ assert.equal(open(path,method,mode),undefined)
+}
+const fallback=await open('/?project=city')
+assert.equal(fallback.headers.get('Cache-Control'),'no-store')
+const shell=await fallback.text()
+assert.match(shell,/Connection lost/)
+assert.doesNotMatch(shell,/Prathamesh|project-title|inquiries|\.pdf/)
+const scripts=[...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+const events={}
+let retries=0
+const eventTarget={addEventListener:(name,fn)=>events[name]=fn}
+runInNewContext(scripts.at(-1)[1],{window:eventTarget,document:{querySelector:()=>eventTarget},location:{reload(){retries++}}})
+events.click()
+assert.equal(retries,1)
+events.online()
+assert.equal(retries,2)
+for(const status of [200,401,403,503]){
+ serverResponse=new Response('server response',{status})
+ assert.equal(await open('/'),serverResponse)
+}
+console.log('Passed: offline document, reconnect, retry, navigation exclusions, unchanged server responses.')
