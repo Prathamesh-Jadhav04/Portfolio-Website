@@ -1,11 +1,10 @@
 import { useState,useEffect,useRef,type FormEvent } from 'react'
-import { MapPin, Download, Github, Linkedin, Moon, Sun, LayoutGrid, List, Menu, X, BookOpen, Globe, Send, Check, Copy, CodeXml, Layers, Database, Wrench, GraduationCap, Mail, Share2, FolderGit2 } from 'lucide-react'
-import Desk from './Desk'
+import { Download, Github, Moon, Sun, LayoutGrid, List, X, Globe, Send, Check, Copy, CodeXml, Layers, Database, Wrench, Mail, Share2 } from 'lucide-react'
+import Skyline from './Skyline'
 import Art from './Art'
 
 const github="https://github.com/Prathamesh-Jadhav04"
 const resume="/Prathamesh-Jadhav-Resume.pdf"
-const linkedin:string|null=null
 const nav=['Home','Projects','About','Skills','Contact']
 const projects=[
  {name:'Smart Canteen System',info:'A campus ordering system in planning, with a live menu and pickup flow for short breaks.',description:'The first milestone covers two views of the same menu. Customers will browse available food while staff update dishes and stock. The public repository includes the roadmap and requirements.',tags:['React','Spring Boot','PostgreSQL'],repo:'https://github.com/SmartCanteenSystem/SmartCanteenSystem',stage:'Planning · Proposed stack'},
@@ -22,56 +21,52 @@ const skills=[
  {label:'Testing & tools',icon:Wrench,items:['Selenium','TestNG','Git','GitHub']}
 ]
 const external={target:'_blank',rel:'noopener noreferrer'}
-function Header(){
- const [active,setActive]=useState('Home')
- const [menu,setMenu]=useState(false)
- const [dark,setDark]=useState(false)
- useEffect(()=>{
-   setDark(document.documentElement.classList.contains('dark'))
-   function observe(){
-    const current=nav.filter(t=>(document.getElementById(t.toLowerCase())?.getBoundingClientRect().top??Infinity)<=130)
-    setActive(window.scrollY+innerHeight>=document.documentElement.scrollHeight-3?'Contact':current.at(-1)||'Home')
-   }
-   function close(e:KeyboardEvent){if(e.key==='Escape')setMenu(false)}
-   observe();window.addEventListener('scroll',observe,{passive:true});window.addEventListener('keydown',close)
-   return ()=>{window.removeEventListener('scroll',observe);window.removeEventListener('keydown',close)}
- },[])
+
+function Theme(){
+ const [light,setLight]=useState(false)
+ useEffect(()=>setLight(document.documentElement.classList.contains('light')),[])
  function toggle(){
-   const next=document.documentElement.classList.toggle('dark')
-   setDark(next)
-   try{localStorage.setItem('pj-theme',next?'dark':'light')}catch{}
+  const next=document.documentElement.classList.toggle('light')
+  setLight(next)
+  try{localStorage.setItem('pj-pixel-theme',next?'light':'dark')}catch{}
  }
- return <header><div className="wrap flex items-center justify-between">
-  <a href="#home" aria-label="Prathamesh Jadhav home" onClick={()=>setMenu(false)}><img className="logo" src="/pj.svg" alt="PJ" width="48" height="36"/></a>
-  <nav id="nav" aria-label="Main navigation" className={menu?'open':''}>{nav.map(n=><a key={n} href={'#'+n.toLowerCase()} aria-current={active===n?'location':undefined} onClick={()=>setMenu(false)}>{n}</a>)}</nav>
-  <div className="flex gap-2 items-center">
-   <a className="icon" {...external} href={github} aria-label="GitHub profile"><Github/></a>
-   <div className="divider"/>
-   <button className="icon" onClick={toggle} aria-label={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun/>:<Moon/>}</button>
-   <button className="icon md:hidden!" aria-controls="nav" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
-  </div>
- </div></header>
+ return <button className="theme" onClick={toggle}>{light?<Moon/>:<Sun/>}{light?'Dark mode':'Light mode'}</button>
 }
+
+function Clock(){
+ const [time,setTime]=useState('')
+ useEffect(()=>{
+  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+  const update=()=>setTime(fmt.format(new Date()))
+  update()
+  const id=window.setInterval(update,1000)
+  return ()=>clearInterval(id)
+ },[])
+ return <span className="clock">Nashik IST <time>{time}</time><i>_</i></span>
+}
+
+function Heading({first,second}:{first:string,second:string}){
+ return <h2>{first} <span>{second}</span></h2>
+}
+
 function Projects(){
- const [list,setList]=useState(false)
+ const [grid,setGrid]=useState(false)
  const [idx,setIdx]=useState(0)
  const dialog=useRef<HTMLDialogElement>(null)
  const project=projects[idx]
- return <section id="projects" className="wrap section">
-  <div className="flex justify-between items-center mb-8"><h2>Selected projects</h2>
-   <div className="switch flex" role="group" aria-label="Project layout">{[LayoutGrid,List].map((Icon,i)=><button key={i} aria-label={i?'List view':'Grid view'} aria-pressed={list===!!i} onClick={()=>setList(!!i)}><Icon size={18}/></button>)}</div>
+ return <section id="projects" className="section"><div className="wrap">
+  <div className="eyebrow">— Projects</div>
+  <div className="section-top">
+   <Heading first="Selected" second="work."/>
+   <div className="switch" role="group" aria-label="Project layout">{[List,LayoutGrid].map((Icon,i)=><button key={i} aria-label={i?'Grid view':'List view'} aria-pressed={grid===!!i} onClick={()=>setGrid(!!i)}><Icon size={19}/></button>)}</div>
   </div>
-  <div className={list?'listing':'gallery grid md:grid-cols-2 lg:grid-cols-3 gap-5'}>
-   {projects.map((p,i)=><article key={p.name} className="card">
+  <div className={grid?'gallery':'listing'}>
+   {projects.map((p,i)=><article key={p.name}>
     <button type="button" className="project-button" onClick={()=>{setIdx(i);dialog.current?.showModal()}} aria-label={'View details for '+p.name}>
-     <div className="art"><Art index={i}/></div>
+     {grid&&<div className="art"><Art index={i}/></div>}
      <div className="copy"><h3>{p.name}</h3><p>{p.info}</p></div>
+     <span className="detail-label">Details <b aria-hidden="true">+</b></span>
     </button>
-    <div className="project-links flex items-center gap-5">
-     {p.repo&&<a href={p.repo} {...external}><Github/>GitHub</a>}
-     {p.demo&&<a href={p.demo} {...external}><Globe/>Demo</a>}
-     <button className="ml-auto" onClick={()=>{setIdx(i);dialog.current?.showModal()}} aria-label={p.name+' project details'}><BookOpen/>Details</button>
-    </div>
    </article>)}
   </div>
   <dialog ref={dialog} aria-labelledby="project-title" onClick={e=>{if(e.target===dialog.current)dialog.current?.close()}}>
@@ -79,17 +74,17 @@ function Projects(){
     <button className="icon close" aria-label="Close project" onClick={()=>dialog.current?.close()}><X/></button>
     <div className="art"><Art index={idx}/></div>
     <div className="p-6 sm:p-8">
-     <div className="meta mb-3">{project.stage}</div>
+     <div className="eyebrow mb-3">{project.stage}</div>
      <h2 id="project-title">{project.name}</h2>
      <p className="mt-4 mb-5">{project.description}</p>
      <div className="flex flex-wrap gap-2 mb-7">{project.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div>
      <div className="flex flex-wrap gap-3">
-      {project.repo?<a className="btn primary" href={project.repo} {...external}><Github/>GitHub</a>:<span className="missing"><FolderGit2/>Repository pending</span>}
-      {project.demo?<a className="btn" href={project.demo} {...external}><Globe/>Live demo</a>:<span className="missing"><Globe/>Demo pending</span>}
+      {project.repo&&<a className="btn primary" href={project.repo} {...external}><Github/>GitHub</a>}
+      {project.demo&&<a className="btn" href={project.demo} {...external}><Globe/>Live demo</a>}
      </div>
     </div>
    </div>
-  </dialog>
+  </dialog></div>
  </section>
 }
 function Contact(){
@@ -114,13 +109,17 @@ function Contact(){
    await navigator.clipboard.writeText(url);setCopied('Link copied');setTimeout(()=>setCopied(''),3000)
   }catch(e){if((e as Error).name!=='AbortError')setCopied(url)}
  }
- return <section id="contact" className="section wrap split">
-  <div><h2>Get in touch</h2><p className="mt-5 max-w-sm">Have a role in mind or a question about a project? Send me a message.</p>
-   <div className="social flex flex-wrap gap-5 mt-7"><a href={github} {...external}><Github/>GitHub</a>
-    {linkedin?<a href={linkedin} {...external}><Linkedin/>LinkedIn</a>:<span className="missing"><Linkedin/>LinkedIn pending</span>}
+
+ return <section id="contact" className="section"><div className="wrap">
+  <div className="eyebrow">— Contact</div>
+  <div className="split">
+   <div><Heading first="Let’s" second="talk."/>
+    <p>Have a project in mind or a question about my work? Send me a message.</p>
+    <div className="links">
+     <a href={github} {...external}><Github/>GitHub</a>
+     <button onClick={share}>{copied?<Copy/>:<Share2/>}{copied||'Share portfolio'}</button>
+    </div>
    </div>
-   <button className="share mt-6" onClick={share}>{copied?<Copy/>:<Share2/>}{copied||'Share portfolio'}</button>
-  </div>
   {state==='sent'?<div className="success" role="status"><Check size={28}/><h3 className="mt-3">Message received</h3><p>Thank you for getting in touch.</p><button className="btn mt-5" onClick={()=>setState('ready')}>Write another message</button></div>:
    <form onSubmit={submit} className="grid gap-5">
    <div className="grid sm:grid-cols-2 gap-5">
@@ -133,38 +132,76 @@ function Contact(){
    {state==='error'&&<p role="alert">Message could not be sent. Check your details and try again.</p>}
    {state==='limited'&&<p role="alert">Too many messages. Please try again in a few minutes.</p>}
    </form>}
+  </div></div>
  </section>
 }
+
 export default function App(){
+ useEffect(()=>{
+  const sections=document.querySelectorAll('.section > .wrap, .ending > div')
+  if(!('IntersectionObserver' in window))return
+  const watch=new IntersectionObserver(entries=>entries.forEach(e=>{
+   if(e.isIntersecting){
+    e.target.classList.add('arrive')
+    watch.unobserve(e.target)
+   }
+  }),{rootMargin:'0px 0px -6% 0px'})
+  sections.forEach(s=>watch.observe(s))
+  return ()=>watch.disconnect()
+ },[])
  return <>
- <a className="skip" href="#home">Skip to content</a><Header/>
+ <a className="skip" href="#projects">Skip to projects</a>
  <main>
-  <section id="home" className="wrap hero">
+  <section id="home" className="hero">
+   <Skyline/>
    <div className="hero-copy">
-    <div className="location flex items-center gap-2"><MapPin size={16}/>Maharashtra, India</div>
-    <h1>Prathamesh<br/>Jadhav.</h1>
-    <p>Software Developer &amp; IT Student</p>
-    <div className="actions flex flex-wrap gap-3">
-     <a href="#projects" className="btn primary"><LayoutGrid/>View projects</a>
-     <a href={resume} className="btn" download><Download/>Download resume</a>
+    <div className="location">Portfolio 2026 <span>—</span> Nashik, India</div>
+    <h1>Prathamesh <span>Jadhav</span></h1>
+    <p className="role">Software Developer</p>
+    <p className="intro">I build web apps for students and readers.</p>
+    <div className="actions">
+     <a href="#about" className="btn primary">Enter</a>
+     <a href="#contact" className="btn">Contact</a>
     </div>
    </div>
-   <Desk/>
+   <a className="scroll" href="#about">Scroll</a>
   </section>
+  <section id="about" className="section"><div className="wrap">
+   <div className="eyebrow">— About me</div>
+   <Heading first="Hi, I’m" second="Prathu."/>
+   <div className="about-text">
+    <p>I’m Prathamesh Jadhav, a software developer studying Advanced Computing at C-DAC, MET Nashik.</p>
+    <p>My projects start with everyday problems. I’m planning Smart Canteen to help students skip the lunch queue. I built Minimal Reader so I can finish an article even when the Wi-Fi drops.</p>
+   </div>
+   <div className="actions">
+    <a href="#projects" className="btn primary">View projects</a>
+    <a href={resume} className="btn" download><Download/>Résumé</a>
+   </div>
+   <div className="education"><span>PGCP-AC</span> MET Nashik · August 2026 batch · In progress</div>
+   <div id="skills">
+    <h3 className="eyebrow">Technical skills</h3>
+    <div className="skills">{skills.map(({label,items,icon:Icon})=><div key={label}><h3><Icon/>{label}</h3>
+     <p>{items.join(' · ')}</p></div>)}</div>
+   </div>
+  </div></section>
   <Projects/>
-  <section id="about" className="section wrap split">
-   <div><h2>About me</h2><p className="mt-5">I’m Prathamesh, a software developer and IT student in Maharashtra. I’m interested in software engineering, AI and web development.</p>
-   <p className="mt-3">My projects often start with an everyday question. How can students pick up lunch during a short break? How can a reader finish an essay without a connection?</p></div>
-   <div className="education"><h3 className="flex items-center gap-3"><GraduationCap/>Education</h3>
-    <div className="timeline"><span className="meta">August 2026 batch · In progress</span><h3>C-DAC PGCP-AC</h3><p>Post Graduate Certificate Programme in Advanced Computing</p><p className="mt-2">MET Nashik, Maharashtra</p></div>
+  <Contact/>
+  <section className="ending">
+   <Skyline finale/>
+   <div>
+    <div className="eyebrow">— End</div>
+    <Heading first="Thanks for" second="visiting."/>
+    <a className="btn primary" href="#home">Back to top</a>
    </div>
   </section>
-  <section className="section wrap" id="skills"><h2>Technical skills</h2>
-   <div className="grid md:grid-cols-2 gap-x-14 gap-y-9 mt-9">{skills.map(({label,items,icon:Icon})=><div key={label}><h3 className="flex items-center gap-3"><Icon size={21}/>{label}</h3>
-   <div className="flex flex-wrap gap-2 mt-4">{items.map(t=><span key={t} className="tag">{t}</span>)}</div></div>)}</div>
-  </section>
-  <Contact/>
  </main>
- <footer className="wrap flex justify-between items-center"><span>© 2026 Prathamesh Jadhav</span><a href="#home">Back to top</a></footer>
+ <footer><div className="wrap">
+  <div className="footer-main">
+   <div><a className="wordmark" href="#home">Prathamesh Jadhav</a><p>Software Developer<br/>Nashik, India</p></div>
+   <nav aria-label="Pages"><div className="eyebrow">Pages</div>{nav.map(n=><a key={n} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
+   <div><div className="eyebrow">Connect</div><a href={github} {...external}>GitHub</a><a href={resume} download>Résumé</a><a href="#contact">Message me</a><Theme/></div>
+  </div>
+  <div className="endline"><span>© 2026 Prathamesh Jadhav</span><Clock/></div>
+ </div></footer>
  </>
 }

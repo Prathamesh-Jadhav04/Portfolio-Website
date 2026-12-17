@@ -9,7 +9,8 @@
   "db:generate": "drizzle-kit generate"
  },
  "dependencies": {
-  "@fontsource-variable/geist": "^5.2.5",
+  "@fontsource/press-start-2p": "5.3.1",
+  "@fontsource/courier-prime": "5.3.1",
   "lucide-react": "^0.511.0",
   "react": "^19.1.0",
   "react-dom": "^19.1.0"
