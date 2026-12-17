@@ -1,0 +1,100 @@
+.returnTop,.readingLine,.slashKey,.openShot{display:none}
+@media screen{
+ .readingLine{display:block;position:absolute;inset:0 0 auto;height:3px;pointer-events:none;background:var(--color-accent);transform:scaleX(var(--read,0));transform-origin:left}
+ .returnTop{position:fixed;display:grid;place-items:center;bottom:calc(22px + env(safe-area-inset-bottom));right:clamp(12px,2vw,34px);z-index:5;border-radius:50%;width:46px;height:46px;background:var(--panel);color:var(--color-ink);box-shadow:0 4px 20px #100b2424;opacity:0;visibility:hidden;pointer-events:none}
+ .returnTop[data-show=true]{opacity:1;visibility:visible;pointer-events:auto}
+ .returnTop svg:first-child{position:absolute;inset:0;transform:rotate(-90deg);width:100%;height:100%;stroke:var(--color-accent);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:var(--remaining,100);stroke-linecap:round}
+ body:has(dialog[open],#nav.open,.saveFeedback>div) .returnTop{visibility:hidden;pointer-events:none}
+ .projectTools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+ .projectTools button{display:flex;align-items:center;gap:7px;border:1px solid var(--color-rule);border-radius:99px;min-height:42px;font-size:.875rem;font-weight:600;padding:0 16px}
+ .projectTools button[aria-pressed=true]{background:var(--color-tint);color:var(--focus);border-color:transparent}
+ .projectTools svg{width:16px}
+ .manualLink{width:100%;padding:10px 14px;background:var(--color-soft);border-radius:12px}
+ .projects .browse{scroll-snap-type:x proximity}
+ .projects .scopes button{scroll-snap-align:center}
+ .search:focus-within{box-shadow:0 0 0 4px var(--ring),inset 0 0 0 1px var(--color-accent)}
+ .projectDialog{overflow-x:hidden}
+ .results .peek{max-width:calc(100% - 26px);height:auto;min-height:34px;text-align:left;padding-block:6px}
+ .heroArt img.originalDP{object-position:center bottom}
+ .hero em{display:inline-block}
+}
+@media screen and (min-width:846px){
+ #nav{position:relative;isolation:isolate}
+ #nav:before{position:absolute;content:"";height:35px;top:calc(50% - 17.5px);left:-8px;width:calc(var(--nav-width,0px) + 16px);transform:translateX(var(--nav-x,0px));border-radius:24px;background:var(--color-soft);opacity:0;z-index:-1;pointer-events:none}
+ #nav:has([aria-current]):before{opacity:1}
+ #nav a[aria-current]:after{transform:scaleX(0)}
+ #nav a[aria-current]{color:var(--color-ink)}
+}
+@media screen and (min-width:1100px) and (pointer:fine){
+ .slashKey{display:grid;place-items:center;flex:none;border:1px solid var(--color-rule);color:var(--color-muted);background:var(--panel);width:24px;height:24px;border-radius:7px;font:500 14px var(--font-sans);margin-right:9px}
+ .search:focus-within .slashKey{visibility:hidden}
+}
+@media screen and (max-width:845px){
+ #nav.open{gap:3px;padding:10px;max-height:calc(95dvh - var(--head));overflow-y:auto}
+ #nav a{padding:14px 16px;border-radius:12px}
+ #nav a:after{display:none}
+ #nav a[aria-current]{background:var(--color-soft)}
+ #nav a[aria-current]:before{content:"";position:absolute;left:5px;top:calc(50% - 3px);height:6px;width:6px;border-radius:50%;background:var(--color-accent)}
+ .hamburger,.projectDialog .icon,.projects .bookmark.icon{min-width:42px;min-height:42px}
+ .returnTop{width:42px;height:42px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ .returnTop:has(:focus){outline:2px solid var(--focus)}
+ body:has(input:focus,textarea:focus) .returnTop{visibility:hidden}
+}
+@media screen and (hover:hover) and (pointer:fine){
+ .results:not(.list) .openShot{display:grid;position:absolute;place-items:center;right:14px;top:14px;width:38px;height:38px;background:var(--panel);color:var(--color-ink);border-radius:50%;opacity:0}
+ .results:not(.list) .shot:is(:hover,:focus-visible) .openShot{opacity:1}
+ .projectTools button:hover,.returnTop:hover,.filter:hover{background:var(--color-soft)}
+ .shot:hover .meta strong,.askLink:hover{color:var(--focus)}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ #nav:before{transition:transform .42s var(--ease),width .35s var(--ease),opacity .2s}
+ .returnTop{transform:translateY(9px) scale(.9);transition:transform .32s var(--ease),visibility .25s,opacity .25s}
+ .returnTop[data-show=true]{transform:none}
+ .returnTop svg:last-child,.results .meta strong,.projectTools button,.scopes button svg,.filter svg,.askLink svg,.expandProjects svg,.search{transition:transform .3s var(--ease),color .22s,background-color .22s,box-shadow .25s}
+ .expandProjects button[aria-expanded=true] svg,.filter[aria-expanded=true] svg{transform:rotate(180deg)}
+ .scopes button[aria-pressed=true] svg,.projectTools button[aria-pressed=true] svg{animation:mark .32s var(--ease)}
+ .hero em{animation:wordLift .48s var(--ease) both}
+ .hero em svg path{transform-origin:left;animation:lineIn .56s .08s var(--ease) backwards}
+ .results article{animation:tileIn .38s var(--ease) backwards}
+ .results article:nth-child(4n+2){animation-delay:38ms}
+ .results article:nth-child(4n+3){animation-delay:76ms}
+ .results article:nth-child(4n){animation-delay:114ms}
+ .projectDialog .details{animation:slideProject .32s var(--ease) both}
+ .details[data-dir="-1"]{--entry:-22px}
+ #view-options:not([hidden]),.proofPanel,.askTurn:last-child,.empty{animation:tileIn .3s var(--ease) both}
+ .projectDialog[open]::backdrop{animation:fadeShade .23s ease-out}
+ .projectDialog[open]{animation:openDetails .32s var(--ease)}
+ .scopes button:active,.projectTools button:active,.account a:active,.askLink:active,.btn:active,.shot:active .thumb{scale:.97}
+ .shot .thumb,.account a,.askLink,.btn,.scopes button{transition-property:background-color,color,transform,scale,border-color,box-shadow;transition-duration:.2s}
+ .hamburger svg{animation:turnIn .26s var(--ease)}
+ #nav.open a{animation:tileIn .27s var(--ease) backwards}
+ #nav.open a:nth-child(3){animation-delay:35ms}
+ #nav.open a:nth-child(4){animation-delay:60ms}
+ #nav.open a:nth-child(5){animation-delay:85ms}
+ #nav.open a:nth-child(6){animation-delay:110ms}
+ @keyframes tileIn{from{opacity:0;translate:0 10px}}
+ @keyframes openDetails{from{opacity:0;translate:0 16px;scale:.985}}
+ @keyframes fadeShade{from{opacity:0}}
+ @keyframes slideProject{from{opacity:.25;translate:var(--entry,22px) 0}}
+ @keyframes wordLift{from{opacity:.4;translate:0 .18em}}
+ @keyframes lineIn{from{transform:scaleX(0)}}
+ @keyframes turnIn{from{rotate:-40deg;opacity:.35}}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .openShot{transform:translate(-6px,6px) scale(.88);transition:transform .3s var(--ease),opacity .22s}
+ .shot:is(:hover,:focus-visible) .openShot{transform:none}
+ .returnTop:hover svg:last-child{transform:translateY(-3px)}
+ .askLink:hover svg{transform:rotate(-10deg) scale(1.08)}
+ .results:not(.list) .shot:hover .thumb{translate:0 -4px}
+ .results .shot .thumb{transition:translate .35s var(--ease),scale .2s}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  .activity>div,.aboutText>div,.contactPanel,.categories button,.cvProjects article,.results:not(.list) article{
+   animation:sectionRise linear both;
+   animation-timeline:view();
+   animation-range:entry 0% entry 32%
+  }
+  @keyframes sectionRise{from{opacity:.45;translate:0 14px}to{opacity:1;translate:none}}
+ }
+}

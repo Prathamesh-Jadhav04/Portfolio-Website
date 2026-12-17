@@ -1,3 +1,4 @@
+import {progress,sectionLinks} from './interactions'
 import {useEffect,useRef,useState} from 'react'
 import {Check,Download,Github,Mail,Menu,X,Pause,Play,BriefcaseBusiness,Linkedin,MapPin,GraduationCap} from 'lucide-react'
 import {useAppearance,type Appearance} from './appearance'
@@ -23,6 +24,16 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
  const trigger=useRef<HTMLButtonElement>(null)
  const [active,setActive]=useState('')
  const [raised,setRaised]=useState(false)
+ const [showTop,setShowTop]=useState(false)
+ const mast=useRef<HTMLDivElement>(null)
+ const top=useRef<HTMLAnchorElement>(null)
+ useEffect(sectionLinks,[])
+ useEffect(()=>{
+  if(!open)return
+  function outside(e:PointerEvent){if(!mast.current?.contains(e.target as Node))setOpen(false)}
+  document.addEventListener('pointerdown',outside)
+  return ()=>document.removeEventListener('pointerdown',outside)
+ },[open])
  useEffect(()=>{
   const sections=navigation.map(name=>document.getElementById(name.toLowerCase()))
   let frame=0
@@ -32,17 +43,37 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
    let now=''
    sections.forEach((section,i)=>{if(section&&section.getBoundingClientRect().top<=marker)now=navigation[i]})
    if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)now='Contact'
+   const ratio=progress(scrollY,document.documentElement.scrollHeight-innerHeight)
+   mast.current?.style.setProperty('--read',String(ratio))
+   top.current?.style.setProperty('--remaining',String(100-ratio*100))
+   setShowTop(scrollY>innerHeight*.78&&scrollY+innerHeight<document.documentElement.scrollHeight-130)
    setActive(now)
    setRaised(scrollY>10)
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+  const observer=new ResizeObserver(schedule)
+  observer.observe(document.body)
   update()
   window.addEventListener('scroll',schedule,{passive:true})
   window.addEventListener('resize',schedule)
-  return ()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame)}
+  return ()=>{observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame)}
  },[])
- return <div className={'mast'+(raised?' raised':'')}><header className="wrap" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false)}}>
-  <Brand/>
+ useEffect(()=>{
+  const nav=document.getElementById('nav')
+  if(!nav)return
+  function place(){
+   const item=nav?.querySelector<HTMLElement>('a[aria-current]')
+   if(!nav||!item)return
+   nav.style.setProperty('--nav-x',item.offsetLeft+'px')
+   nav.style.setProperty('--nav-width',item.offsetWidth+'px')
+  }
+  const observer=new ResizeObserver(place)
+  observer.observe(nav)
+  place()
+  return ()=>observer.disconnect()
+ },[active,open])
+ return <><div ref={mast} className={'mast'+(raised?' raised':'')}><header className="wrap" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false)}}>
+  <div onClick={()=>setOpen(false)} className="brandWrap"><Brand/></div>
   <button ref={trigger} aria-controls="nav" aria-expanded={open} aria-label="Toggle navigation" className="icon hamburger" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
   <nav aria-label="Main" id="nav" className={open?'open':''}><a className="mobileRecruit" href="/recruiter">Recruiter mode</a>{navigation.map(n=><a key={n} aria-current={active===n?'location':undefined} onClick={()=>setOpen(false)} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
   <div className="account">
@@ -55,7 +86,10 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
    <a className="githubLink" href={github} {...external} aria-label="Visit GitHub profile" title="GitHub"><Github/></a>
    <a className="recruitLink" href="/recruiter" aria-label="Recruiter mode" title="Recruiter mode"><BriefcaseBusiness/><span>Recruiter mode</span></a>
    <a className="btn primary" href={resume} download><Download/>Résumé</a></div>
- </header></div>
+ </header><div className="readingLine" aria-hidden="true"/></div>
+ <a ref={top} className="returnTop" href="#home" data-show={showTop} tabIndex={showTop?0:-1} aria-hidden={!showTop} aria-label="Return to top">
+ <svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" pathLength="100"/></svg><ArrowUp/>
+ </a></>
 }
 
 const words=['web apps.','APIs.','interfaces.']
