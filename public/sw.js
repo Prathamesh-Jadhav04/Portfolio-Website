@@ -1,4 +1,8 @@
-// The only offline response is a generic shell. The server always handles access.
+// The installed worker contains only a build-time digest of public project copy.
+// Never cache live pages, credentials, the PDF, form data, or a server denial.
+const digest=/* PUBLIC_DIGEST */[]
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const cards=digest.map(({name,copy,tags})=>'<article><h3>'+escapeText(name)+'</h3><p>'+escapeText(copy)+'</p><small>'+escapeText(tags.join(' · '))+'</small></article>').join('')
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',event=>{
@@ -44,15 +48,20 @@ button:focus-visible{outline:3px solid #ea4c89;outline-offset:4px}
 @media(prefers-reduced-motion:no-preference){i:after{content:'';position:absolute;inset:0;background:var(--bg);animation:pulse 1.65s ease-in-out infinite alternate}}
 @keyframes pulse{from{opacity:0}to{opacity:.5}}
 @media(max-width:760px){header{height:72px}header i:not(:first-child,:last-child){display:none}main{display:block;padding:30px 0}aside{width:100%;margin-top:32px}section{grid-template-columns:1fr 1fr;gap:16px}}
+.digest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:36px}
+.digest h2{grid-column:1/-1;font-size:22px;margin:0}
+.digest article{padding:22px;background:var(--ghost);border-radius:16px}
+.digest h3{margin:0 0 6px}.digest p{max-width:52ch;margin-bottom:14px}.digest small{font-weight:600}
+@media(max-width:650px){.digest{grid-template-columns:1fr}}
 </style></head>
 <body><header aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></header>
 <main><article>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 18M2 9a15 15 0 0 1 4-2m4-1a15 15 0 0 1 12 3M5 13a10 10 0 0 1 5-2m5 .3c1.3.3 2.8 1 4 1.7m-11 4a6 6 0 0 1 8 0m-4 4h.01"/></svg>
 <h1>Connection lost.</h1>
-<p>We’ll reopen this portfolio when you’re back online. You can also retry now.</p>
+<p>Read the saved project summaries below. The full portfolio will reopen when you reconnect.</p>
 <button type="button">Try again</button>
 </article><aside aria-hidden="true"><i></i></aside></main>
-<section aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></section>
+<section class="digest"><h2>Selected projects · Offline copy</h2>${cards}</section>
 <script>
 function retry(){document.querySelector('button').textContent='Reconnecting…';location.reload()}
 document.querySelector('button').addEventListener('click',retry)

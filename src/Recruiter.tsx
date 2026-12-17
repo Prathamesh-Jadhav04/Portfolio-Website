@@ -95,7 +95,7 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
     </div>
    </section>
    <nav className="cvJump" aria-label="Recruiter shortcuts">
-    <a href="#highlights">Interview highlights</a><a href="#skills">Skill matrix</a><a href="#architecture">Architecture</a><a href="#compare">Compare projects</a><a href="#contributions">GitHub activity</a><a href="#certifications">Certifications</a>
+    <a href="#highlights">Interview highlights</a><a href="#skills">Skill matrix</a><a href="#architecture">Architecture</a><a href="#compare">Compare projects</a><a href="#contributions">GitHub activity</a><a href="#certifications">Training</a>
    </nav>
    <div className="cvBody">
     <SelectedWork full={full} role={role}/>

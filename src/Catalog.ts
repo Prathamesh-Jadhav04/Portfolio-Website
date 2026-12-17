@@ -6,13 +6,14 @@ export type Project={
  why:string;how:string;decision:string;repo?:string;demo?:string;web?:boolean
 }
 function entry(id:string,name:string,repo:string,icon:LucideIcon,stage:string,tech:string,copy:string,how:string,decision:string,demo?:string):Project{
- return {id,name,repo:github+'/'+repo,icon,stage,tags:tech.split('|'),copy,why:problems[id]??copy,how,decision,demo,web:['Web app','Frontend','Dashboard','Storefront'].includes(stage)}
+ return {id,name,repo:github+'/'+repo,icon,stage,tags:tech.split('|'),copy,why:problems[id]??copy,how,decision,demo,web:['Web app','Frontend','Dashboard','Storefront','Search engine','Local demo'].includes(stage)||(stage===course&&tagsForWeb(tech))}
 }
 const problems:Record<string,string>={
  causal:'A customer sees a timeout during checkout. Retrying the charge immediately could collect the same payment twice.',
  nuro:'A document may live on any of several workers. Asking a single machine can miss the closest matches.',
  spends:'A first-time visitor wants to try the tracker without signing up. A returning account holder expects to see their own records on a different device.'
 }
+const tagsForWeb=(tech:string)=>tech.split('|').some(tag=>['HTML','React','EJS'].includes(tag))
 const course='Course project'
 export const catalog:Project[]=[
  entry('causal','CausalOTel','CausalOTel',Activity,'Local demo','Java|Spring Boot|SQL|OpenTelemetry|React',

@@ -178,3 +178,70 @@ for(const path of ['/recruiter.png','/recruiter-full-stack.png']){
  assert.equal(Buffer.from(await qr.arrayBuffer()).subarray(0,8).toString('hex'),'89504e470d0a1a0a')
 }
 console.log('Passed direct contact, interview highlights, print and QR assets.')
+
+const lost=await serve('/old/project')
+assert.equal(lost.status,404)
+assert.match(lost.headers.get('content-type'),/^text\/html/)
+const missing=await lost.text()
+assert.match(missing,/View projects/)
+assert.match(missing,/href="\/recruiter"/)
+assert.equal((await serve('/old',{method:'HEAD'})).body,null)
+assert.doesNotMatch(await (await serve('/api/unknown')).text(),/<!doctype/i)
+for(const page of [home,recruiter]){
+ assert.doesNotMatch(page,/Details pending|Certificate [123]/)
+ assert.match(page,/Training/)
+}
+for(const name of ['CausalOTel','NuroSearch','Minimal Reader','SpendsTrack'])assert.ok(shell.includes(name))
+assert.doesNotMatch(shell,/mailto:|@gmail|linkedin\.com|<form/)
+console.log('Passed branded 404, public training display and offline project summaries.')
+
+const {repositories,get,resetCache,owner}=await import('./src/githubData.ts')
+const actualFetch=globalThis.fetch
+try{
+ const control=new AbortController()
+ let reads=0
+ globalThis.fetch=async url=>{
+  reads++
+  const page=Number(new URL(url).searchParams.get('page'))
+  return Response.json(Array.from({length:page===1?100:5},(_,i)=>({
+   owner:{login:owner},name:'demo-'+((page-1)*100+i),private:page===2&&i===4,language:'TypeScript'
+  })))
+ }
+ const rows=await repositories(control.signal)
+ assert.equal(rows.length,104)
+ assert.equal(reads,2)
+ assert.ok(rows.some(r=>r.name==='demo-103'))
+ assert.ok(!rows.some(r=>r.name==='demo-104'))
+ const first=await get('commits',control.signal)
+ const second=await get('commits',control.signal)
+ assert.equal(second.at,first.at)
+ assert.equal(second.cached,true)
+ assert.equal(reads,3)
+ resetCache()
+ assert.equal((await get('commits',control.signal)).cached,false)
+ assert.equal(reads,4)
+ console.log('Passed GitHub pagination, private filtering, timestamps and refresh.')
+
+ const env={DB,RESEND_API_KEY:'fake-fixture',PORTFOLIO_FROM_EMAIL:'contact@example.org'}
+ const sent=[],tasks=[]
+ globalThis.fetch=async(url,config)=>{
+  sent.push([url,config])
+  return Response.json({id:'mock'})
+ }
+ const notify=(extra={})=>worker.fetch(new Request(origin+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Asha',email:'asha@example.org',message:'Project inquiry',to:'ignored@example.org',...extra})}),env,{waitUntil:p=>tasks.push(p)})
+ assert.equal((await notify({website:'spam'})).status,400)
+ assert.equal(sent.length,0)
+ assert.equal((await notify()).status,201)
+ await Promise.all(tasks)
+ assert.equal(sent.length,1)
+ assert.equal(sent[0][0],'https://api.resend.com/emails')
+ const mail=JSON.parse(sent[0][1].body)
+ assert.deepEqual(mail.to,['Prathamesh.jadhav.office@gmail.com'])
+ assert.equal(mail.reply_to,'asha@example.org')
+ assert.equal(mail.html,undefined)
+ globalThis.fetch=async()=>{throw Error('simulated outage')}
+ assert.equal((await notify()).status,201)
+ await Promise.all(tasks)
+ assert.equal(db.prepare('select count(*) as n from inquiries where email=?').get('asha@example.org').n,2)
+ console.log('Passed mocked email alerts, anti-spam and provider failure with database retention.')
+}finally{globalThis.fetch=actualFetch}

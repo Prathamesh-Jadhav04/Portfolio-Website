@@ -1,4 +1,4 @@
-export async function contact(request,db){
+export async function contact(request,db,env={},ctx){
  const reply=(status)=>Response.json({ok:status===201},{status,headers:{'Cache-Control':'no-store'}})
  if(request.method!=='POST')return reply(405)
  if(!request.headers.get('Content-Type')?.startsWith('application/json'))return reply(415)
@@ -23,6 +23,30 @@ export async function contact(request,db){
  const now=Date.now()
  try{
   const saved=await db.prepare('INSERT INTO inquiries(name,email,message,received_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM inquiries WHERE received_at>? AND email=? COLLATE NOCASE)<3 AND (SELECT COUNT(*) FROM inquiries WHERE received_at>?)<40').bind(name,email,message,now,now-300000,email,now-300000).run()
-  return reply(saved.meta.changes?201:429)
+  if(!saved.meta.changes)return reply(429)
+  if(env.RESEND_API_KEY&&env.PORTFOLIO_FROM_EMAIL){
+   const task=alertOwner(env,{name,email,message},saved.meta.last_row_id??crypto.randomUUID())
+   if(ctx?.waitUntil)ctx.waitUntil(task)
+   else await task
+  }
+  return reply(201)
  }catch{return reply(503)}
+}
+
+// The recipient and subject are controlled by the site, never by a visitor.
+async function alertOwner(env,{name,email,message},id){
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),6000)
+ try{
+  const r=await fetch('https://api.resend.com/emails',{
+   method:'POST',redirect:'error',signal:controller.signal,
+   headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json',
+    'Idempotency-Key':'portfolio-inquiry-'+id},
+   body:JSON.stringify({from:env.PORTFOLIO_FROM_EMAIL,to:['Prathamesh.jadhav.office@gmail.com'],
+    subject:'New portfolio inquiry',reply_to:email,
+    text:'New portfolio inquiry from '+name+' <'+email+'>\n\n'+message})
+  })
+  if(!r.ok)console.warn('Portfolio alert not accepted',r.status)
+ }catch{console.warn('Portfolio alert unavailable')}
+ finally{clearTimeout(timer)}
 }

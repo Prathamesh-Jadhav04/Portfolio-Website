@@ -2,8 +2,14 @@ import {build} from 'esbuild'
 import {readFileSync,writeFileSync,readdirSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {renderToString} from 'react-dom/server'
 import {createElement} from 'react'
-await build({entryPoints:['src/App.tsx'],bundle:true,platform:'node',packages:'external',format:'esm',outfile:'dist/ssr.mjs'})
-const App=(await import('./dist/ssr.mjs')).default
+await build({stdin:{contents:"export {default} from './src/App'; export {projects} from './src/projects'; export {selected} from './src/Hiring'",resolveDir:process.cwd()},bundle:true,platform:'node',packages:'external',format:'esm',outfile:'dist/ssr.mjs'})
+const {default:App,projects,selected}=await import('./dist/ssr.mjs')
+const digest=selected(false).map(id=>{
+ const {name,copy,tags}=projects.find(p=>p.id===id)
+ return {name,copy,tags}
+})
+const worker=readFileSync('dist/sw.js','utf8')
+writeFileSync('dist/sw.js',worker.replace('/* PUBLIC_DIGEST */[]',()=>JSON.stringify(digest)))
 const font=readdirSync('dist/assets').find(file=>file.startsWith('mona-sans-')&&file.endsWith('.woff2'))
 const template=readFileSync('dist/index.html','utf8').replace('<title>', '<link rel="preload" as="font" href="/assets/'+font+'" type="font/woff2" crossorigin/><title>')
 function render(page,recruiter=false){

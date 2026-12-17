@@ -5,6 +5,7 @@ import {ArrowDown,ArrowUpRight,ArrowUp,Moon,Sun,Search} from 'lucide-react'
 import {Artwork,NetworkNotice,useConnection} from './Network'
 import Skyline from './Skyline'
 import Contact from './Contact'
+import {usePortfolioView} from './navigation'
 import {PrintProfile} from './Hiring'
 import {GitHubAvatar} from './GitHub'
 import {Projects} from './Work'
@@ -110,7 +111,8 @@ function About(){
   <Showcase/>
  </section>
 }
-export default function App({recruiter=false}:{recruiter?:boolean}){
+export default function App({recruiter:initial=false}:{recruiter?:boolean}){
+ const recruiter=usePortfolioView(initial)
  const theme=useAppearance()
  const online=useConnection()
  const [commands,setCommands]=useState(false)

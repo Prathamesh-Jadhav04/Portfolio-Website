@@ -63,7 +63,7 @@ function Sample({id}:{id:string}){
 const titles=['Minimal Reader','Smart Canteen','Online Shopping','Employee Directory','Hospital Manager','Emotion Exchange','Pixel City','Browser Automation',...catalog.map(p=>p.name)]
 const tabs=[['All projects',LayoutGrid],['Web apps',PanelsTopLeft],['Coursework',GraduationCap],['Saved',Bookmark],['Case studies',BookOpen]] as const
 const keywords=['JavaScript','React','.NET','Java','SQL','Python','Selenium','Spring Boot']
-const primary=[0,8,9,10,1,2,4,6]
+const primary=['reader','causal','nuro','spends','canteen','store','hospital','city'].map(id=>projects.findIndex(p=>p.id===id))
 const order=[...primary,...projects.map((_,i)=>i).filter(i=>!primary.includes(i))]
 const study=(i:number)=>featured.includes(projects[i]?.id)
 const illustrated=(i:number)=>i<=10
@@ -167,8 +167,8 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  }
  const filtered=order.filter(i=>{
   const p=projects[i]
-  if(scope===1&&![0,1,2,6,8,9].includes(i)&&!p.web)return false
-  if(scope===2&&![2,3,4,5,7].includes(i)&&!['Course project','Training starter'].includes(p.stage))return false
+  if(scope===1&&!(p.web||p.stage==='Web app'))return false
+  if(scope===2&&!['Course project','Training starter','Practice'].includes(p.stage))return false
   if(scope===3&&!saved.includes(p.id))return false
   if(scope===4&&!study(i))return false
   const content=[p.name,titles[i],p.copy,p.repo?.split('/').pop(),p.stage,...p.tags,p.id==='canteen'?'Java':''].join(' ').toLowerCase()
@@ -195,7 +195,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    <div className="options">
     <label>Sort by <select value={alpha?'title':'featured'} onChange={e=>update({alpha:e.target.value==='title'})}><option value="featured">Featured</option><option value="title">Name A–Z</option></select></label>
     <div className="layout"><button aria-pressed={!list} onClick={()=>update({list:false})} aria-label="Grid view"><LayoutGrid/></button><button aria-label="List view" aria-pressed={list} onClick={()=>update({list:true})}><List/></button></div>
-    <button onClick={()=>{update(initial);showFilters(false);trigger.current?.focus()}}>Reset</button>
+    <button onClick={()=>{update(initial);expand(false);showFilters(false);trigger.current?.focus()}}>Reset</button>
    </div>
   </div>
   <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>

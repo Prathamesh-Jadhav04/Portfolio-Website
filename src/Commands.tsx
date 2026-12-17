@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 import {BookMarked,ArrowDown,ArrowUp,Bookmark,CornerDownLeft,Download,Github,House,LayoutGrid,Mail,Monitor,Moon,Search,Sun,UserRound,Wrench,X,type LucideIcon} from 'lucide-react'
 import type {Appearance} from './appearance'
+import {goToView} from './navigation'
 import {github,resume} from './links'
 
 type Item={label:string;icon:LucideIcon;keywords?:string;group:string;run:()=>void}
@@ -40,8 +41,8 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
   label,icon,keywords,group:'Go to',run:()=>navigate(id)
  })
  const actions:Item[]=[
-  {label:'Recruiter mode',icon:UserRound,group:'Go to',keywords:'résumé cv hiring availability career timeline',run:()=>location.assign('/recruiter')},
-  {label:'Interview highlights',icon:BookMarked,group:'Go to',keywords:'recruiter questions',run:()=>location.assign('/recruiter#highlights')},
+  {label:'Recruiter mode',icon:UserRound,group:'Go to',keywords:'résumé cv hiring availability career timeline',run:()=>goToView('/recruiter')},
+  {label:'Interview highlights',icon:BookMarked,group:'Go to',keywords:'recruiter questions',run:()=>goToView('/recruiter#highlights')},
   destination('Projects','projects',LayoutGrid,'work gallery portfolio'),
   destination('Project case studies','studies',BookMarked,'engineering'),
   destination('GitHub activity','activity',Github,'commits repositories'),
@@ -50,7 +51,7 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
   destination('Project architecture','architecture',LayoutGrid,'systems diagram'),
   destination('Compare projects','compare',BookMarked,'comparison'),
   destination('Contribution heatmap','contributions',Github,'github activity calendar commits'),
-  destination('Certifications and training','certifications',UserRound,'credentials'),
+  destination('Training and coursework','certifications',UserRound,'credentials certifications'),
   destination('Get in touch','contact',Mail,'contact email hire message'),
   destination('Saved projects','saved',Bookmark,'bookmarks favorites'),
   destination('Home','home',House,'back to top'),

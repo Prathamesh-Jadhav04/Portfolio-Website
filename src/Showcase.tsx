@@ -9,7 +9,7 @@ import {evidence} from './Studies'
 
 const sections=[
  ['skills','Skill matrix',Layers],['architecture','Architecture',Network],['compare','Compare',Columns2],
- ['contributions','GitHub heatmap',CalendarDays],['certifications','Certifications',Award]
+ ['contributions','GitHub heatmap',CalendarDays],['certifications','Training',Award]
 ] as const
 const getProject=(id:string)=>projects.find(p=>p.id===id)!
 const designs=featured.map(getProject)
@@ -103,10 +103,7 @@ function Comparison(){
 }
 function Credentials(){
  return <div className="credentials">
-  <h3>Certifications</h3>
-  <div className="certificateSlots">
-   {[1,2,3].map(n=><div key={n}><Award aria-hidden="true"/><h4>Certificate {n}</h4><p>Details pending</p></div>)}
-  </div>
+  {/* Add completed credentials here once the issuer and verification links are available. */}
   <h3>Training &amp; coursework</h3>
   <ul>
    <li><GraduationCap/><div><h4>Advanced Computing · PGCP-AC</h4><p>C-DAC at MET Nashik · August 2026 batch</p><div className="proofLinks"><a href={projectHref('cdac')}>Java coursework</a></div></div><span>In progress</span></li>
