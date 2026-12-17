@@ -25,7 +25,7 @@ export async function contact(request,db,env={},ctx){
   const saved=await db.prepare('INSERT INTO inquiries(name,email,message,received_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM inquiries WHERE received_at>? AND email=? COLLATE NOCASE)<3 AND (SELECT COUNT(*) FROM inquiries WHERE received_at>?)<40').bind(name,email,message,now,now-300000,email,now-300000).run()
   if(!saved.meta.changes)return reply(429)
   if(env.RESEND_API_KEY&&env.PORTFOLIO_FROM_EMAIL){
-   const task=alertOwner(env,{name,email,message},saved.meta.last_row_id??crypto.randomUUID())
+   const task=alertOwner(env,{name,email,message},saved.meta.last_row_id??crypto.randomUUID()).then(ok=>typeof countEvent==='function'&&countEvent(db,ok?'accepted':'failed'))
    if(ctx?.waitUntil)ctx.waitUntil(task)
    else await task
   }
@@ -47,6 +47,7 @@ async function alertOwner(env,{name,email,message},id){
     text:'New portfolio inquiry from '+name+' <'+email+'>\n\n'+message})
   })
   if(!r.ok)console.warn('Portfolio alert not accepted',r.status)
- }catch{console.warn('Portfolio alert unavailable')}
+  return r.ok
+ }catch{console.warn('Portfolio alert unavailable');return false}
  finally{clearTimeout(timer)}
 }

@@ -3,6 +3,17 @@ export default {
  async fetch(request,env,ctx) {
   const url=new URL(request.url)
   const path=url.pathname==='/'?'/index.html':url.pathname==='/recruiter/'?'/recruiter':url.pathname
+  if(path==='/api/admin')return dashboard(request,env,url)
+  if(path==='/api/view'){
+   const page=url.searchParams.get('page')
+   if(request.method!=='POST'||(request.headers.get('Origin')!==url.origin&&request.headers.get('Sec-Fetch-Site')!=='same-origin')||!['home','recruiter'].includes(page))return new Response(null,{status:400})
+   if(request.headers.get('DNT')!=='1'&&request.headers.get('Sec-GPC')!=='1')await countEvent(env.DB,page)
+   return new Response(null,{status:204})
+  }
+  if(path==='/admin'||path==='/admin/'||path==='/admin.html'){
+   const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}
+   return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(assets['/admin.html'][1]),c=>c.charCodeAt(0)),{headers,status:['GET','HEAD'].includes(request.method)?200:405})
+  }
   if(path==='/api/contact')return contact(request,env.DB,env,ctx)
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
   const missing=!Object.hasOwn(assets,path)||path==='/404.html'
@@ -12,6 +23,7 @@ export default {
   const [type,data]=assets[missing?'/404.html':path]
   const headers={'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control':path.startsWith('/assets/')?'private, max-age=31536000, immutable':'private, no-cache'}
   if(type==='application/pdf')headers['Content-Disposition']='attachment; filename="Prathamesh-Jadhav-Resume.pdf"'
+  if(type==='application/pdf'&&request.method==='GET'&&request.headers.get('DNT')!=='1'&&request.headers.get('Sec-GPC')!=='1')ctx?.waitUntil?.(countEvent(env.DB,'resume'))
   const body=request.method==='HEAD'?null:Uint8Array.from(atob(data),c=>c.charCodeAt(0))
   return new Response(body,{headers,status:missing?404:200})
  }

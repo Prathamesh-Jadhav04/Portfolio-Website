@@ -113,6 +113,10 @@ function About(){
 }
 export default function App({recruiter:initial=false}:{recruiter?:boolean}){
  const recruiter=usePortfolioView(initial)
+ useEffect(()=>{
+  if(navigator.doNotTrack==='1'||('globalPrivacyControl' in navigator&&navigator.globalPrivacyControl))return
+  void fetch('/api/view?page='+(recruiter?'recruiter':'home'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
+ },[recruiter])
  const theme=useAppearance()
  const online=useConnection()
  const [commands,setCommands]=useState(false)
@@ -137,7 +141,7 @@ export default function App({recruiter:initial=false}:{recruiter?:boolean}){
   <footer className="wrap">
    <div className="footnav"><div className="footSignature"><Brand/><span>Software developer · Nashik, India</span></div><nav aria-label="Footer">{navigation.map(n=><a key={n} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
    <div className="links"><a aria-label="GitHub profile" href={github} {...external}><Github/></a><a href={linkedin} {...external} aria-label="LinkedIn profile"><Linkedin/></a><a href={'mailto:'+email} aria-label="Email Prathamesh"><Mail/></a></div></div>
-   <div className="legal"><span>© 2026 Prathamesh Jadhav</span><span><a href="/recruiter">Recruiter profile</a> · <a href={resume} download>Résumé PDF</a></span><a href="#home" className="topLink">Back to top <ArrowUp/></a></div>
+   <div className="legal"><span>© 2026 Prathamesh Jadhav · Aggregate view counts only</span><span><a href="/recruiter">Recruiter profile</a> · <a href={resume} download>Résumé PDF</a></span><a href="#home" className="topLink">Back to top <ArrowUp/></a></div>
   </footer>
   <PrintProfile/>
  </div>

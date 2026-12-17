@@ -20,3 +20,9 @@ The dialog retains up to eight turns in React state and clears them when closed.
 The optional AI summary button appears for project results when the browser reports an installed English Prompt API model as available. The app never initiates a model download. A click creates one local session with the selected public facts and the question. The session is destroyed after use. Links come from the catalog. Timeout, unsupported output or cancellation leaves the original answer visible.
 
 Run npm run verify to exercise retrieval and the simulated model. For a real-model smoke test, open the assistant in a compatible browser with the model installed, ask about Minimal Reader, select AI summary and compare the result with Portfolio details. Close and reopen the dialog to check the reset.
+
+## Dashboard
+
+The hosted /admin page uses ChatGPT sign-in. Configure PORTFOLIO_ADMIN_EMAIL as a server secret with the authorized account email. The API denies access until configured. Authentication headers must come exclusively from the Sites gateway. Never expose this Worker directly behind a proxy that forwards user-supplied identity headers. Local Vite keeps the admin API locked.
+
+The daily migration adds aggregate counts by IST day. Home and recruiter views include repeat visits. PDF requests count server requests, including retries. These are approximate counts, with no unique visitor identifiers. DNT and GPC opt out. The inbox lists all messages, newest first, while the selected period filters the summary. Resend acceptance does not guarantee mailbox delivery.

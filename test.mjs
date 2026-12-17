@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import worker from './dist/server/index.js'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync('./drizzle/0000_romantic_mercury.sql','utf8'))
+db.exec(readFileSync("./drizzle/0001_daily_counts.sql","utf8"))
 const DB={prepare:sql=>({bind:(...args)=>({run:()=>({meta:db.prepare(sql).run(...args)})})})}
 const serve=(path,options)=>worker.fetch(new Request('https://test.example'+path,options),{DB})
 const home=await (await serve('/')).text()
@@ -328,3 +329,37 @@ globalThis.document.startViewTransition=()=>assert.fail('Unexpected transition')
 revealTheme(change)
 assert.equal(toggles,2)
 console.log('Passed ten-sided wipe, viewport coverage and motion fallback checks')
+
+const database={prepare:sql=>({bind:(...args)=>({
+ all:()=>({results:db.prepare(sql).all(...args)}),
+ first:()=>db.prepare(sql).get(...args),
+ run:()=>({meta:db.prepare(sql).run(...args)})
+})})}
+const adminEnv={DB:database,PORTFOLIO_ADMIN_EMAIL:'owner@example.org'}
+const ownerHeaders={'oai-authenticated-user-id':'user1','oai-authenticated-user-email':'owner@example.org'}
+const call=(path,headers={},method='GET',env=adminEnv)=>worker.fetch(new Request('https://test.example'+path,{headers,method}),env)
+assert.equal((await call('/api/admin')).status,401)
+assert.equal((await call('/api/admin',{'oai-authenticated-user-email':'owner@example.org'})).status,401)
+assert.equal((await call('/api/admin',{...ownerHeaders,'oai-authenticated-user-email':'other@example.org'})).status,403)
+assert.equal((await call('/api/admin',ownerHeaders,'GET',{DB:database})).status,403)
+assert.equal((await call('/api/admin?before=abc',ownerHeaders)).status,400)
+assert.equal((await call('/api/admin',ownerHeaders,'POST')).status,405)
+const shellAdmin=await call('/admin')
+assert.equal(shellAdmin.status,200)
+assert.doesNotMatch(await shellAdmin.text(),/asha@example.org/)
+assert.equal((await call('/api/view?page=invalid',{Origin:'https://test.example'},'POST')).status,400)
+assert.equal((await call('/api/view?page=home',{Origin:'https://other.example'},'POST')).status,400)
+for(const page of ['home','recruiter','home'])assert.equal((await call('/api/view?page='+page,{Origin:'https://test.example'},'POST')).status,204)
+await call('/api/view?page=home',{Origin:'https://test.example',DNT:'1'},'POST')
+const report=await call('/api/admin?days=30',ownerHeaders)
+assert.match(report.headers.get('cache-control'),/no-store/)
+const stats=await report.json()
+assert.equal(stats.days,30)
+assert.equal(stats.daily[0].home,2)
+assert.equal(stats.daily[0].accepted,1)
+assert.equal(stats.daily[0].failed,1)
+assert.equal(stats.daily[0].recruiter,1)
+assert.equal(stats.alerts,false)
+assert.ok(stats.inquiries.length)
+assert.equal((await (await call('/api/admin?before=1',ownerHeaders)).json()).inquiries.length,0)
+console.log('Passed admin access, aggregate counters, privacy preferences and inbox checks')

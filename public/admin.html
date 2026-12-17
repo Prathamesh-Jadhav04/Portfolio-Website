@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Portfolio dashboard · Prathamesh Jadhav</title><link rel="stylesheet" href="/admin.css"><script defer src="/admin.js"></script></head>
+<body><header><a href="/">← Portfolio</a><a id="logout" hidden target="_top" href="/signout-with-chatgpt?return_to=%2Fadmin">Sign out</a></header>
+<main><div class="row"><h1>Portfolio dashboard</h1><div id="controls" hidden><select aria-label="Date range" id="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select> <button id="refresh">Refresh</button></div></div>
+<p id="status" role="status">Checking access…</p>
+<a id="login" class="pill" hidden target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Sign in with ChatGPT</a>
+<section id="report" hidden>
+<div id="metrics"></div>
+<section class="card"><h2>Daily page views</h2><p>Portfolio and recruiter pages combined. Repeat views count. Dates use IST.</p><div id="bars"></div><div class="row"><small id="start"></small><small id="end"></small></div></section>
+<div class="row"><h2>Inquiry inbox</h2><small>All dates · newest first</small></div>
+<p id="alerts"></p><div id="messages"></div><button hidden id="older">Load older messages</button>
+</section></main></body></html>
