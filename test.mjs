@@ -245,3 +245,8 @@ try{
  assert.equal(db.prepare('select count(*) as n from inquiries where email=?').get('asha@example.org').n,2)
  console.log('Passed mocked email alerts, anti-spam and provider failure with database retention.')
 }finally{globalThis.fetch=actualFetch}
+for(const item of ['Copy email address','Open to opportunities','Search projects and technologies','Technology','Nashik hills','workHead','footSignature'])assert.ok(home.includes(item),item)
+assert.ok(home.indexOf('class="popular"')>home.indexOf('id="view-options" hidden'))
+assert.match(home,/class="heroArt"[\s\S]*?class="profileAvatar"/)
+assert.match(recruiter,/class="profileAvatar"/)
+console.log('Passed redesigned hero, filters, contact controls and GitHub avatar.')

@@ -15,3 +15,4 @@ else createRoot(root).render(app)
 if('serviceWorker' in navigator && location.protocol==='https:'){
  navigator.serviceWorker.register('/sw.js').catch(()=>{/* Private browsing can disable service workers. */})
 }
+import './portfolio.css'

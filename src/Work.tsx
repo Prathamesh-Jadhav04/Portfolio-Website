@@ -1,5 +1,5 @@
 import {useState,useRef,useEffect} from 'react'
-import {ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
+import {SearchX,ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
 
 import {external} from './links'
 import {Artwork} from './Network'
@@ -69,7 +69,20 @@ const study=(i:number)=>featured.includes(projects[i]?.id)
 const illustrated=(i:number)=>i<=10
 const storeKey='pj-bookmarks-v1'
 
+function RepositoryCover({i}:{i:number}){
+ const p=projects[i],Icon=p.icon
+ return <span className={'repoPrint symbol'+(i%8)} aria-hidden="true">
+  <svg className="printPattern" viewBox="0 0 320 240" fill="none" stroke="currentColor">
+   {Array.from({length:12},(_,n)=>i%3===0?
+    <ellipse key={n} cx="160" cy="120" rx={65+n*10} ry={42+n*4} transform={'rotate('+(n*9-66)+' 160 120)'}/>:
+    i%3===1?<rect key={n} x={100-n*9} y={60-n*9} rx={16+n*2} width={120+18*n} height={120+18*n} transform={'rotate('+(n*3-14)+' 160 120)'}/>:
+    <path key={n} d={'M-10 '+(n*14+24)+' Q55 '+(n*18-85)+' 160 120 T330 '+(n*14+35)}/>)}
+  </svg>
+  <span><Icon/></span>
+ </span>
+}
 function Cover({i}:{i:number}){
+ if(!illustrated(i))return <RepositoryCover i={i}/>
  if(i>=8)return <Graphic id={projects[i].id}/>
  if(i===6)return <span className="crop"><Skyline paused day={false}/></span>
  if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
@@ -186,35 +199,36 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  return <>
  {intro(()=>update({...initial,current:projects.findIndex(p=>p.id==='city')},true))}
  <section className="wrap projects" aria-label="Project gallery" id="projects">
-  <h2 className="sr-only">Project gallery</h2>
+  <div className="workHead">
+  <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
+  <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>
+   <input ref={search} name="q" aria-label="Search projects and technologies" placeholder="Search projects or skills…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
+   {query&&<button type="button" className="icon" aria-label="Clear search" onClick={()=>{update({query:''});search.current?.focus()}}><X/></button>}
+   <button className="searchSubmit icon" aria-label="Search"><Search/></button>
+  </form>
+   <button className="filter" data-active={list||alpha} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
+  </div>
   <div className="browse">
    <div className="scopes" role="group" aria-label="Browse projects">{[0,4,1,2,3].map(i=>{const [name,Icon]=tabs[i];return <button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>})}</div>
-   <button className="filter" aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
   </div>
   <div id="view-options" hidden={!filters}>
+  <div className="popular"><b>Technology</b>{keywords.map(k=><button key={k} aria-pressed={query===k} onClick={()=>update({query:query===k?'':k})}>{k}</button>)}</div>
+
    <div className="options">
     <label>Sort by <select value={alpha?'title':'featured'} onChange={e=>update({alpha:e.target.value==='title'})}><option value="featured">Featured</option><option value="title">Name A–Z</option></select></label>
     <div className="layout"><button aria-pressed={!list} onClick={()=>update({list:false})} aria-label="Grid view"><LayoutGrid/></button><button aria-label="List view" aria-pressed={list} onClick={()=>update({list:true})}><List/></button></div>
     <button onClick={()=>{update(initial);expand(false);showFilters(false);trigger.current?.focus()}}>Reset</button>
    </div>
   </div>
-  <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>
-   <input ref={search} name="q" aria-label="Search projects and technologies" placeholder="Search projects or skills…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
-   {query&&<button type="button" className="icon" aria-label="Clear search" onClick={()=>{update({query:''});search.current?.focus()}}><X/></button>}
-   <button className="searchSubmit icon" aria-label="Search"><Search/></button>
-  </form>
-  <div className="popular"><b>Popular</b>{keywords.map(k=><button key={k} aria-pressed={query===k} onClick={()=>update({query:query===k?'':k})}>{k}</button>)}</div>
   <div className="saveFeedback" aria-live="polite">{message&&<div><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
-  <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
   <div id="results" tabIndex={-1} className={list?'results list':'results'}>
    {visible.map(i=>{
     const p=projects[i],starred=saved.includes(p.id),Icon=p.icon
-    return <article key={p.id} className={!illustrated(i)?'repoCard':undefined}>
+    return <article key={p.id} data-project={p.id}>
      <button className="shot" aria-haspopup="dialog" onClick={()=>update({current:i},true)} aria-label={'View '+p.name}>
-      {illustrated(i)&&<span className="thumb"><Cover i={i}/><span className="peek" aria-hidden="true">{study(i)?'Case study':'View project'} <ArrowUpRight/></span></span>}
+      <span className="thumb"><Cover i={i}/><span className="peek" aria-hidden="true">{p.tags.slice(0,2).join(' · ')}</span></span>
       <span className="meta"><span className={'symbol symbol'+(i%8)}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong>{illustrated(i)&&<small>{i===1?'Concept':study(i)?'Case study':p.stage==='Course project'?'Course':p.stage==='Web app'?'Web':'Practice'}</small>}</span>
-      {(list||!illustrated(i))&&<span className="summary">{p.copy}</span>}
-      {!illustrated(i)&&<span className="repoTags">{p.tags.slice(0,2).join(' · ')}<ArrowUpRight/></span>}
+      {list&&<span className="summary">{p.copy}</span>}
      </button>
      <button className="bookmark icon" aria-label={'Save '+p.name} aria-pressed={starred} onClick={()=>bookmark(p.id)}><Bookmark fill={starred?'currentColor':'none'}/></button>
     </article>
@@ -224,7 +238,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    if(expanded)document.getElementById('projects')?.scrollIntoView()
    expand(!expanded)
   }}>{expanded?'Show featured projects':'Show all '+projects.length+' projects'}<ArrowDown/></button></div>}
-  {!filtered.length&&<div className="empty"><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
+  {!filtered.length&&<div className="empty"><span className="emptyArt">{scope===3&&!saved.length?<Bookmark/>:<SearchX/>}</span><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
    <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={()=>{clear();expand(true)}}>Show all projects</button></div>}
   <dialog ref={dialog} className="projectDialog" aria-labelledby="project-title"
    onKeyDown={e=>{

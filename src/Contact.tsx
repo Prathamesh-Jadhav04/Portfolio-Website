@@ -1,5 +1,5 @@
 import {useState,type FormEvent} from 'react'
-import {Github,Mail,Linkedin,Share2,Copy,Check,LoaderCircle} from 'lucide-react'
+import {CheckCircle2,Github,Mail,Linkedin,Share2,Copy,Check,LoaderCircle} from 'lucide-react'
 import {email,linkedin,external,github} from './links'
 export function MessageForm({online}:{online:boolean}){
  const [state,setState]=useState<'ready'|'sending'|'sent'|'error'|'limited'>('ready')
@@ -25,13 +25,19 @@ export function MessageForm({online}:{online:boolean}){
    <input hidden name="website" autoComplete="off" tabIndex={-1}/>
    <button className="btn primary justify-self-start" disabled={!online||state==='sending'}>{state==='sending'?<LoaderCircle className="spin"/>:<Mail/>}{state==='sending'?'Sending…':'Send message'}</button>
    {!online&&<p role="status">You’re offline. Keep this page open and send your message when you reconnect.</p>}
-   {online&&state==='error'&&<p role="alert">Message could not be sent. Check your details and try again.</p>}
+   {online&&state==='error'&&<p role="alert">Your message couldn’t be sent. Try again or <a href={'mailto:'+email}>email me directly</a>.</p>}
    {state==='limited'&&<p role="alert">Too many messages. Please try again in a few minutes.</p>}
    </form>
 }
 
 export default function Contact({online}:{online:boolean}){
  const [copied,setCopied]=useState('')
+ const [emailStatus,setEmailStatus]=useState('')
+ async function copyEmail(){
+  try{await navigator.clipboard.writeText(email);setEmailStatus('Email copied')}
+  catch{setEmailStatus('Select the address to copy it')}
+  setTimeout(()=>setEmailStatus(''),3500)
+ }
  async function share(){
   const url=location.origin+'/'
   try{
@@ -42,16 +48,20 @@ export default function Contact({online}:{online:boolean}){
 
  return <section id="contact" className="wrap contact"><div className="contactPanel">
   <div className="split">
-   <div><h2>Let’s talk.</h2>
-    <p>Hiring for a developer role or curious about a project? Send me a message and include the best email for a reply.</p>
-    <div className="links">
+   <div className="contactLead"><span className="available"><CheckCircle2/>Open to opportunities</span>
+    <h2>Let’s talk<span>.</span></h2>
+    <p>I’m looking for Java backend and full-stack roles. Have a project or a position in mind? I’d love to hear from you.</p>
+    <div className="addressLine">
      <a className="directEmail" href={'mailto:'+email}><Mail/><span>{email.split("@")[0]}<wbr/>@{email.split("@")[1]}</span></a>
+     <button className="icon" aria-label="Copy email address" title="Copy email address" onClick={copyEmail}>{emailStatus==='Email copied'?<Check/>:<Copy/>}</button>
+    </div><small className="contactStatus" role="status">{emailStatus}</small>
+    <div className="links">
      <a href={linkedin} {...external}><Linkedin/>LinkedIn</a>
      <a href={github} {...external}><Github/>GitHub</a>
      <button aria-live="polite" type="button" onClick={share}>{copied?<Copy/>:<Share2/>}{copied||'Share portfolio'}</button>
     </div>
    </div>
-  <MessageForm online={online}/>
+  <div className="contactForm"><MessageForm online={online}/></div>
   </div></div>
  </section>
 }

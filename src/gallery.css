@@ -35,17 +35,6 @@ header nav{gap:clamp(20px,2vw,35px)}
 .spendSheet span{flex:1;display:flex;gap:3%;align-items:flex-end}
 .spendSheet i{border-radius:1cqw;background:#e1f479;flex:1}
 .spendSheet i:nth-child(3n){background:#64c59a}
-.results:not(.list) .repoCard .shot{border:1px solid var(--color-rule);padding:20px;display:flex;flex-direction:column;height:100%;min-height:186px;gap:14px;border-radius:16px}
-.repoCard .shot:hover{background:var(--color-tray)}
-.repoCard .meta{margin:0;padding-right:20px;width:100%;white-space:normal;align-items:flex-start}
-.repoCard .meta strong{font-size:.945rem;line-height:1.35;align-self:center;overflow-wrap:anywhere}
-.repoCard .summary{color:var(--color-muted);font-size:.87rem;line-height:1.5}
-.repoTags{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;font-weight:590}
-.repoTags svg{height:15px}
-.results:not(.list) .repoCard .bookmark{top:10px;right:5px}
-.list .repoCard .shot{display:flex;flex-direction:column;align-items:start;padding-left:8px}
-.list .repoCard .meta{align-self:start}
-.list .repoTags{display:none}
 .studyLabel{display:inline-block;padding:5px 12px;border-radius:40px;background:var(--color-tint);color:var(--color-ink);font-weight:620;font-size:.75rem;margin-bottom:12px}
 .details h2{letter-spacing:-.025em;font-size:1.8rem}
 .flow,.flow span,.references,.references a{display:flex;gap:10px;align-items:center}
@@ -96,7 +85,6 @@ header nav{gap:clamp(20px,2vw,35px)}
  .scopes button{padding-inline:11px}
  .activity{gap:3.5%}
  .history{padding:18px}
- .results:not(.list) .repoCard .shot{padding:16px}
 }
 @media(max-width:767px){
  .activity{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:44px;margin-top:50px}
@@ -118,7 +106,6 @@ header nav{gap:clamp(20px,2vw,35px)}
  .filter svg{width:14px}
  .popular{gap:6px}
  .popular button{padding-inline:10px}
- .results:not(.list) .repoCard .shot{min-height:150px}
  .details h2{font-size:1.42rem}
  .flow{align-items:stretch;flex-direction:column;padding:16px;gap:8px}
  .flow span{display:flex;flex-direction:column;gap:8px}

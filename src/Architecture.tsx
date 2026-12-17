@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {BookOpen,Boxes,Cloud,Database,FileText,HardDrive,Layers,Monitor,Network,Search,Server,Store,Wallet,Waypoints,type LucideIcon} from 'lucide-react'
+import {ChevronLeft,ChevronRight,BookOpen,Boxes,Cloud,Database,FileText,HardDrive,Layers,Monitor,Network,Search,Server,Store,Wallet,Waypoints,type LucideIcon} from 'lucide-react'
 type Node=[label:string,icon:LucideIcon,info:string]
 type Design={start:Node;branches:[Node,Node];end:Node;caption:string}
 const diagrams:Record<string,Design>={
@@ -46,11 +46,16 @@ export default function Architecture({id}:{id:string}){
  }
  return <figure className="blueprint">
   <figcaption>{model.caption}</figcaption>
+  <div className="nodeControls">
+   <button type="button" className="icon" aria-label="Previous component" onClick={()=>pick((selected+nodes.length-1)%nodes.length)}><ChevronLeft/></button>
+   <span>{selected+1} of {nodes.length}</span>
+   <button type="button" className="icon" aria-label="Next component" onClick={()=>pick((selected+1)%nodes.length)}><ChevronRight/></button>
+  </div>
   <div className="diagram" role="group" aria-label={model.caption}>
    {renderNode(0)}
    <div>{renderNode(1)}{renderNode(2)}</div>
    {renderNode(3)}
   </div>
-  <p aria-live="polite"><strong>{nodes[selected][0]}</strong> {nodes[selected][2]}</p>
+  <p aria-live="polite" aria-atomic="true"><strong>{nodes[selected][0]}</strong> {nodes[selected][2]}</p>
  </figure>
 }

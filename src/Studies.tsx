@@ -1,6 +1,6 @@
-import {useState} from 'react'
+import {useRef,useState} from 'react'
 import Architecture from './Architecture'
-import {ArrowUpRight,Activity,Search,Wallet} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Maximize2,X,ArrowUpRight,Activity,Search,Wallet} from 'lucide-react'
 import {external,github} from './links'
 
 export const evidence:Record<string,{title:string;detail:string;refs:string[][]}>={
@@ -10,8 +10,39 @@ export const evidence:Record<string,{title:string;detail:string;refs:string[][]}
  spends:{title:'One dashboard, two storage paths',detail:'The data hook reads browser storage for the guest account. For a signed-in user it loads several datasets in parallel and filters each Supabase query by the account ID. A delayed local save groups quick changes together. Guest data can disappear when someone clears browser storage.',refs:[['Data hook','SpendsTrack/blob/main/components/hooks/use-app-data.ts'],['Project README','SpendsTrack#readme']]},
  canteen:{title:'Why start with availability?',detail:'The first planned milestone covers authentication, categories, item management and a searchable menu. Its acceptance check is simple. Staff mark an item unavailable, then a customer loads the menu and sees the change. The tabs below model that handoff in browser memory. Checkout and pickup come later.',refs:[['Progress record','https://github.com/SmartCanteenSystem/SmartCanteenSystem/blob/main/PROGRESS.md'],['Milestones','https://github.com/SmartCanteenSystem/SmartCanteenSystem/blob/main/TODO.md']]}
 }
+const screenshots=[
+ {src:'/reader-feed.png',name:'Reading room',alt:'The reader’s search and topic filters'},
+ {src:'/reader-walk.png',name:'Essay view',alt:'An essay open with typography controls'}
+]
+function ReaderGallery(){
+ const [i,pick]=useState(0)
+ const full=useRef<HTMLDialogElement>(null)
+ const shot=screenshots[i]
+ const step=(d:number)=>pick(n=>(n+d+screenshots.length)%screenshots.length)
+ return <figure className="actual">
+  <div className="shotSelector">
+   {screenshots.map((image,index)=><button type="button" aria-pressed={i===index} key={image.src} onClick={()=>pick(index)}>{image.name}</button>)}
+  </div>
+  <button className="snapshot" aria-label="Enlarge screenshot" aria-haspopup="dialog" onClick={()=>full.current?.showModal()}>
+   <img width="1180" height="800" loading="lazy" src={shot.src} alt={shot.alt}/><span><Maximize2/></span>
+  </button>
+  <figcaption>Minimal Reader · Screenshot {i+1} of {screenshots.length}</figcaption>
+  <dialog className="lightbox" aria-label="Screenshot gallery" ref={full}
+   onClick={e=>{e.stopPropagation();if(e.target===full.current)full.current?.close()}}
+   onKeyDown={e=>{e.stopPropagation();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}}>
+   <div>
+    <div className="photoBar">
+     <strong aria-live="polite">{shot.name} · {i+1}/{screenshots.length}</strong>
+     <button className="icon" aria-label="Previous screenshot" onClick={()=>step(-1)}><ChevronLeft/></button>
+     <button className="icon" aria-label="Next screenshot" onClick={()=>step(1)}><ChevronRight/></button>
+     <button className="icon" aria-label="Close gallery" onClick={()=>full.current?.close()}><X/></button>
+    </div>
+    <img src={shot.src} alt={shot.alt} loading="lazy"/>
+   </div>
+  </dialog>
+ </figure>
+}
 export function Study({id}:{id:string}){
- const [shot,setShot]=useState(false)
  const s=evidence[id]
  if(!s)return null
  return <section className="engineering">
@@ -19,11 +50,7 @@ export function Study({id}:{id:string}){
   <Architecture key={id} id={id}/>
   <p>{s.detail}</p>
   <div className="references">{s.refs.map(([label,path])=><a key={label} href={path.startsWith('https:')?path:github+'/'+path} {...external}>{label}<ArrowUpRight/></a>)}</div>
-  {id==='reader'&&<figure className="actual">
-   <div className="sample"><button aria-pressed={!shot} onClick={()=>setShot(false)}>Reading room</button><button aria-pressed={shot} onClick={()=>setShot(true)}>Essay view</button></div>
-   <img width="1180" height="800" loading="lazy" src={shot?'/reader-walk.png':'/reader-feed.png'} alt={shot?'An essay open with typography controls':'The reader’s search and topic filters'}/>
-   <figcaption>Screenshot from the Minimal Reader repository</figcaption>
-  </figure>}
+  {id==='reader'&&<ReaderGallery/>}
  </section>
 }
 
