@@ -5,7 +5,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request
  if(request.method!=='GET'||request.mode!=='navigate')return
  const url=new URL(request.url)
- if(url.origin!==self.location.origin||!['/','/index.html'].includes(url.pathname))return
+ if(url.origin!==self.location.origin||!['/','/index.html','/recruiter','/recruiter/'].includes(url.pathname))return
  event.respondWith(fetch(request).catch(()=>new Response(offline,{
   headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
  })))

@@ -40,6 +40,7 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
   label,icon,keywords,group:'Go to',run:()=>navigate(id)
  })
  const actions:Item[]=[
+  {label:'Recruiter mode',icon:UserRound,group:'Go to',keywords:'résumé cv hiring availability career timeline',run:()=>location.assign('/recruiter')},
   destination('Projects','projects',LayoutGrid,'work gallery portfolio'),
   destination('Project case studies','studies',BookMarked,'engineering'),
   destination('GitHub activity','activity',Github,'commits repositories'),

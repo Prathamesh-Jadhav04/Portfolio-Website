@@ -2,7 +2,7 @@
 export default {
  async fetch(request,env) {
   const url=new URL(request.url)
-  const path=url.pathname==='/'?'/index.html':url.pathname
+  const path=url.pathname==='/'?'/index.html':url.pathname==='/recruiter/'?'/recruiter':url.pathname
   if(path==='/api/contact')return contact(request,env.DB)
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
   if(!Object.hasOwn(assets,path))return new Response('Page not found',{status:404})

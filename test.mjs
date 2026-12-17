@@ -41,6 +41,21 @@ for(const url of ['/studio.webp','/shots.webp']){
  assert.equal(image.headers.get('Content-Type'),'image/webp')
  assert.equal(Buffer.from(await image.arrayBuffer()).toString('ascii',8,12),'WEBP')
 }
+assert.match(home,/href="\/recruiter"/)
+const recruiter=await (await serve('/recruiter')).text()
+assert.equal(await (await serve('/recruiter/')).text(),recruiter)
+assert.ok(recruiter.includes('rel="canonical" href="https://prathamesh-jadhav.juicyguild1.chatgpt.site/recruiter"'))
+assert.equal((await serve('/recruiter',{method:'HEAD'})).status,200)
+assert.equal((await serve('/recruiter',{method:'POST'})).status,405)
+for(const label of ['Nashik, India','Career timeline','Open to opportunities','Download résumé PDF','Selected projects','Backend','Full-stack','PGCP-AC','College of Engineering and Technology, Akola'])assert.ok(recruiter.includes(label),label)
+assert.equal(recruiter.match(/aria-expanded="true"/g)?.length,1)
+for(const id of ['reader','nuro','causal','spends']){
+ assert.ok(recruiter.includes('href="/?project='+id+'#projects"'))
+ assert.ok(recruiter.includes('aria-controls="summary-'+id+'"'))
+ assert.ok(recruiter.includes('id="summary-'+id+'"'))
+}
+assert.equal(recruiter.match(/href="\/Prathamesh-Jadhav-Resume.pdf"/g)?.length,2)
+console.log('Passed recruiter view, case study links, timeline and PDF controls.')
 assert.equal((await serve('/missing')).status,404)
 const pdf=await serve('/Prathamesh-Jadhav-Resume.pdf')
 assert.match(pdf.headers.get('Content-Disposition'),/attachment/)
@@ -104,6 +119,7 @@ function open(path,method='GET',mode='navigate'){
 for(const [path,method,mode] of [['/api/contact','POST'],['/signin-with-chatgpt'],['/Prathamesh-Jadhav-Resume.pdf'],['/studio.webp'],['/','GET','cors'],['https://another.example/']]){
  assert.equal(open(path,method,mode),undefined)
 }
+assert.match(await (await open('/recruiter')).text(),/Connection lost/)
 const fallback=await open('/?project=city')
 assert.equal(fallback.headers.get('Cache-Control'),'no-store')
 const shell=await fallback.text()
