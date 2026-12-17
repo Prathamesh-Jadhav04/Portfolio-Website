@@ -139,3 +139,29 @@ for(const status of [200,401,403,503]){
  assert.equal(await open('/'),serverResponse)
 }
 console.log('Passed: offline document, reconnect, retry, navigation exclusions, unchanged server responses.')
+
+// Both entry points should expose the same technical showcase before hydration.
+for(const page of [home,recruiter]){
+ for(const id of ['skills','compare','architecture','contributions','certifications']){
+  assert.ok(page.includes('href="#'+id+'"'),id)
+  assert.equal(page.split('id="'+id+'"').length,2,id)
+ }
+ assert.match(page,/Technical showcase/)
+ assert.equal(page.match(/class="skillPicker"/g).length,1)
+ for(const term of ['Java','C++','Express','Selenium','GitHub Actions','C-DAC Java Exercises','Browser Automation'])assert.ok(page.includes(term),term)
+}
+const {byDate,asOf}=await import('./src/history.ts')
+const daily=Object.entries(byDate)
+assert.equal(daily.length,35)
+let total=0
+for(const [day,counts] of daily){
+ assert.equal(new Date(day).toISOString().slice(0,10),day)
+ assert.ok(day>='2026-01-01'&&day<=asOf)
+ for(const [repo,count] of Object.entries(counts)){
+  assert.ok(choices.includes(repo))
+  assert.ok(Number.isInteger(count)&&count>0)
+  total+=count
+ }
+}
+assert.equal(total,330)
+console.log('Passed technical showcase navigation, skill evidence and calendar fallback.')

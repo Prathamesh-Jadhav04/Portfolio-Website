@@ -9,7 +9,8 @@ import {GitHubAvatar} from './GitHub'
 import {Projects} from './Work'
 import {external,github,resume} from './links'
 
-import Recruiter,{skills} from './Recruiter'
+import Recruiter from './Recruiter'
+import Showcase from './Showcase'
 
 const navigation=['Projects','Activity','About','Skills','Contact']
 function Brand(){
@@ -105,9 +106,7 @@ function About(){
    <div className="education"><GraduationCap/><h3>C-DAC · MET Nashik</h3><p>Post Graduate Certificate Programme in Advanced Computing</p>
     <span>August 2026 batch · In progress</span><h3>College of Engineering and Technology, Akola</h3><p>B.E. in Computer Science &amp; Engineering</p><span>Graduated in 2026</span><a href={resume} className="btn primary" download><Download/>Download résumé</a></div>
   </div>
-  <div id="skills"><h2>Technical skills</h2><div className="skillGrid">
-   {skills.map(({icon:Icon,label,items})=><div key={label}><Icon aria-hidden="true"/><h3>{label}</h3><p>{items}</p></div>)}
-  </div></div>
+  <Showcase/>
  </section>
 }
 export default function App({recruiter=false}:{recruiter?:boolean}){

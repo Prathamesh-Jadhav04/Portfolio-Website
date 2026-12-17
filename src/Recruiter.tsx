@@ -1,14 +1,13 @@
 import {useState} from 'react'
-import {BookOpen, BriefcaseBusiness, CalendarDays, ChevronDown, CodeXml, Download, Github, GraduationCap, Mail, MapPin, Moon, Sun, Wrench, Database, Layers} from 'lucide-react'
+import {BookOpen, BriefcaseBusiness, CalendarDays, ChevronDown, CodeXml, Download, Github, GraduationCap, Mail, MapPin, Moon, Sun} from 'lucide-react'
 import {GitHubAvatar} from './GitHub'
 import {external,github,resume} from './links'
 import {Graphic} from './Studies'
 import {NetworkNotice} from './Network'
 import type {Appearance} from './appearance'
-import {catalog} from './Catalog'
+import {projects} from './projects'
+import Showcase from './Showcase'
 
-const reader={name:'Minimal Reader',id:'reader',repo:github+'/minimal-content-reader',tags:['JavaScript','RSS','Service workers']}
-const projects=[...catalog.filter(p=>['causal','nuro','spends'].includes(p.id)),reader]
 const descriptions:Record<string,string>={
  causal:'I built an order service that records checkout progress in SQL. If a payment times out, it checks the result before proceeding. An unresolved payment stays pending for review.',
  nuro:'I built a Flask coordinator that sends a query to multiple workers at once. It merges the responses and ranks the results by distance. Tests cover distributed queries.',
@@ -20,12 +19,6 @@ const milestones=[
  {date:'Nov 2026',name:'CausalOTel',text:'Tested payment timeouts across Java checkout services.',url:'/?project=causal#projects',icon:CodeXml},
  {date:'Aug 2026 – present',name:'C-DAC · MET Nashik',text:'Post Graduate Certificate Programme in Advanced Computing (PGCP-AC).',icon:GraduationCap},
  {date:'2026',name:'B.E. in Computer Science and Engineering',text:'College of Engineering and Technology, Akola.',icon:GraduationCap}
-]
-export const skills=[
- {label:'Programming',icon:CodeXml,items:'Java, C++, C#, Python, JavaScript and TypeScript'},
- {label:'Web development',icon:Layers,items:'Spring Boot, React, Next.js, Node.js, Express and ASP.NET Core MVC'},
- {label:'Databases',icon:Database,items:'SQL, MongoDB, Supabase and Entity Framework Core'},
- {label:'Testing & tools',icon:Wrench,items:'Selenium, TestNG, GitHub Actions and OpenTelemetry'}
 ]
 function SelectedWork(){
  const [full,role]=useState(false)
@@ -81,6 +74,9 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
      <div><a href="/#contact" className="btn primary"><Mail/>Get in touch</a><a className="btn secondary" href={github} {...external}><Github/>GitHub</a></div>
     </div>
    </section>
+   <nav className="cvJump" aria-label="Recruiter shortcuts">
+    <a href="#skills">Skill matrix</a><a href="#architecture">Architecture</a><a href="#compare">Compare projects</a><a href="#contributions">GitHub activity</a><a href="#certifications">Certifications</a>
+   </nav>
    <div className="cvBody">
     <SelectedWork/>
     <section aria-labelledby="timeline-title" className="cvTimeline">
@@ -91,10 +87,7 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
      </li>)}</ol>
     </section>
    </div>
-   <section className="cvSkills" aria-label="Technical skills">
-    <h2>Technical skills</h2>
-    <div>{skills.map(({label,items,icon:Icon})=><div key={label}><h3><Icon/>{label}</h3><p>{items}</p></div>)}</div>
-   </section>
+   <Showcase/>
    <div className="cvEnd"><a href="/" className="btn secondary">Full portfolio</a><a href={resume} download className="btn primary"><Download/>Résumé PDF</a></div>
   </main>
  </div>
