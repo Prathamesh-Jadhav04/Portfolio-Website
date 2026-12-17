@@ -1,9 +1,38 @@
 // Both public views use the same React bundle. Preserve native navigation
 // for downloads, external destinations, modified clicks and new tabs.
 import {useEffect,useState} from 'react'
-export function goToView(href:string){
+import {flushSync} from 'react-dom'
+let route:ViewTransition|undefined
+function commitView(href:string){
  history.pushState(null,'',href)
  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+export function goToView(href:string){
+ const root=document.documentElement
+ const next=new URL(href,location.href)
+ if(!document.startViewTransition||document.hidden||root.hasAttribute('data-theme-wipe')||
+    matchMedia('(prefers-reduced-motion: reduce)').matches||next.pathname===location.pathname){
+  commitView(href)
+  return
+ }
+ route?.skipTransition()
+ const before=location.href
+ root.dataset.route=next.pathname==='/'?'back':'forward'
+ try{
+  const transition=document.startViewTransition(()=>{
+   if(route!==transition||location.href!==before)return
+   flushSync(()=>commitView(href))
+   const section=document.getElementById(next.hash.slice(1))
+   if(section)section.scrollIntoView({behavior:'instant'})
+   else window.scrollTo({top:0,behavior:'instant'})
+   const focus=section??document.querySelector<HTMLElement>('main h1')
+   if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true})}
+  })
+  route=transition
+  const done=()=>{if(route===transition){route=undefined;delete root.dataset.route}}
+  transition.ready.catch(()=>{})
+  transition.finished.then(done,done)
+ }catch{delete root.dataset.route;commitView(href)}
 }
 export function usePortfolioView(initial:boolean){
  const [recruiter,set]=useState(initial)

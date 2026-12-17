@@ -47,6 +47,17 @@ export function notePage(note,next,font){
  aside,details{background:var(--soft);padding:22px 26px;border-radius:16px;margin:30px 0}
  aside{border-left:4px solid #ea4c89}aside h2{margin-top:0;font-size:18px}summary{cursor:pointer;font-weight:620}details p{margin-top:12px}
  footer{border-top:1px solid var(--rule);margin:40px 0 56px}footer a:first-child{background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:50px}
+ @media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:depart .24s ease-in both}
+  ::view-transition-new(root){animation:arrive .48s cubic-bezier(.2,.73,.23,1) both}
+  @keyframes depart{to{opacity:0;transform:translateY(-8px)}}
+  @keyframes arrive{from{opacity:0;transform:translateY(18px)}}
+  @supports(animation-timeline:scroll()){
+   body:before{content:'';position:fixed;inset:0 0 auto;height:3px;background:#ea4c89;transform-origin:left;animation:read linear both;animation-timeline:scroll(root)}
+   @keyframes read{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+ }
  @media print{nav,footer{display:none}body{color:black;background:white;--dim:black}}
  </style></head>
  <body><nav><a href="/">← Prathamesh Jadhav</a><a href="/#notes">All notes</a></nav><main>
