@@ -244,3 +244,15 @@ header .account .btn{min-height:46px}
 .askBox div button:not(.icon){border:1px solid var(--color-rule);padding:8px 12px;border-radius:22px;font-size:.9rem}
 .askBox div button:hover{background:var(--color-soft)}
 .askBox a{display:inline-block;font-weight:650;margin:6px 16px 0 0;text-decoration:underline}
+.askBox[open]{display:flex;flex-direction:column;width:min(560px,94vw);max-height:min(88dvh,760px)}
+.askBox small{font-size:.82rem;color:var(--color-muted)}
+.askFeed{min-height:5rem;overflow:auto;overscroll-behavior:contain;margin:12px 0}
+.askTurn{padding:8px 4px 16px}
+.askTurn p{margin:8px 0}
+.askTurn>p:first-child{width:fit-content;max-width:90%;margin:0 0 14px auto;padding:10px 16px;border-radius:18px 18px 4px 18px;background:var(--color-soft);font-weight:550}
+.askTurn summary{cursor:pointer;font-size:.9rem}
+.askBox .askOptions button{display:inline-flex;align-items:center;gap:6px;min-height:42px}
+.askBox form{margin:14px 0 0}
+.askBox form button:disabled{opacity:.55}
+.askBox input{font-size:16px}
+@media(max-height:460px){.askBox[open]{max-height:96dvh;padding:10px 16px}.askBox>small{display:none}.askBox .askOptions{flex-wrap:nowrap;overflow:auto}.askOptions button{white-space:nowrap;flex:none}}
