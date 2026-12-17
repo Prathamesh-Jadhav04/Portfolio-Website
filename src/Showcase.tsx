@@ -1,3 +1,5 @@
+import {readPair} from './discovery'
+import Share from './Share'
 import {useEffect,useRef,useState} from 'react'
 import {Award,BookOpen,CalendarDays,Check,ChevronDown,Columns2,Github,GraduationCap,Layers,Network,SquareCode} from 'lucide-react'
 import {featured,type Project} from './Catalog'
@@ -82,14 +84,29 @@ function Designs(){
  </div>
 }
 function Comparison(){
- const [left,setLeft]=useState('causal')
- const [right,setRight]=useState('nuro')
+ const [[left,right],setPair]=useState(()=>readPair(new URLSearchParams(location.search).get('pair')))
+ useEffect(()=>{
+  function sync(){setPair(readPair(new URLSearchParams(location.search).get('pair')))}
+  window.addEventListener('popstate',sync)
+  window.addEventListener('hashchange',sync)
+  return ()=>{window.removeEventListener('popstate',sync);window.removeEventListener('hashchange',sync)}
+ },[])
+ function change(a:string,b:string){
+  const u=new URL(location.href)
+  u.searchParams.set('pair',[a,b].join(','))
+  history.replaceState(history.state,'',u)
+  setPair([a,b])
+ }
  const pair=[getProject(left),getProject(right)]
  const shared=pair[0].tags.filter(t=>pair[1].tags.includes(t))
  return <div className="comparison">
   <div className="comparePick">
-   <Pick label="First project" value={left} onChange={setLeft} exclude={right}/>
-   <Pick label="Second project" value={right} onChange={setRight} exclude={left}/>
+   <Pick label="First project" value={left} onChange={id=>change(id,right)} exclude={right}/>
+   <Pick label="Second project" value={right} onChange={id=>change(left,id)} exclude={left}/>
+  </div>
+  <div className="projectTools">
+   <button onClick={()=>change(right,left)}>Swap projects</button>
+   <Share key={left+','+right} path={'/?pair='+encodeURIComponent(left+','+right)+'#compare'} label="Copy comparison" title={pair.map(p=>p.name).join(' vs ')}/>
   </div>
   <div className="compareSummary" role="status">{shared.length?'Shared technologies · '+shared.join(' · '):'No shared technology tags'}</div>
   <div className="compareContent">

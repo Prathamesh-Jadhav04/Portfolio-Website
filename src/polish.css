@@ -98,3 +98,31 @@
   @keyframes sectionRise{from{opacity:.45;translate:0 14px}to{opacity:1;translate:none}}
  }
 }
+.stackFilter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.stackFilter button{display:inline-flex;align-items:center;gap:8px;padding:0 14px;min-height:38px;border:1px solid var(--color-rule);border-radius:99px;font-size:.84rem;font-weight:560}
+.stackFilter svg{width:15px}
+.stackFilter button:hover,.projectTools button:hover{background:var(--color-soft)}
+.projectTools button{padding-inline:15px}
+@media(max-width:575px){.projectTools button,.scopes button,.popular button{min-height:44px}.projectTools button{padding-inline:12px}}
+.writing{padding-block:clamp(36px,5vw,78px)}
+.writing h2{font-size:clamp(1.65rem,3vw,2.5rem);font-weight:670;letter-spacing:-.035em;margin-bottom:24px}
+.writing>div{display:grid;gap:clamp(18px,3vw,46px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.writing a{border-top:1px solid var(--color-rule);padding-block:20px}
+.writing span{display:flex;justify-content:space-between;align-items:center;font-size:.83rem;font-weight:600;color:var(--color-muted)}
+.writing h3{margin:20px 0 10px;font-size:clamp(1.17rem,1.6vw,1.5rem);font-weight:660;line-height:1.22;letter-spacing:-.025em;text-wrap:balance}
+.writing p{font-size:.96rem;color:var(--color-muted);max-width:45ch;line-height:1.6}
+.writing svg{width:20px}
+.writing a:is(:hover,:focus-visible){border-color:var(--color-accent)}
+@media(prefers-reduced-motion:no-preference){.writing svg{transition:transform .25s}.writing a:hover svg{transform:translate(3px,-3px)}}
+@media(max-width:725px){.writing>div{grid-template-columns:1fr;gap:0}.writing h3{margin-top:10px}}
+@media print{.writing{display:none}}
+@media(min-width:846px) and (max-width:1230px){#nav{gap:16px}#nav a{padding-inline:0;font-size:13px}#home .account{gap:6px}#home .account .githubLink{display:none}}
+.footnav nav{flex-wrap:wrap}
+.appActions{align-items:center;font-size:.9rem}
+@media(min-width:846px) and (max-width:980px){#home header{gap:16px}#nav{gap:14px}#home .account .btn{padding-inline:12px}}
+@media(max-width:845px){#nav.open{overscroll-behavior:contain}}
+@media print{.appActions{display:none}}
+.noteLink{display:flex;align-items:center;gap:12px;background:var(--color-soft);padding:16px 18px;border-radius:14px;font-size:.94rem;font-weight:620;margin:20px 0}
+.noteLink svg{flex:none;width:18px}
+.noteLink svg:last-child{margin-left:auto}
+.noteLink:hover{text-decoration:underline;text-underline-offset:4px}

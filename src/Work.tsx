@@ -1,3 +1,5 @@
+import {notes} from './noteIndex'
+import {keywords,parseStack,techMatch,matches} from './discovery'
 import {swipeStep} from './interactions'
 import ProjectTools from './ProjectTools'
 import {repositoryName} from './links'
@@ -65,7 +67,7 @@ function Sample({id}:{id:string}){
 }
 const titles=['Minimal Reader','Smart Canteen','Online Shopping','Employee Directory','Hospital Manager','Emotion Exchange','Pixel City','Browser Automation',...catalog.map(p=>p.name)]
 const tabs=[['All projects',LayoutGrid],['Web apps',PanelsTopLeft],['Coursework',GraduationCap],['Saved',Bookmark],['Case studies',BookOpen]] as const
-const keywords=['JavaScript','React','.NET','Java','SQL','Python','Selenium','Spring Boot']
+
 const primary=['reader','causal','nuro','spends','canteen','store','hospital','city'].map(id=>projects.findIndex(p=>p.id===id))
 const order=[...primary,...projects.map((_,i)=>i).filter(i=>!primary.includes(i))]
 const study=(i:number)=>featured.includes(projects[i]?.id)
@@ -91,10 +93,10 @@ function Cover({i}:{i:number}){
  if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
  return <span className={'crop art'+i}><Artwork alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
 }
-const initial={query:'',scope:0,list:false,alpha:false,current:-1}
+const initial={stack:[] as string[],query:'',scope:0,list:false,alpha:false,current:-1}
 function readURL(){
  const params=new URLSearchParams(location.search)
- return {query:params.get('q')||'',scope:Math.max(0,tabs.findIndex(t=>t[0]===params.get('scope'))),list:params.get('view')==='list',alpha:params.get('sort')==='title',current:projects.findIndex(p=>p.id===params.get('project'))}
+ return {stack:parseStack(params.get('stack')),query:params.get('q')||'',scope:Math.max(0,tabs.findIndex(t=>t[0]===params.get('scope'))),list:params.get('view')==='list',alpha:params.get('sort')==='title',current:projects.findIndex(p=>p.id===params.get('project'))}
 }
 const categories=[
  ['Food & dining',1,'#ffe0c3'],['Reading',0,'#ceefdf'],['E-commerce',2,'#cfeaff'],
@@ -113,9 +115,10 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   const timer=window.setTimeout(()=>notify(''),4500)
   return ()=>clearTimeout(timer)
  },[message,lastChanged])
- const {query,scope,list,alpha,current}=view
+ const {stack,query,scope,list,alpha,current}=view
  const dialog=useRef<HTMLDialogElement>(null)
  const project=projects[current]
+ const note=notes.find(n=>n.id===project?.id)
  const full=study(current)
  const hasDemo=illustrated(current)
  const search=useRef<HTMLInputElement>(null)
@@ -143,7 +146,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  function update(changes:Partial<typeof initial>,push=false){
   const next={...view,...changes}
   const u=new URL(location.href)
-  const values={q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
+  const values={stack:next.stack.join(','),q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
   for(const [k,v] of Object.entries(values)){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)}
   if(push)history.pushState({gallery:true},'',u)
   else history.replaceState(history.state,'',u)
@@ -152,15 +155,26 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  useEffect(()=>{
   const sync=()=>setView(readURL())
   sync()
-  try{const entries=JSON.parse(localStorage.getItem(storeKey)||'[]');if(Array.isArray(entries))save(entries.filter(id=>projects.some(p=>p.id===id)))}catch{}
+  function syncSaved(e?:StorageEvent){
+   if(e?.key&&e.key!==storeKey)return
+   try{
+    const entries=JSON.parse(localStorage.getItem(storeKey)||'[]')
+    if(Array.isArray(entries))save([...new Set<string>(entries.filter(id=>projects.some(p=>p.id===id)))])
+    if(e)notify('')
+   }catch{}
+  }
+  syncSaved()
+  window.addEventListener('storage',syncSaved)
   window.addEventListener('popstate',sync)
-  return ()=>window.removeEventListener('popstate',sync)
+  return ()=>{window.removeEventListener('popstate',sync);window.removeEventListener('storage',syncSaved)}
  },[])
  useEffect(()=>{
   if(!project){dialog.current?.close();return}
+  document.title=project.name+' | Prathamesh Jadhav'
   if(!dialog.current?.open)dialog.current?.showModal()
   dialog.current?.scrollTo({top:0,behavior:'instant'})
   dialog.current?.querySelector<HTMLElement>('#project-title')?.focus({preventScroll:true})
+  return ()=>{if(location.pathname==='/')document.title='Prathamesh Jadhav | Software Developer'}
  },[project])
  function close(){
   if(history.state?.gallery)history.back()
@@ -174,6 +188,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   url.searchParams.delete('project')
   if(gallery){
    url.searchParams.delete('q')
+   url.searchParams.delete('stack')
    if(section==='saved'||section==='studies')url.searchParams.set('scope',section==='saved'?'Saved':'Case studies')
    else url.searchParams.delete('scope')
   }
@@ -207,12 +222,22 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   if(scope===2&&!['Course project','Training starter','Practice'].includes(p.stage))return false
   if(scope===3&&!saved.includes(p.id))return false
   if(scope===4&&!study(i))return false
-  const content=[p.name,titles[i],p.copy,repositoryName(p.repo),p.stage,...p.tags,p.id==='canteen'?'Java':''].join(' ').toLowerCase()
-  return query.trim().toLowerCase().split(/\s+/).every(word=>word==='java'?/(^| )java( |$)/.test(content):content.includes(word))
+  return stack.every(tag=>techMatch(i,tag))&&matches(i,titles[i],query)
  })
  if(alpha)filtered.sort((a,b)=>titles[a].localeCompare(titles[b]))
- function clear(){update({query:'',scope:0});search.current?.focus({preventScroll:true})}
- const overview=scope===0&&!query.trim()&&!alpha&&!list
+ function toggleStack(tag:string){
+  update({stack:stack.includes(tag)?stack.filter(t=>t!==tag):[...stack,tag]})
+ }
+ function compare(id:string){
+  const other=saved.find(key=>key!==id)??(id==='causal'?'nuro':'causal')
+  const url=new URL(location.href)
+  url.searchParams.set('pair',[id,other].join(','))
+  if(project)history.replaceState(history.state,'',url)
+  else{url.hash='compare';history.pushState(null,'',url)}
+  navigate('compare')
+ }
+ function clear(){update({query:'',scope:0,stack:[]});search.current?.focus({preventScroll:true})}
+ const overview=!stack.length&&scope===0&&!query.trim()&&!alpha&&!list
  const visible=overview&&!expanded?primary:filtered
  const cycle=filtered.includes(current)?filtered:order
  function step(delta:number){
@@ -231,13 +256,13 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    {!query&&<kbd aria-hidden="true" className="slashKey">/</kbd>}
    <button className="searchSubmit icon" aria-label="Search"><Search/></button>
   </form>
-   <button className="filter" data-active={list||alpha} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
+   <button className="filter" data-active={list||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
   </div>
   <div className="browse">
    <div className="scopes" role="group" aria-label="Browse projects">{[0,4,1,2,3].map(i=>{const [name,Icon]=tabs[i];return <button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>})}</div>
   </div>
   <div id="view-options" hidden={!filters}>
-  <div className="popular"><b>Technology</b>{keywords.map(k=><button key={k} aria-pressed={query===k} onClick={()=>update({query:query===k?'':k})}>{k}</button>)}</div>
+  <div className="popular"><b>Match all</b>{keywords.map(k=><button key={k} aria-pressed={stack.includes(k)} onClick={()=>toggleStack(k)}>{k}</button>)}</div>
 
    <div className="options">
     <label>Sort by <select value={alpha?'title':'featured'} onChange={e=>update({alpha:e.target.value==='title'})}><option value="featured">Featured</option><option value="title">Name A–Z</option></select></label>
@@ -245,6 +270,8 @@ export function Projects({intro,children,theme,commands,dismiss}:{
     <button onClick={()=>{update(initial);expand(false);showFilters(false);trigger.current?.focus()}}>Reset</button>
    </div>
   </div>
+  {!filters&&stack.length>0&&<div className="stackFilter">{stack.map(tag=><button key={tag} aria-label={'Remove '+tag} onClick={()=>toggleStack(tag)}>{tag}<X/></button>)}<button onClick={()=>update({stack:[]})}>Clear technologies</button></div>}
+  {scope===3&&saved.length>=2&&<div className="projectTools"><button onClick={()=>compare(saved[0])}>Compare saved projects <ArrowUpRight/></button></div>}
   <div className="saveFeedback" aria-live="polite">{message&&<div><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
   <div id="results" tabIndex={-1} className={list?'results list':'results'}>
    {visible.map(i=>{
@@ -301,7 +328,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      {full&&<div className="studyLabel">{current===1?'Concept case study':'Engineering case study'}</div>}
      <h2 id="project-title" tabIndex={-1}>{project.name}</h2>
      <div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div>
-     <ProjectTools id={project.id} marked={saved.includes(project.id)} toggle={()=>bookmark(project.id)}/>
+     <ProjectTools title={project.name} compare={()=>compare(project.id)} id={project.id} marked={saved.includes(project.id)} toggle={()=>bookmark(project.id)}/>
      {hasDemo&&<button className="demoLink" onClick={()=>{
        const el=document.getElementById('try-demo')
        el?.focus({preventScroll:true})
@@ -311,6 +338,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      <h3>Approach</h3><p>{project.how}</p>
      {full&&<Study id={project.id}/>}
      <h3>{full?'Design trade-off':'What to look for'}</h3><p>{project.decision}</p>
+     {note&&<a className="noteLink" href={"/notes/"+note.slug}><BookOpen/> {note.title} <ArrowUpRight/></a>}
      {hasDemo&&<><h3 id="try-demo" tabIndex={-1}>Interactive example</h3>
      <Sample key={project.id} id={project.id}/>
      <p className="caption">{current<6||current>=8?'Cover artwork is a design concept. ':''}Changes stay in this preview.</p></>}

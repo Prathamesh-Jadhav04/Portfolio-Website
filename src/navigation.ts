@@ -32,7 +32,7 @@ export function usePortfolioView(initial:boolean){
   return ()=>{document.removeEventListener('click',click);window.removeEventListener('popstate',sync)}
  },[])
  useEffect(()=>{
-  document.title='Prathamesh Jadhav | '+(recruiter?'Recruiter résumé':'Software Developer')
+  if(recruiter||!document.querySelector('.projectDialog[open]'))document.title='Prathamesh Jadhav | '+(recruiter?'Recruiter résumé':'Software Developer')
   document.querySelector('link[rel=canonical]')?.setAttribute('href','https://prathamesh-jadhav.juicyguild1.chatgpt.site/'+(recruiter?'recruiter':''))
   const id=location.hash.slice(1)
   const frame=requestAnimationFrame(()=>{
