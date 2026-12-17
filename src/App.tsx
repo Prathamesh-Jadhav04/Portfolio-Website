@@ -2,12 +2,12 @@ import {useEffect,useRef,useState} from 'react'
 import {Check,Download,Github,Mail,Menu,X,Pause,Play,BriefcaseBusiness,Linkedin,MapPin,GraduationCap} from 'lucide-react'
 import {useAppearance,type Appearance} from './appearance'
 import {PanelsTopLeft,Layers,UserRound,ArrowUp,Moon,Sun,Search} from 'lucide-react'
-import {Artwork,NetworkNotice,useConnection} from './Network'
+import {NetworkNotice,useConnection} from './Network'
 import Skyline from './Skyline'
 import Contact from './Contact'
 import {usePortfolioView} from './navigation'
 import {PrintProfile} from './Hiring'
-import {GitHubAvatar} from './GitHub'
+import {Assistant} from "./Assistant"
 import {Projects} from './Work'
 import {email,linkedin,external,github,resume} from './links'
 
@@ -87,16 +87,16 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
    <h1 key={String(tech)}>{tech?<>From database<br/>to <em>browser.</em></>:<>Hi, I’m Prathamesh.<br/>I build <em key={index}>{words[index]}<svg viewBox="0 0 212 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q83 -3 209 6Q99 5 7 13Z" fill="currentColor"/></svg></em></>}</h1>
    <ul key={tech?1:0}>{(tech?stack:intro).map(t=><li key={t}><span><Check strokeWidth={3} aria-hidden="true"/></span>{t}</li>)}</ul>
    <div className="actions"><a className="btn primary" href={tech?'#skills':'#projects'}><span className="jump"><PanelsTopLeft aria-hidden="true"/></span>{tech?'Explore skills':'View projects'}</a>
-    <a href="#contact" className="btn secondary"><Mail/>Get in touch</a></div>
+    <a href="#contact" className="btn secondary"><Mail/>Get in touch</a></div><Assistant/>
   </div>
   <div className="heroArt">
-   <Artwork aria-hidden={tech} src="/studio.webp" alt="Illustration of a developer wearing headphones and coding at sunset above the Nashik hills" width="1536" height="1024" fetchPriority="high"/>
+   <img className="originalDP" aria-hidden={tech} src="/prxthu_04.jpg" alt="Prathamesh’s Instagram avatar" width="150" height="150" fetchPriority="high"/>
    {tech&&<div className="featureCity">
     <Skyline day={day} paused={paused}/>
     <button className="icon daylight" onClick={()=>setDay(!day)} aria-label={day?'Show night scene':'Show day scene'}>{day?<Moon/>:<Sun/>}</button>
    </div>}
    <button className="icon pause" onClick={()=>pause(!paused)} aria-label={(paused?'Play ':'Pause ')+(tech?'city animation':'rotating headline')} title={paused?'Play':'Pause'}>{paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/>}</button>
-   {tech?<button className="credit" onClick={openCity}>Pixel City</button>:<a className="credit" href="#about"><GitHubAvatar/>Prathamesh Jadhav</a>}
+   {tech?<button className="credit" onClick={openCity}>Pixel City</button>:null}
   </div>
  </section>
 }

@@ -22,7 +22,7 @@ const cv=render(template.replace('Prathamesh Jadhav | Software Developer','Prath
  .replace(/<meta name="description"[^>]*>/,'<meta name="description" content="Prathamesh Jadhav’s Java backend and full-stack projects, education, skills and downloadable résumé."/>'),true)
 rmSync('dist/ssr.mjs')
 const files={'/recruiter':['text/html; charset=utf-8',Buffer.from(cv).toString('base64')]}
-const types={png:'image/png',webp:'image/webp',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
+const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
 for(const path of readdirSync('dist',{recursive:true})){
  const type=types[path.split('.').at(-1)]
  if(!type)continue
