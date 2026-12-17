@@ -24,3 +24,4 @@ npm test
 
 Build before testing. The tests load the generated Worker and exercise routes, asset responses and the contact handler. Run npm run check:links for an additional network check.
 
+See [the maintenance guide](docs/maintenance.md) for content and hosting details.
