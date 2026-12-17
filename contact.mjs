@@ -1,0 +1,15 @@
+export async function contact(request,db){
+ const reply=(status)=>Response.json({ok:status===201},{status,headers:{'Cache-Control':'no-store'}})
+ if(request.method!=='POST')return reply(405)
+ if(!request.headers.get('Content-Type')?.startsWith('application/json'))return reply(415)
+ if(Number(request.headers.get('content-length'))>16000)return reply(413)
+ const data=await request.json().catch(()=>null)
+ if(!data||data.website||['name','email','message'].some(x=>typeof data[x]!=='string'))return reply(400)
+ const [name,email,message]=[data.name,data.email,data.message].map(v=>v.trim())
+ if(!name||name.length>90||!message||message.length>2400||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email))return reply(400)
+ const now=Date.now()
+ try{
+  const saved=await db.prepare('INSERT INTO inquiries(name,email,message,received_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM inquiries WHERE received_at>? AND email=? COLLATE NOCASE)<3 AND (SELECT COUNT(*) FROM inquiries WHERE received_at>?)<40').bind(name,email,message,now,now-300000,email,now-300000).run()
+  return reply(saved.meta.changes?201:429)
+ }catch{return reply(503)}
+}

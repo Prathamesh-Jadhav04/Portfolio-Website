@@ -1,0 +1,21 @@
+import {build} from 'esbuild'
+import {readFileSync,writeFileSync,readdirSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
+import {renderToString} from 'react-dom/server'
+import {createElement} from 'react'
+await build({entryPoints:['src/App.tsx'],bundle:true,platform:'node',packages:'external',format:'esm',outfile:'dist/ssr.mjs'})
+const App=(await import('./dist/ssr.mjs')).default
+const html=readFileSync('dist/index.html','utf8').replace('<div id="root"></div>',()=>'<div id="root">'+renderToString(createElement(App))+'</div>')
+rmSync('dist/ssr.mjs')
+const files={}
+const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
+for(const path of readdirSync('dist',{recursive:true})){
+ const type=types[path.split('.').at(-1)]
+ if(!type)continue
+ const buffer=path==='index.html'?Buffer.from(html):readFileSync('dist/'+path)
+ files['/'+path]=[type,buffer.toString('base64')]
+}
+rmSync('dist',{recursive:true})
+mkdirSync('dist/server',{recursive:true})
+mkdirSync('dist/.openai')
+copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
+writeFileSync('dist/server/index.js',readFileSync('contact.mjs','utf8')+'\nconst assets='+JSON.stringify(files)+';\n'+readFileSync('worker.mjs','utf8'))
