@@ -56,7 +56,7 @@ export const catalog:Project[]=[
  'Browse news by category without scrolling through every headline.',
  'The interface uses the current category and page to fetch a set of headlines. React components format the results for different screen sizes.',
  'Pagination keeps each page small, while the news provider determines which stories are available.'),
- entry('console','Developer Console Portfolio','Portfolio-Website',Monitor,'Web app','TypeScript|Next.js|React',
+ entry('console','Developer Console Portfolio','Portfolio-Website/tree/319caadae1bd3a48adc1bb4c77c47e8c0dabc7de',Monitor,'Web app','TypeScript|Next.js|React',
  'Explore an earlier portfolio through a developer console.',
  'The interface combines a custom cursor with console commands, including a command for changing the theme.',
  'The theme command is a small example of using a terminal interaction to control visible page state.'),

@@ -2,7 +2,7 @@
 
 [Live portfolio](https://prathamesh-jadhav.juicyguild1.chatgpt.site) · [Recruiter view](https://prathamesh-jadhav.juicyguild1.chatgpt.site/recruiter)
 
-This branch contains the React and TypeScript portfolio. It runs independently of the Next.js project on main.
+Main contains the React, TypeScript and Vite portfolio. The [earlier Next.js developer console](https://github.com/Prathamesh-Jadhav04/Portfolio-Website/tree/319caadae1bd3a48adc1bb4c77c47e8c0dabc7de) is preserved in Git history.
 
 ## Run locally
 
@@ -18,10 +18,9 @@ Open the URL printed by Vite. Use Ctrl+K or Cmd+K for the command palette. Try a
 ## Check a release
 
 ```sh
-npm run build
-npm test
+npm run verify
 ```
 
-Build before testing. The tests load the generated Worker and exercise routes, asset responses and the contact handler. Run npm run check:links for an additional network check.
+This builds the production bundle, checks project links and runs the tests in order. The tests load the generated Worker and exercise routes, asset responses and the contact handler. Run npm run check:links for an additional network check.
 
 See [the maintenance guide](docs/maintenance.md) for content and hosting details.

@@ -1,3 +1,4 @@
+import {repositoryName} from './links'
 import {useState,useRef,useEffect} from 'react'
 import {SearchX,ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
 
@@ -184,7 +185,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   if(scope===2&&!['Course project','Training starter','Practice'].includes(p.stage))return false
   if(scope===3&&!saved.includes(p.id))return false
   if(scope===4&&!study(i))return false
-  const content=[p.name,titles[i],p.copy,p.repo?.split('/').pop(),p.stage,...p.tags,p.id==='canteen'?'Java':''].join(' ').toLowerCase()
+  const content=[p.name,titles[i],p.copy,repositoryName(p.repo),p.stage,...p.tags,p.id==='canteen'?'Java':''].join(' ').toLowerCase()
   return query.trim().toLowerCase().split(/\s+/).every(word=>word==='java'?/(^| )java( |$)/.test(content):content.includes(word))
  })
  if(alpha)filtered.sort((a,b)=>titles[a].localeCompare(titles[b]))
@@ -285,7 +286,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   </dialog>
  </section>
  <GitHubActivity open={name=>{
-  const index=projects.findIndex(p=>p.repo?.endsWith('/'+name))
+  const index=projects.findIndex(p=>repositoryName(p.repo)===name)
   if(index>=0)update({...initial,current:index},true)
  }}/>
  {children}

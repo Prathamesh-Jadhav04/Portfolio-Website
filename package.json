@@ -2,12 +2,13 @@
  "name": "prathamesh-portfolio",
  "private": true,
  "type": "module",
- "version": "1.4.0-beta.1",
+ "version": "1.4.1",
  "scripts": {
   "dev": "vite",
   "build": "tsc --noEmit && vite build && node prerender.mjs && node tools/check-links.mjs",
   "check:links": "node tools/check-links.mjs --live",
   "test": "node test.mjs",
+  "verify": "npm run build && npm test",
   "db:generate": "drizzle-kit generate"
  },
  "dependencies": {

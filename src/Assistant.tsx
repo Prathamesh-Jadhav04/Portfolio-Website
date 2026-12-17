@@ -5,7 +5,9 @@ import {email,github,linkedin,resume} from './links'
 
 type Answer={text:string,links:[string,string][]}
 export function answer(input:string):Answer{
- const q=input.toLowerCase().trim()
+ const q=input.toLowerCase().trim().replace(/[.?!]+$/, '')
+ if(/^(github|github profile|portfolio source|portfolio repository)$/.test(q))
+  return {text:'Explore Prathamesh’s GitHub profile or the current portfolio source.',links:[['GitHub',github],['Portfolio source',github+'/Portfolio-Website']]}
  if(/resume|résumé|\bcv\b|recruiter/.test(q))return {text:'Review Prathamesh’s profile or download his résumé.',links:[['Download résumé',resume],['Recruiter mode','/recruiter']]}
  if(/contact|email|e-mail|hire|reach|connect|linkedin|sampark/.test(q))return {text:email,links:[['Email Prathamesh','mailto:'+email],['LinkedIn',linkedin],['Contact form','#contact']]}
  if(/education|college|stud(y|ies)|cdac|c-dac|padhai|who is|about prath/.test(q))return {text:'Prathamesh is pursuing PGCP-AC at C-DAC, MET Nashik. His focus is Java backend and full-stack development.',links:[['About Prathamesh','#about']]}
@@ -21,7 +23,7 @@ export function answer(input:string):Answer{
   const {p}=best
   return {text:p.name+' · '+p.stage+' — '+p.copy+' '+p.how,links:[...(p.demo?[[ 'Live demo',p.demo] as [string,string]]:[]),...(p.repo?[[ 'Repository',p.repo] as [string,string]]:[]),['All projects','#projects']]}
  }
- if(best||/project|github|portfolio|work samples/.test(q)){
+ if(best||(/projects?/.test(q)&&!terms.length)||/^(portfolio|work samples|all projects|list projects|my projects)$/.test(q)){
   const list=best?matches.slice(0,3).map(m=>m.p):projects.slice(0,3)
   return {text:list.map(p=>p.name+' ('+p.stage+')').join(' · ')+'. Ask about a project by name for details.',links:[['Browse projects','#projects'],['GitHub',github]]}
  }
