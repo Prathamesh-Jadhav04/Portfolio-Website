@@ -12,3 +12,11 @@
 The build prerenders the homepage and recruiter view. prerender.mjs packages the static assets into the server entry. Deploy the Worker with the DB binding and apply the checked-in Drizzle migration to a fresh database. A static-only host cannot run the inquiry handler.
 
 Contact submissions are stored in the database. For optional email notifications, configure RESEND_API_KEY and PORTFOLIO_FROM_EMAIL in the hosting environment. Use a verified sender. Keep keys and inquiry data out of Git. Check the notification recipient in contact.mjs when changing contact details.
+
+## Assistant
+
+The dialog retains up to eight turns in React state and clears them when closed. Project answers link to the gallery, repositories and demos. The follow-up chips use the last project ID.
+
+The optional AI summary button appears for project results when the browser reports an installed English Prompt API model as available. The app never initiates a model download. A click creates one local session with the selected public facts and the question. The session is destroyed after use. Links come from the catalog. Timeout, unsupported output or cancellation leaves the original answer visible.
+
+Run npm run verify to exercise retrieval and the simulated model. For a real-model smoke test, open the assistant in a compatible browser with the model installed, ask about Minimal Reader, select AI summary and compare the result with Portfolio details. Close and reopen the dialog to check the reset.
