@@ -306,3 +306,25 @@ const javaHits=answer('Which projects use Java?')
 assert.match(javaHits.text,/CausalOTel/)
 assert.match(javaHits.text,/Midas Core/)
 assert.doesNotMatch(javaHits.text,/Minimal Reader/)
+const {decagon,revealTheme}=await import('./src/themeWipe.ts')
+for(const [w,h,x,y] of [[360,800,322,32],[1440,900,1320,48],[768,1024,384,512]]){
+ const {start,end}=decagon(x,y,w,h)
+ const points=value=>value.slice(8,-1).split(', ').map(pair=>pair.split(' ').map(parseFloat))
+ assert.equal(points(start).length,10)
+ assert.ok(points(start).every(([a,b])=>a===x&&b===y))
+ const vertices=points(end)
+ assert.equal(vertices.length,10)
+ for(const [i,[a,b]] of vertices.entries()){
+  const [c,d]=vertices[(i+1)%10]
+  for(const u of [0,w])for(const v of [0,h])assert.ok((c-a)*(v-b)-(d-b)*(u-a)>0)
+ }
+}
+let toggles=0
+const change=()=>toggles++
+globalThis.document={documentElement:{}}
+revealTheme(change)
+globalThis.matchMedia=()=>({matches:true})
+globalThis.document.startViewTransition=()=>assert.fail('Unexpected transition')
+revealTheme(change)
+assert.equal(toggles,2)
+console.log('Passed ten-sided wipe, viewport coverage and motion fallback checks')

@@ -1,3 +1,5 @@
+import {flushSync} from 'react-dom'
+import {revealTheme} from './themeWipe'
 import {useEffect,useState} from 'react'
 
 const themeKey='pj-theme'
@@ -39,9 +41,9 @@ export function useAppearance(){
    if(value)localStorage.setItem(themeKey,value)
    else localStorage.removeItem(themeKey)
   }catch{}
-  apply(theme)
-  setManual(!!value)
-  setDark(theme==='dark')
+  const commit=()=>{apply(theme);setManual(!!value);setDark(theme==="dark")}
+  if(document.documentElement.dataset.theme===theme)commit()
+  else revealTheme(()=>flushSync(commit))
  }
  return {dark,manual,mac,toggle:()=>choose(dark?'light':'dark'),reset:()=>choose(null)}
 }
