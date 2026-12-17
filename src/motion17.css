@@ -1,0 +1,33 @@
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :is(.actions,.account,.education,.expandProjects,.cvContact,.cvEnd) .btn{
+  translate:var(--mx,0px) var(--my,0px);
+  transition:translate .42s cubic-bezier(.22,1.5,.38,1),transform .25s var(--ease),background-color .2s,color .2s,border-color .2s,box-shadow .25s,scale .18s
+ }
+ :is(.actions,.account,.education,.expandProjects,.cvContact,.cvEnd) .btn[data-follow]{transition-duration:.16s,.25s,.2s,.2s,.2s,.25s,.18s}
+ .results:not(.list) .openShot{
+  pointer-events:none;z-index:2;translate:var(--mx,0px) var(--my,0px);
+  transition:translate .2s var(--ease),opacity .18s,transform .25s var(--ease)
+ }
+ .results:not(.list) .thumb[data-follow] .openShot{background:var(--color-ink);color:var(--page)}
+ .results:not(.list) .shot:active .openShot{transform:scale(.88)}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ :root:not([data-theme-wipe])::view-transition-old(root){animation:leavePage .26s ease-in both}
+ :root:not([data-theme-wipe])::view-transition-new(root){animation:enterPage .48s var(--ease) both}
+ :root[data-route=back] {--route-shift:-18px}
+ @keyframes leavePage{to{opacity:0;transform:translateY(calc(-.5 * var(--route-shift,18px)))}}
+ @keyframes enterPage{from{opacity:0;transform:translateY(var(--route-shift,18px))}}
+ @supports(animation-timeline:view()){
+  .writing>div>a,.cvTimeline li,.showcase>h2,.galleryTitle,.cvSectionTop,.contactLead h2{
+   animation:reveal17 linear both;animation-timeline:view();animation-range:entry 0% entry 100%
+  }
+  .writing>div>a:nth-child(2){animation-range:entry 5% entry 100%}
+  .writing>div>a:nth-child(3){animation-range:entry 10% entry 100%}
+  @keyframes reveal17{from{opacity:.68;translate:0 13px}to{opacity:1;translate:none}}
+  .writing a:focus-visible,.results article:focus-within{animation:none}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ :root::view-transition-old(root),:root::view-transition-new(root),:root::view-transition-group(root){animation:none!important}
+}

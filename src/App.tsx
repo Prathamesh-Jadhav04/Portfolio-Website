@@ -1,3 +1,4 @@
+import {pointerMotion} from './motion17'
 import AppActions from './AppActions'
 import Notes from './Notes'
 import {progress,sectionLinks} from './interactions'
@@ -149,6 +150,7 @@ function About(){
 }
 export default function App({recruiter:initial=false}:{recruiter?:boolean}){
  const recruiter=usePortfolioView(initial)
+ useEffect(pointerMotion,[recruiter])
  useEffect(()=>{
   if(navigator.doNotTrack==='1'||('globalPrivacyControl' in navigator&&navigator.globalPrivacyControl))return
   void fetch('/api/view?page='+(recruiter?'recruiter':'home'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})

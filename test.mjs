@@ -432,3 +432,16 @@ for(const [phrase,count] of [['reader rss',1],['java',1],['zzz',0],['',3]]){
  assert.equal(offlineItems.filter(item=>!item.hidden).length,count)
 }
 console.log('Passed offline search, installation assets, engineering notes and sitemap')
+
+const {magneticOffset,arrowOffset}=await import('./src/motion17.ts')
+assert.deepEqual(magneticOffset(100,24,200,48),[0,0])
+assert.deepEqual(magneticOffset(-100,-100,200,48),[-6,-3])
+assert.deepEqual(magneticOffset(500,500,200,48),[6,3])
+for(const [w,h] of [[280,210],[360,270],[192,144]]){
+ for(const x of [-10,0,w/2,w,w+10])for(const y of [-20,0,h/2,h,h+20]){
+  const [dx,dy]=arrowOffset(x,y,w,h)
+  assert.ok(w-33+dx>=26&&w-33+dx<=w-26)
+  assert.ok(33+dy>=26&&33+dy<=h-26)
+ }
+}
+console.log('Passed magnetic bounds and 75 cursor edge cases')
