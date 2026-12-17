@@ -165,3 +165,16 @@ for(const [day,counts] of daily){
 }
 assert.equal(total,330)
 console.log('Passed technical showcase navigation, skill evidence and calendar fallback.')
+const cvText=await (await serve('/Prathamesh-Jadhav-Resume.pdf')).text()
+for(const href of ['mailto:Prathamesh.jadhav.office@gmail.com','https://www.linkedin.com/in/prathamesh-jadhav04']){
+ for(const page of [home,recruiter,cvText])assert.ok(page.includes(href),href)
+}
+for(const label of ['Print profile','Share profile','id="highlights"','Interview highlights','Get in touch'])assert.ok(recruiter.includes(label),label)
+assert.equal(recruiter.match(/<details\b/g)?.length,4)
+for(const path of ['/recruiter.png','/recruiter-full-stack.png']){
+ const qr=await serve(path)
+ assert.equal(qr.status,200)
+ assert.match(qr.headers.get('Content-Type'),/^image\/png/)
+ assert.equal(Buffer.from(await qr.arrayBuffer()).subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+}
+console.log('Passed direct contact, interview highlights, print and QR assets.')

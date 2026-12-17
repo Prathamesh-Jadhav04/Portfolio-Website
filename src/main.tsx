@@ -6,6 +6,7 @@ import './motion.css'
 import './gallery.css'
 import './recruiter.css'
 import './showcase.css'
+import './hiring.css'
 const recruiter=/^\/recruiter\/?$/.test(location.pathname)
 const app=<App recruiter={recruiter}/>
 const root = document.getElementById('root')!

@@ -1,5 +1,7 @@
 """Regenerate the single-column PDF from the repository root with ReportLab."""
 from pathlib import Path
+from PIL import Image, ImageDraw
+from reportlab.graphics.barcode import qrencoder
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
@@ -18,6 +20,29 @@ secondary='#33374A'
 accent='#862553'
 github='https://github.com/Prathamesh-Jadhav04'
 site='https://prathamesh-jadhav.juicyguild1.chatgpt.site'
+def make_qr(suffix, query):
+    target=site+'/recruiter'+query
+    code=qrencoder.QRCode(None,qrencoder.QRErrorCorrectLevel.M)
+    code.addData(target)
+    code.make()
+    scale=20
+    edge=(code.getModuleCount()+8)*scale
+    image=Image.new('RGB',(edge,edge),'white')
+    draw=ImageDraw.Draw(image)
+    for row,cells in enumerate(code.modules):
+        for col,on in enumerate(cells):
+            if on:
+                x,y=(col+4)*scale,(row+4)*scale
+                draw.rectangle((x,y,x+scale-1,y+scale-1),fill=ink)
+    filename='public/recruiter'+suffix+'.png'
+    image.save(filename,optimize=True)
+    return filename,target
+
+qr,profile=make_qr('','')
+make_qr('-full-stack','?role=full-stack')
+edge=78
+pdf.drawImage(qr,right-edge+5,height-98,width=edge,height=edge)
+pdf.linkURL(profile,(right-edge+5,height-98,right+5,height-20),relative=0,thickness=0)
 y=height-48
 
 def text(s,x=left,size=11.25,bold=False,color=ink,url=''):
@@ -63,10 +88,16 @@ def project(name,repo,stack,*bullets):
 
 line('Prathamesh Jadhav',26,True,step=24)
 line('Java Backend and Full-Stack Developer',13,True,secondary,19)
+email='Prathamesh.jadhav.office@gmail.com'
+linkedin='https://www.linkedin.com/in/prathamesh-jadhav04'
 end=text('Nashik, India  |  ')
-end=text('github.com/Prathamesh-Jadhav04',end,color=accent,url=github)
+text(email,end,color=accent,url='mailto:'+email)
+y-=16
+end=text('linkedin.com/in/prathamesh-jadhav04',size=10.5,color=accent,url=linkedin)
 end=text('  |  ',end)
-text('Portfolio and contact',end,color=accent,url=site+'/#contact')
+end=text('github.com/Prathamesh-Jadhav04',end,size=10.5,color=accent,url=github)
+end=text('  |  ',end)
+text('Portfolio',end,size=10.5,color=accent,url=site+'/')
 y-=17
 section('Professional summary')
 paragraph('Computer Science and Engineering graduate pursuing Advanced Computing at C-DAC. Built Java services that handle payment timeouts, a distributed search coordinator and web applications with offline storage.')

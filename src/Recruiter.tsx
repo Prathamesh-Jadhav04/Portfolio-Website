@@ -1,29 +1,26 @@
-import {useState} from 'react'
-import {BookOpen, BriefcaseBusiness, CalendarDays, ChevronDown, CodeXml, Download, Github, GraduationCap, Mail, MapPin, Moon, Sun} from 'lucide-react'
+import {useState,useEffect} from 'react'
+import {BookOpen, BriefcaseBusiness, CalendarDays, ChevronDown, CodeXml, Download, Github, GraduationCap, Mail, MapPin, Moon, Sun, Share2, Printer, Linkedin, MessageSquare} from 'lucide-react'
 import {GitHubAvatar} from './GitHub'
-import {external,github,resume} from './links'
+import {email,linkedin,external,github,resume} from './links'
 import {Graphic} from './Studies'
 import {NetworkNotice} from './Network'
 import type {Appearance} from './appearance'
 import {projects} from './projects'
 import Showcase from './Showcase'
 
-const descriptions:Record<string,string>={
- causal:'I built an order service that records checkout progress in SQL. If a payment times out, it checks the result before proceeding. An unresolved payment stays pending for review.',
- nuro:'I built a Flask coordinator that sends a query to multiple workers at once. It merges the responses and ranks the results by distance. Tests cover distributed queries.',
- spends:'I built an expense dashboard with two ways to save data. Guests keep transactions in their browser. Signed-in users load their records from Supabase, filtered by account ID.',
- reader:'I built a reader that saves the last paragraph, bookmarks and highlights on the device. A service worker caches essays and the latest news brief for offline reading.'
-}
+import {MessageForm} from './Contact'
+import {selected,descriptions,Highlights,PrintButton,PrintProfile,ShareProfile,Sheet} from './Hiring'
+
 const milestones=[
  {date:'Dec 2026',name:'Minimal Reader',text:'Built an offline reader with tests for RSS feeds and backups.',url:'/?project=reader#projects',icon:BookOpen},
  {date:'Nov 2026',name:'CausalOTel',text:'Tested payment timeouts across Java checkout services.',url:'/?project=causal#projects',icon:CodeXml},
  {date:'Aug 2026 – present',name:'C-DAC · MET Nashik',text:'Post Graduate Certificate Programme in Advanced Computing (PGCP-AC).',icon:GraduationCap},
  {date:'2026',name:'B.E. in Computer Science and Engineering',text:'College of Engineering and Technology, Akola.',icon:GraduationCap}
 ]
-function SelectedWork(){
- const [full,role]=useState(false)
- const [opened,expand]=useState('causal')
- const order=full?['spends','reader','causal','nuro']:['causal','nuro','spends','reader']
+function SelectedWork({full,role}:{full:boolean;role:(full:boolean)=>void}){
+ const [opened,expand]=useState(full?'spends':'causal')
+ useEffect(()=>expand(full?'spends':'causal'),[full])
+ const order=selected(full)
  return <section aria-labelledby="selected-title">
   <div className="cvSectionTop">
    <h2 id="selected-title">Selected projects</h2>
@@ -50,6 +47,22 @@ function SelectedWork(){
 }
 
 export default function Recruiter({theme,online}:{theme:Appearance;online:boolean}){
+ const [panel,show]=useState<'share'|'contact'|null>(null)
+ const [full,setFull]=useState(false)
+ useEffect(()=>{
+  const sync=()=>setFull(new URLSearchParams(location.search).get('role')==='full-stack')
+  sync()
+  if(location.hash==='#highlights')requestAnimationFrame(()=>document.getElementById('highlights')?.scrollIntoView({behavior:'instant'}))
+  window.addEventListener('popstate',sync)
+  return ()=>window.removeEventListener('popstate',sync)
+ },[])
+ function role(value:boolean){
+  const url=new URL(location.href)
+  if(value)url.searchParams.set('role','full-stack')
+  else url.searchParams.delete('role')
+  history.replaceState(history.state,'',url)
+  setFull(value)
+ }
  return <div className="cvPage">
   <a href="#profile" className="skip">Skip to résumé</a>
   <div className="mast"><header className="wrap">
@@ -57,6 +70,8 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
    <nav aria-label="Portfolio mode" className="modeSwitch"><a href="/">Portfolio</a><a aria-current="page" href="/recruiter">Recruiter</a></nav>
    <div className="account">
     <button className="icon themeButton" onClick={theme.toggle} aria-label={theme.dark?'Switch to light mode':'Switch to dark mode'}><Sun/><Moon/></button>
+    <PrintButton/>
+    <button className="profileShare" aria-label="Share profile" title="Share profile and QR code" aria-haspopup="dialog" onClick={()=>show('share')}><Share2/><span>Share</span></button>
     <a className="btn primary" href={resume} download aria-label="Download résumé PDF"><Download/> <span>Download résumé</span><b>PDF</b></a>
    </div>
   </header></div>
@@ -71,14 +86,19 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
     </div>
     <div className="cvContact">
      <span className="cvStatus"><BriefcaseBusiness/>Open to opportunities</span>
-     <div><a href="/#contact" className="btn primary"><Mail/>Get in touch</a><a className="btn secondary" href={github} {...external}><Github/>GitHub</a></div>
+     <div className="directActions">
+      <button className="btn primary" aria-haspopup="dialog" onClick={()=>show('contact')}><MessageSquare/>Get in touch</button>
+      <a className="icon" href={'mailto:'+email} aria-label="Email Prathamesh" title={email}><Mail/></a>
+      <a className="icon" href={linkedin} {...external} aria-label="LinkedIn profile" title="LinkedIn"><Linkedin/></a>
+      <a className="icon" href={github} {...external} aria-label="GitHub profile" title="GitHub"><Github/></a>
+     </div>
     </div>
    </section>
    <nav className="cvJump" aria-label="Recruiter shortcuts">
-    <a href="#skills">Skill matrix</a><a href="#architecture">Architecture</a><a href="#compare">Compare projects</a><a href="#contributions">GitHub activity</a><a href="#certifications">Certifications</a>
+    <a href="#highlights">Interview highlights</a><a href="#skills">Skill matrix</a><a href="#architecture">Architecture</a><a href="#compare">Compare projects</a><a href="#contributions">GitHub activity</a><a href="#certifications">Certifications</a>
    </nav>
    <div className="cvBody">
-    <SelectedWork/>
+    <SelectedWork full={full} role={role}/>
     <section aria-labelledby="timeline-title" className="cvTimeline">
      <div className="cvSectionTop"><h2 id="timeline-title">Career timeline</h2><CalendarDays aria-hidden="true"/></div>
      <ol>{milestones.map(({name,text,url,date,icon:Icon})=><li key={name}>
@@ -87,8 +107,16 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
      </li>)}</ol>
     </section>
    </div>
+   <Highlights full={full}/>
    <Showcase/>
-   <div className="cvEnd"><a href="/" className="btn secondary">Full portfolio</a><a href={resume} download className="btn primary"><Download/>Résumé PDF</a></div>
+   <div className="cvEnd"><a href="/" className="btn secondary">Full portfolio</a><button type="button" className="btn secondary" onClick={()=>window.print()}><Printer/>Print profile</button><a href={resume} download className="btn primary"><Download/>Résumé PDF</a></div>
   </main>
+  {panel==='share'&&<ShareProfile full={full} close={()=>show(null)}/>}
+  {panel==='contact'&&<Sheet title="Get in touch" close={()=>show(null)}>
+   <a className="directEmail" href={'mailto:'+email}><Mail/><span>{email.split("@")[0]}<wbr/>@{email.split("@")[1]}</span></a>
+   <p className="contactIntro">Or leave a message about the role and how I can reach you.</p>
+   <MessageForm online={online}/>
+  </Sheet>}
+  <PrintProfile full={full}/>
  </div>
 }

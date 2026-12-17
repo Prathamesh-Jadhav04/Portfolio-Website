@@ -41,6 +41,7 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
  })
  const actions:Item[]=[
   {label:'Recruiter mode',icon:UserRound,group:'Go to',keywords:'résumé cv hiring availability career timeline',run:()=>location.assign('/recruiter')},
+  {label:'Interview highlights',icon:BookMarked,group:'Go to',keywords:'recruiter questions',run:()=>location.assign('/recruiter#highlights')},
   destination('Projects','projects',LayoutGrid,'work gallery portfolio'),
   destination('Project case studies','studies',BookMarked,'engineering'),
   destination('GitHub activity','activity',Github,'commits repositories'),
@@ -53,6 +54,7 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
   destination('Get in touch','contact',Mail,'contact email hire message'),
   destination('Saved projects','saved',Bookmark,'bookmarks favorites'),
   destination('Home','home',House,'back to top'),
+  {label:'Print profile',icon:BookMarked,group:'Actions',keywords:'paper pdf',run:()=>requestAnimationFrame(()=>window.print())},
   {label:'Download résumé',icon:Download,group:'Actions',keywords:'cv pdf',run:()=>link(resume,true)},
   {label:theme.dark?'Switch to light mode':'Switch to dark mode',icon:theme.dark?Sun:Moon,group:'Actions',keywords:'theme toggle appearance',run:theme.toggle},
   ...(theme.manual?[{label:'Use device theme',icon:Monitor,group:'Actions',keywords:'system auto appearance',run:theme.reset}]:[]),

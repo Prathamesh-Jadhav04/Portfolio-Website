@@ -1,13 +1,14 @@
 import {useEffect,useRef,useState} from 'react'
-import {Check,Download,Github,Mail,Menu,X,Pause,Play,BriefcaseBusiness,MapPin,GraduationCap} from 'lucide-react'
+import {Check,Download,Github,Mail,Menu,X,Pause,Play,BriefcaseBusiness,Linkedin,MapPin,GraduationCap} from 'lucide-react'
 import {useAppearance,type Appearance} from './appearance'
 import {ArrowDown,ArrowUpRight,ArrowUp,Moon,Sun,Search} from 'lucide-react'
 import {Artwork,NetworkNotice,useConnection} from './Network'
 import Skyline from './Skyline'
 import Contact from './Contact'
+import {PrintProfile} from './Hiring'
 import {GitHubAvatar} from './GitHub'
 import {Projects} from './Work'
-import {external,github,resume} from './links'
+import {email,linkedin,external,github,resume} from './links'
 
 import Recruiter from './Recruiter'
 import Showcase from './Showcase'
@@ -133,8 +134,9 @@ export default function App({recruiter=false}:{recruiter?:boolean}){
   <main><Projects intro={openCity=><Hero openCity={openCity} dark={theme.dark}/>} theme={theme} commands={commands} dismiss={()=>setCommands(false)}><About/><Contact online={online}/></Projects></main>
   <footer className="wrap">
    <div className="footnav"><Brand/><nav aria-label="Footer">{navigation.map(n=><a key={n} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
-   <div className="links"><a aria-label="GitHub profile" href={github} {...external}><Github/></a><a href="#contact" aria-label="Message me"><Mail/></a></div></div>
+   <div className="links"><a aria-label="GitHub profile" href={github} {...external}><Github/></a><a href={linkedin} {...external} aria-label="LinkedIn profile"><Linkedin/></a><a href={'mailto:'+email} aria-label="Email Prathamesh"><Mail/></a></div></div>
    <div className="legal"><span>© 2026 Prathamesh Jadhav</span><span><MapPin/>Nashik, India</span><a href="#home" className="topLink">Back to top <ArrowUp/></a></div>
   </footer>
+  <PrintProfile/>
  </div>
 }

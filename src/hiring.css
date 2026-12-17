@@ -1,0 +1,107 @@
+.profileShare,.sheetTitle,.shareQR,.shareQR a,.copyProfile,.shareNotice,.shareActions{display:flex;align-items:center;gap:10px}
+.profileShare{min-height:44px;padding:0 17px;font-size:.88rem;font-weight:620;background:var(--color-tray);border:1px solid var(--color-rule);border-radius:40px}
+.profileShare:hover{background:var(--color-soft);border-color:var(--subtle)}
+.cvEnd{flex-wrap:wrap}
+.interviews{border-top:1px solid var(--color-rule);padding:28px 0 40px}
+.interviews .cvSectionTop{margin-bottom:13px}
+.interviewList{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.interviews details{border:1px solid var(--color-rule);border-radius:16px;transition:border-color .25s,background .25s}
+.interviews details[open]{background:var(--color-tray)}
+.interviews details:hover,.interviews details[open]{border-color:var(--subtle)}
+.interviews summary{display:grid;grid-template-columns:1fr 24px;column-gap:18px;row-gap:9px;align-items:center;cursor:pointer;padding:21px 23px;list-style:none;border-radius:16px}
+.interviews summary::-webkit-details-marker{display:none}
+.interviews summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.interviews summary span{color:var(--focus);font-size:.875rem;font-weight:620}
+.interviews summary strong{font-size:1.07rem;font-weight:640;line-height:1.45;letter-spacing:-.01em;min-height:2.9em}
+.interviews summary svg{grid-column:2;grid-row:1/3;transition:transform .25s}
+.interviews [open] summary svg{transform:rotate(180deg)}
+.interviews details>div{padding:0 23px 18px}
+.interviews p,.shareQR p,.contactIntro,.shareNotice p{color:var(--color-muted)}
+.interviews .proofLinks{margin-top:10px}
+.hiringSheet{width:min(510px,94vw);max-height:91svh;border-radius:24px}
+.hiringSheet>div{padding:26px 30px 28px}
+.sheetTitle{justify-content:space-between;margin-bottom:12px}
+.shareQR{gap:18px;margin:20px auto}
+.shareQR img{width:42%;height:auto;aspect-ratio:1;border-radius:14px;border:1px solid var(--color-rule)}
+.shareQR h3{font-size:1.14rem}
+.shareQR p,.shareNotice p{font-size:.9rem;line-height:1.55}
+.shareQR p{margin-top:6px}
+.shareQR a{font-weight:630;font-size:.875rem;min-height:38px;gap:7px;margin-top:5px}
+.copyProfile{background:var(--color-soft);border-radius:40px;padding:5px 5px 5px 17px}
+.copyProfile input{font-size:.86rem;background:none;flex:1;padding:5px;margin:0;border:0}
+.copyProfile .btn,.shareActions .btn{min-height:42px;padding-inline:17px;gap:7px}
+.shareNotice{align-items:start;margin:18px 0 20px}
+.shareNotice svg{margin-top:3px;color:var(--focus);width:16px}
+.shareActions{justify-content:center;flex-wrap:wrap}
+.copyStatus:not(:empty){margin-top:14px;text-align:center;font-size:.9rem;color:var(--focus)}
+.contactIntro{margin:0 0 18px}
+.hiringSheet textarea{max-height:26svh}
+.printProfile{display:none}
+@media(max-width:800px){
+ .interviewList{grid-template-columns:1fr}
+ .interviews summary strong{min-height:0}
+ .profileShare{padding:0;width:40px;min-height:40px;justify-content:center;background:none;border-color:transparent}
+ .cvPage .profileShare span{display:none}
+ .cvPage .account{gap:4px}
+}
+@media(max-width:575px){
+ .cvPage .printAction{display:none}
+ .cvPage .modeSwitch a{padding-inline:10px}
+ .cvPage .account{gap:0}
+ .cvPage .account .btn{padding-inline:10px;margin-left:1px}
+ .cvPage .account .btn svg{display:none}
+ .interviews summary{padding:16px;gap:6px 10px}
+ .interviews summary strong{font-size:1rem}
+ .interviews details>div{padding:0 16px 14px}
+ .hiringSheet>div{padding:18px}
+ .hiringSheet{border-radius:20px}
+ .shareQR{gap:12px;align-items:center}
+ .shareQR h3{font-size:1rem}
+ .shareQR a,.shareQR p{font-size:.85rem}
+ .copyProfile .btn,.shareActions .btn{padding-inline:12px}
+ .shareActions{gap:7px}
+ .cvEnd .btn{padding-inline:12px}
+}
+@media(max-width:365px){
+ .cvPage .modeSwitch a{padding-inline:8px;font-size:.76rem}
+ .cvPage .profileShare,.cvPage .account .themeButton{width:35px}
+ .cvPage .account .btn{padding-inline:8px}
+ .shareQR{flex-direction:column;text-align:center;margin:12px auto}
+ .shareQR img{width:150px}
+ .shareQR a{justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hiringSheet[open],.interviews details[open]>div{animation:cvAppear .24s var(--ease)}
+}
+@page{size:A4 portrait;margin:14mm 16mm}
+@media print{
+ html,body,#root,#home,.cvPage{display:block!important;background:#fff!important;color:#111!important;overflow:visible!important;min-height:auto!important;height:auto!important;scrollbar-gutter:auto!important;color-scheme:light!important}
+ body:has(dialog[open]){overflow:visible!important}
+ #home>:not(.printProfile),.cvPage>:not(.printProfile),dialog,dialog::backdrop{display:none!important}
+ .printProfile{display:block!important;font:10.5pt/1.36 Arial,sans-serif;color:#111}
+ .printProfile a{color:#111;text-decoration:none}
+ .printProfile h2{font:700 12pt/1.3 Arial,sans-serif;border-bottom:.6pt solid #bbb;padding-bottom:2mm;margin:5mm 0 2.5mm}
+ .printProfile h3{font:700 11pt/1.4 Arial,sans-serif;margin-top:3mm}
+ .printProfile h3 span{font-size:10pt;font-weight:400;color:#383838}
+ .printProfile p{font:inherit;margin:1mm 0;text-wrap:wrap}
+ .printProfile>div{break-inside:avoid}
+ .printName{min-height:24mm}
+ .printName strong{font-size:21pt;line-height:1.3;letter-spacing:-.4pt}
+ .printName img{float:right;width:24mm;height:24mm}
+ .printAddress{font-size:9pt;color:#333;border-top:.6pt solid #bbb;padding-top:3mm;margin-top:5mm;overflow-wrap:anywhere}
+}
+.cvContact .directActions{gap:7px}
+.directActions .icon{width:43px;height:43px;border:1px solid var(--subtle);background:var(--panel)}
+.directActions .icon:hover{border-color:var(--color-ink);transform:translateY(-2px)}
+.directEmail{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;font-size:.9rem;font-weight:610;min-width:0;max-width:100%}
+.contactPanel .links .directEmail{width:100%;min-height:32px}
+.hiringSheet .directEmail{color:var(--focus);padding:4px 0 8px}
+.directEmail:hover{text-decoration:underline}
+@media(max-width:385px){
+ .cvContact .directActions{gap:5px}
+ .directActions .icon{width:38px;height:38px}
+ .directActions .btn{padding:0 13px}
+}
+@media(max-width:345px){
+ .directActions .btn svg{display:none}
+}
