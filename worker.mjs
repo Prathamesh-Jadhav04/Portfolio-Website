@@ -22,9 +22,25 @@ export default {
   }
   const [type,data]=assets[missing?'/404.html':path]
   const headers={'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control':path.startsWith('/assets/')?'private, max-age=31536000, immutable':'private, no-cache'}
+  headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
+  if(missing)headers['X-Robots-Tag']='noindex'
+  if(type.startsWith('text/html')){
+   headers['Content-Security-Policy']="base-uri 'self'; object-src 'none'; form-action 'self' mailto:"
+  }
   if(type==='application/pdf')headers['Content-Disposition']='attachment; filename="Prathamesh-Jadhav-Resume.pdf"'
   if(type==='application/pdf'&&request.method==='GET'&&request.headers.get('DNT')!=='1'&&request.headers.get('Sec-GPC')!=='1')ctx?.waitUntil?.(countEvent(env.DB,'resume'))
   const body=request.method==='HEAD'?null:Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+  const project=url.searchParams.get('project')
+  if(body&&path==='/index.html'&&project&&Object.hasOwn(projectMeta,project)){
+   const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+   const [title,summary]=projectMeta[project].map(escape)
+   const meta=new TextDecoder().decode(body)
+    .replace(/<title>.*?<\/title>/,()=>'<title>'+title+' | Prathamesh Jadhav</title>')
+    .replace(/<meta property="og:title"[^>]*>/,()=>'<meta property="og:title" content="'+title+' | Prathamesh Jadhav"/>')
+    .replace(/<meta property="og:description"[^>]*>/,()=>'<meta property="og:description" content="'+summary+'"/>')
+    .replace(/<meta name="description"[^>]*>/,()=>'<meta name="description" content="'+summary+'"/>')
+   return new Response(meta,{headers})
+  }
   return new Response(body,{headers,status:missing?404:200})
  }
 }

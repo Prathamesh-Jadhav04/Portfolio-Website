@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Sitemap: https://prathamesh-jadhav.juicyguild1.chatgpt.site/sitemap.xml

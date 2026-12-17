@@ -53,6 +53,12 @@ button:focus-visible{outline:3px solid #ea4c89;outline-offset:4px}
 .digest article{padding:22px;background:var(--ghost);border-radius:16px}
 .digest h3{margin:0 0 6px}.digest p{max-width:52ch;margin-bottom:14px}.digest small{font-weight:600}
 @media(max-width:650px){.digest{grid-template-columns:1fr}}
+
+.digest label,.digest output{grid-column:1/-1}
+.digest input{display:block;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--ghost);border-radius:24px;padding:12px 20px;border:0;margin-top:8px;width:100%}
+.digest input:focus-visible{outline:3px solid #ea4c89}
+.digest output{font-size:14px}
+.digest article{overflow-wrap:anywhere}
 </style></head>
 <body><header aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></header>
 <main><article>
@@ -61,7 +67,22 @@ button:focus-visible{outline:3px solid #ea4c89;outline-offset:4px}
 <p>Read the saved project summaries below. The full portfolio will reopen when you reconnect.</p>
 <button type="button">Try again</button>
 </article><aside aria-hidden="true"><i></i></aside></main>
-<section class="digest"><h2>Selected projects · Offline copy</h2>${cards}</section>
+<section class="digest"><h2>Project library · Offline copy</h2>
+<label>Search offline<input type="search" placeholder="Project or technology" autocomplete="off"></label>
+<output aria-live="polite">${digest.length} projects</output>${cards}</section>
+<script>
+const search=document.querySelector('.digest input')
+search.addEventListener('input',()=>{
+ const tokens=search.value.toLowerCase().trim().split(/\\s+/)
+ let total=0
+ for(const card of document.querySelectorAll('.digest article')){
+  const text=card.innerText||Array.from(card.children,child=>child.textContent).join(' ')
+  card.hidden=!tokens.every(word=>word==='java'?/\\bjava\\b/i.test(text):text.toLowerCase().includes(word))
+  if(!card.hidden)total++
+ }
+ document.querySelector('output').textContent=total?total+(total===1?' project':' projects'):'No matches. Try a different skill or project.'
+})
+</script>
 <script>
 function retry(){document.querySelector('button').textContent='Reconnecting…';location.reload()}
 document.querySelector('button').addEventListener('click',retry)

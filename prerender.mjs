@@ -1,10 +1,11 @@
+import {notePage} from './tools/notes.mjs'
 import {build} from 'esbuild'
 import {readFileSync,writeFileSync,readdirSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {renderToString} from 'react-dom/server'
 import {createElement} from 'react'
-await build({stdin:{contents:"export {default} from './src/App'; export {projects} from './src/projects'; export {selected} from './src/Hiring'",resolveDir:process.cwd()},bundle:true,platform:'node',packages:'external',format:'esm',outfile:'dist/ssr.mjs'})
-const {default:App,projects,selected}=await import('./dist/ssr.mjs')
-const digest=selected(false).map(id=>{
+await build({stdin:{contents:"export {default} from './src/App'; export {projects} from './src/projects'; export {notes} from './src/noteIndex'; export {selected} from './src/Hiring'",resolveDir:process.cwd()},bundle:true,platform:'node',packages:'external',format:'esm',outfile:'dist/ssr.mjs'})
+const {default:App,projects,notes,selected}=await import('./dist/ssr.mjs')
+const digest=[...new Set([...selected(false),...projects.map(p=>p.id)])].map(id=>{
  const {name,copy,tags}=projects.find(p=>p.id===id)
  return {name,copy,tags}
 })
@@ -22,7 +23,19 @@ const cv=render(template.replace('Prathamesh Jadhav | Software Developer','Prath
  .replace(/<meta name="description"[^>]*>/,'<meta name="description" content="Prathamesh Jadhav’s Java backend and full-stack projects, education, skills and downloadable résumé."/>'),true)
 rmSync('dist/ssr.mjs')
 const files={'/recruiter':['text/html; charset=utf-8',Buffer.from(cv).toString('base64')]}
-const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
+const icons=JSON.parse(readFileSync('tools/icons.json','utf8'))
+for(const [k,data] of Object.entries(icons))files['/app-'+k+'.png']=['image/png',data]
+const origin='https://prathamesh-jadhav.juicyguild1.chatgpt.site'
+const paths=['/','/recruiter']
+notes.forEach((note,i)=>{
+ const path='/notes/'+note.slug
+ paths.push(path)
+ const page=notePage(note,notes[(i+1)%notes.length],'/assets/'+font)
+ files[path]=['text/html; charset=utf-8',Buffer.from(page).toString('base64')]
+})
+const sitemap='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>'
+files['/sitemap.xml']=['application/xml; charset=utf-8',Buffer.from(sitemap).toString('base64')]
+const types={webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8',jpg:'image/jpeg',png:'image/png',webp:'image/webp',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
 for(const path of readdirSync('dist',{recursive:true})){
  const type=types[path.split('.').at(-1)]
  if(!type)continue
@@ -33,4 +46,4 @@ rmSync('dist',{recursive:true})
 mkdirSync('dist/server',{recursive:true})
 mkdirSync('dist/.openai')
 copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
-writeFileSync('dist/server/index.js',readFileSync('dashboard.mjs','utf8')+'\n'+readFileSync('contact.mjs','utf8')+'\nconst assets='+JSON.stringify(files)+';\n'+readFileSync('worker.mjs','utf8'))
+writeFileSync('dist/server/index.js',readFileSync('dashboard.mjs','utf8')+'\n'+readFileSync('contact.mjs','utf8')+'\nconst projectMeta='+JSON.stringify(Object.fromEntries(projects.map(p=>[p.id,[p.name,p.copy]])))+';\nconst assets='+JSON.stringify(files)+';\n'+readFileSync('worker.mjs','utf8'))

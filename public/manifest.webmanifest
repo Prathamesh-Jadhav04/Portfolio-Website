@@ -1,0 +1,21 @@
+{
+ "id":"/",
+ "name":"Prathamesh Jadhav · Developer Portfolio",
+ "short_name":"Prathu",
+ "description":"Browse software projects, engineering notes and a recruiter résumé.",
+ "start_url":"/",
+ "scope":"/",
+ "display":"standalone",
+ "theme_color":"#0d0c22",
+ "background_color":"#ffffff",
+ "icons":[
+  {"src":"/app-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"/app-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+ ],
+ "shortcuts":[
+  {"name":"Projects","url":"/#projects"},
+  {"name":"Recruiter résumé","url":"/recruiter"},
+  {"name":"Engineering notes","url":"/#notes"},
+  {"name":"Saved projects","url":"/?scope=Saved#projects"}
+ ]
+}

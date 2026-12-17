@@ -1,3 +1,5 @@
+import AppActions from './AppActions'
+import Notes from './Notes'
 import {progress,sectionLinks} from './interactions'
 import {useEffect,useRef,useState} from 'react'
 import {Check,Download,Github,Mail,Menu,X,Pause,Play,BriefcaseBusiness,Linkedin,MapPin,GraduationCap} from 'lucide-react'
@@ -15,7 +17,7 @@ import {email,linkedin,external,github,resume} from './links'
 import Recruiter from './Recruiter'
 import Showcase from './Showcase'
 
-const navigation=['Projects','Activity','About','Skills','Contact']
+const navigation=['Projects','Activity','About','Skills','Notes','Contact']
 function Brand(){
  return <a href="#home" aria-label="Prathamesh Jadhav home" className="brand">Prathu<span>.</span></a>
 }
@@ -72,7 +74,7 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
   place()
   return ()=>observer.disconnect()
  },[active,open])
- return <><div ref={mast} className={'mast'+(raised?' raised':'')}><header className="wrap" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false)}}>
+ return <><div ref={mast} className={'mast'+(raised?' raised':'')}><header className="wrap" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false)}}>
   <div onClick={()=>setOpen(false)} className="brandWrap"><Brand/></div>
   <button ref={trigger} aria-controls="nav" aria-expanded={open} aria-label="Toggle navigation" className="icon hamburger" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
   <nav aria-label="Main" id="nav" className={open?'open':''}><a className="mobileRecruit" href="/recruiter">Recruiter mode</a>{navigation.map(n=><a key={n} aria-current={active===n?'location':undefined} onClick={()=>setOpen(false)} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
@@ -171,8 +173,9 @@ export default function App({recruiter:initial=false}:{recruiter?:boolean}){
   <a className="skip" href="#projects">Skip to projects</a>
   <Header theme={theme} show={()=>setCommands(true)}/>
   <NetworkNotice online={online}/>
-  <main><Projects intro={openCity=><Hero openCity={openCity} dark={theme.dark}/>} theme={theme} commands={commands} dismiss={()=>setCommands(false)}><About/><Contact online={online}/></Projects></main>
+  <main><Projects intro={openCity=><Hero openCity={openCity} dark={theme.dark}/>} theme={theme} commands={commands} dismiss={()=>setCommands(false)}><About/><Notes/><Contact online={online}/></Projects></main>
   <footer className="wrap">
+   <AppActions/>
    <div className="footnav"><div className="footSignature"><Brand/><span>Software developer · Nashik, India</span></div><nav aria-label="Footer">{navigation.map(n=><a key={n} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
    <div className="links"><a aria-label="GitHub profile" href={github} {...external}><Github/></a><a href={linkedin} {...external} aria-label="LinkedIn profile"><Linkedin/></a><a href={'mailto:'+email} aria-label="Email Prathamesh"><Mail/></a></div></div>
    <div className="legal"><span>© 2026 Prathamesh Jadhav · Aggregate view counts only</span><span><a href="/recruiter">Recruiter profile</a> · <a href={resume} download>Résumé PDF</a></span><a href="#home" className="topLink">Back to top <ArrowUp/></a></div>

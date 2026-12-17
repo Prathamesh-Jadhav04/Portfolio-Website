@@ -48,6 +48,7 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
   destination('GitHub activity','activity',Github,'commits repositories'),
   destination('About me','about',UserRound,'bio education'),
   destination('Technical skills','skills',Wrench,'skill matrix tech stack'),
+  destination('Engineering notes','notes',BookMarked,'blog writing articles'),
   destination('Project architecture','architecture',LayoutGrid,'systems diagram'),
   destination('Compare projects','compare',BookMarked,'comparison'),
   destination('Contribution heatmap','contributions',Github,'github activity calendar commits'),
