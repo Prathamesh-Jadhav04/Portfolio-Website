@@ -8,7 +8,7 @@ const font=readdirSync('dist/assets').find(file=>file.startsWith('mona-sans-')&&
 const html=readFileSync('dist/index.html','utf8').replace('<title>', '<link rel="preload" as="font" href="/assets/'+font+'" type="font/woff2" crossorigin/><title>').replace('<div id="root"></div>',()=>'<div id="root">'+renderToString(createElement(App))+'</div>')
 rmSync('dist/ssr.mjs')
 const files={}
-const types={webp:'image/webp',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
+const types={png:'image/png',webp:'image/webp',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
 for(const path of readdirSync('dist',{recursive:true})){
  const type=types[path.split('.').at(-1)]
  if(!type)continue

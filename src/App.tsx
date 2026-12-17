@@ -5,15 +5,16 @@ import {ArrowDown,ArrowUpRight,ArrowUp,Moon,Sun,Search} from 'lucide-react'
 import {Artwork,NetworkNotice,useConnection} from './Network'
 import Skyline from './Skyline'
 import Contact from './Contact'
+import {GitHubAvatar} from './GitHub'
 import {Projects} from './Work'
 import {external,github,resume} from './links'
 
-const navigation=['Projects','About','Skills','Contact']
+const navigation=['Projects','Activity','About','Skills','Contact']
 const skills=[
- {label:'Programming',icon:CodeXml,items:'Java, C++, C#, JavaScript and data structures'},
- {label:'Web development',icon:Layers,items:'HTML, CSS, React, Node.js, Express and ASP.NET Core MVC'},
- {label:'Databases',icon:Database,items:'SQL, relational modelling and Entity Framework Core'},
- {label:'Testing & tools',icon:Wrench,items:'Selenium, TestNG, Git and GitHub'}
+ {label:'Programming',icon:CodeXml,items:'Java, C++, C#, Python, JavaScript and TypeScript'},
+ {label:'Web development',icon:Layers,items:'Spring Boot, React, Next.js, Node.js, Express and ASP.NET Core MVC'},
+ {label:'Databases',icon:Database,items:'SQL, MongoDB, Supabase and Entity Framework Core'},
+ {label:'Testing & tools',icon:Wrench,items:'Selenium, TestNG, GitHub Actions and OpenTelemetry'}
 ]
 function Brand(){
  return <a href="#home" aria-label="Prathamesh Jadhav home" className="brand">Prathu<span>.</span></a>
@@ -58,7 +59,7 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
 }
 
 const words=['web apps.','APIs.','interfaces.']
-const intro=['Software developer based in Nashik, India','Studying Advanced Computing at C-DAC, MET Nashik','Working with Java, .NET and JavaScript']
+const intro=['Java backend & full-stack developer in Nashik, India','Studying Advanced Computing at C-DAC, MET Nashik','Building APIs with Spring Boot, .NET and Node.js']
 const stack=['React and JavaScript for browser interfaces','Java and ASP.NET Core MVC for backend services','SQL for data and Selenium for browser tests']
 function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
  const [tech,setTech]=useState(false)
@@ -95,17 +96,17 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
     <button className="icon daylight" onClick={()=>setDay(!day)} aria-label={day?'Show night scene':'Show day scene'}>{day?<Moon/>:<Sun/>}</button>
    </div>}
    <button className="icon pause" onClick={()=>pause(!paused)} aria-label={(paused?'Play ':'Pause ')+(tech?'city animation':'rotating headline')} title={paused?'Play':'Pause'}>{paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/>}</button>
-   {tech?<button className="credit" onClick={openCity}>Pixel City <ArrowUpRight/></button>:<a className="credit" href="#about"><span className="avatar" aria-hidden="true"/>Prathamesh Jadhav</a>}
+   {tech?<button className="credit" onClick={openCity}>Pixel City <ArrowUpRight/></button>:<a className="credit" href="#about"><GitHubAvatar/>Prathamesh Jadhav</a>}
   </div>
  </section>
 }
 function About(){
  return <section className="wrap story" id="about">
   <div className="aboutText">
-   <div><h2>About me</h2><p>I’m Prathamesh Jadhav, a software developer in Nashik. I like working on both sides of a web app, from the database schema to the controls someone taps on a phone.</p>
-   <p>I built Minimal Reader so an essay stays available when the connection drops. My next project, Smart Canteen, will let students check what’s in stock before joining the lunch queue.</p></div>
+   <div><h2>About me</h2><p>I’m Prathamesh Jadhav, a 2026 Computer Science and Engineering graduate based in Nashik. I’m interested in Java backend and full-stack roles, especially work on APIs, databases and recovery from service failures.</p>
+   <p>I built Minimal Reader so an essay stays available when the connection drops. In CausalOTel, I explored a harder question. How can an order service tell whether a payment went through after a timeout?</p></div>
    <div className="education"><GraduationCap/><h3>C-DAC · MET Nashik</h3><p>Post Graduate Certificate Programme in Advanced Computing</p>
-    <span>August 2026 batch · In progress</span><a href={resume} className="btn primary" download><Download/>Download résumé</a></div>
+    <span>August 2026 batch · In progress</span><h3>College of Engineering and Technology, Akola</h3><p>B.E. in Computer Science &amp; Engineering</p><span>Graduated in 2026</span><a href={resume} className="btn primary" download><Download/>Download résumé</a></div>
   </div>
   <div id="skills"><h2>Technical skills</h2><div className="skillGrid">
    {skills.map(({icon:Icon,label,items})=><div key={label}><Icon aria-hidden="true"/><h3>{label}</h3><p>{items}</p></div>)}

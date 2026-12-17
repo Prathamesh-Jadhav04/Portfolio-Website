@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef,useState} from 'react'
-import {ArrowDown,ArrowUp,Bookmark,CornerDownLeft,Download,Github,House,LayoutGrid,Mail,Monitor,Moon,Search,Sun,UserRound,Wrench,X,type LucideIcon} from 'lucide-react'
+import {BookMarked,ArrowDown,ArrowUp,Bookmark,CornerDownLeft,Download,Github,House,LayoutGrid,Mail,Monitor,Moon,Search,Sun,UserRound,Wrench,X,type LucideIcon} from 'lucide-react'
 import type {Appearance} from './appearance'
 import {github,resume} from './links'
 
@@ -41,6 +41,8 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
  })
  const actions:Item[]=[
   destination('Projects','projects',LayoutGrid,'work gallery portfolio'),
+  destination('Project case studies','studies',BookMarked,'engineering'),
+  destination('GitHub activity','activity',Github,'commits repositories'),
   destination('About me','about',UserRound,'bio education'),
   destination('Technical skills','skills',Wrench,'tech stack'),
   destination('Get in touch','contact',Mail,'contact email hire message'),

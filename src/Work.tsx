@@ -8,16 +8,19 @@ import Commands from './Commands'
 import type {Appearance} from './appearance'
 import Art from './Art'
 import Skyline from './Skyline'
-const projects=[
+import {catalog,featured,type Project} from './Catalog'
+import {Study,Graphic,Experiment} from './Studies'
+import GitHubActivity from './GitHub'
+const projects:Project[]=[
  {id:'reader',name:'Minimal Reader',icon:BookOpen,stage:'Web app',copy:'A reading app that remembers your place, even when your connection drops.',tags:['JavaScript','RSS','Service workers'],
  why:'I wanted to finish an essay on a patchy connection without scrolling back to find the last paragraph.',
  how:'A service worker caches the essays, artwork and latest news brief after the first visit. The browser stores reading positions, highlights and bookmarks. A separate worker collects headlines from RSS feeds.',
- decision:'The reader opens saved content offline. It waits for a connection to fetch new headlines or open a publisher’s page.',
+ decision:'A cached edition stays readable through a dead zone. Its headlines can be older than the online edition until the next successful refresh.',
  repo:'https://github.com/Prathamesh-Jadhav04/minimal-content-reader',demo:'https://prathu-minimal-reader.juicyguild1.chatgpt.site/'},
  {id:'canteen',name:'Smart Canteen System',icon:Store,stage:'Planning',copy:'A campus menu where students can check what’s available before walking to the counter.',tags:['React','Spring Boot','PostgreSQL'],
  why:'A short break leaves little time to stand in line, especially when a dish has already sold out.',
  how:'I mapped two views of the same menu. Staff update availability and students filter dishes before choosing where to eat. The first milestone covers accounts, menu search and staff controls.',
- decision:'The repository contains the requirements and roadmap. The menu here is an interactive concept. The proposed stack pairs a Spring Boot API with React and PostgreSQL.',
+ decision:'Starting with availability gives students a useful answer before the payment and pickup flows are ready. The repository documents the plan. The menu below is an interactive concept.',
  repo:'https://github.com/SmartCanteenSystem/SmartCanteenSystem'},
  {id:'store',name:'Online Shopping Management System',icon:ShoppingBag,stage:'Course project',copy:'A storefront with customer accounts, products and order history.',tags:['ASP.NET Core MVC','EF Core','SQL'],
  why:'A customer can order several products, and each product can belong to many orders.',
@@ -43,6 +46,7 @@ const projects=[
  why:'Manually repeating the same steps in two browsers makes it easy to miss a change.',
  how:'I used Java and Selenium WebDriver to interact with practice forms, alerts and browser tabs. TestNG parameters separate the test inputs from the test methods.',
  decision:'Try a small input check here. It runs locally in this page. The original Selenium exercises run separately in Java.'}
+,...catalog
 ]
 function Reader(){
  const [saved,save]=useState(false),[dark,theme]=useState(false),[large,size]=useState(false)
@@ -81,6 +85,7 @@ function ExampleCheck(){
 }
 function Sample({id}:{id:string}){
  const [qty,setQty]=useState(1),[filter,setFilter]=useState(''),[mood,setMood]=useState('')
+ if(['causal','nuro','spends'].includes(id))return <Experiment id={id}/>
  if(id==='city')return <PixelScene/>
  if(id==='automation')return <ExampleCheck/>
  if(id==='reader')return <Reader/>
@@ -91,13 +96,17 @@ function Sample({id}:{id:string}){
  const rows=(staff?['Mira Sen · Software developer','Arun Roy · Designer','Nila Das · QA engineer']:['Riya Patil · Reception','Tara Bose · Radiology','Rohan Shah · Reception']).filter(v=>v.toLowerCase().includes(filter.trim().toLowerCase()))
  return <div className="records"><label><Search/><input type="search" autoComplete="off" name="exampleFilter" value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filter sample records" placeholder={staff?'Search by name or role':'Search by name or department'}/></label><div aria-live="polite">{rows.length?rows.map(row=><div key={row}>{row}</div>):'No matching records'}</div></div>
 }
-const titles=['Minimal Reader','Smart Canteen','Online Shopping','Employee Directory','Hospital Manager','Emotion Exchange','Pixel City','Browser Automation']
-const tabs=[['All projects',LayoutGrid],['Web apps',PanelsTopLeft],['Coursework',GraduationCap],['Saved',Bookmark]] as const
-const keywords=['JavaScript','React','.NET','Java','SQL','Selenium']
-const order=[0,1,2,4,3,5,6,7]
+const titles=['Minimal Reader','Smart Canteen','Online Shopping','Employee Directory','Hospital Manager','Emotion Exchange','Pixel City','Browser Automation',...catalog.map(p=>p.name)]
+const tabs=[['All projects',LayoutGrid],['Web apps',PanelsTopLeft],['Coursework',GraduationCap],['Saved',Bookmark],['Case studies',BookOpen]] as const
+const keywords=['JavaScript','React','.NET','Java','SQL','Python','Selenium','Spring Boot']
+const primary=[0,8,9,10,1,2,4,6]
+const order=[...primary,...projects.map((_,i)=>i).filter(i=>!primary.includes(i))]
+const study=(i:number)=>featured.includes(projects[i]?.id)
+const illustrated=(i:number)=>i<=10
 const storeKey='pj-bookmarks-v1'
 
 function Cover({i}:{i:number}){
+ if(i>=8)return <Graphic id={projects[i].id}/>
  if(i===6)return <span className="crop"><Skyline paused day={false}/></span>
  if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
  return <span className={'crop art'+i}><Artwork alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
@@ -117,6 +126,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
 }){
  const [view,setView]=useState(initial),[filters,showFilters]=useState(false)
  const [saved,save]=useState<string[]>([]),[message,notify]=useState('')
+ const [expanded,expand]=useState(false)
  const [lastChanged,markChange]=useState('')
  useEffect(()=>{
   if(!message)return
@@ -126,6 +136,8 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  const {query,scope,list,alpha,current}=view
  const dialog=useRef<HTMLDialogElement>(null)
  const project=projects[current]
+ const full=study(current)
+ const hasDemo=illustrated(current)
  const search=useRef<HTMLInputElement>(null)
  const trigger=useRef<HTMLButtonElement>(null)
  function update(changes:Partial<typeof initial>,push=false){
@@ -155,14 +167,14 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   else update({current:-1})
  }
  function navigate(section:string){
-  const gallery=section==='saved'||section==='projects'
+  const gallery=['saved','projects','studies'].includes(section)
   const id=gallery?'projects':section
   dialog.current?.close()
   const url=new URL(location.href)
   url.searchParams.delete('project')
   if(gallery){
    url.searchParams.delete('q')
-   if(section==='saved')url.searchParams.set('scope','Saved')
+   if(section==='saved'||section==='studies')url.searchParams.set('scope',section==='saved'?'Saved':'Case studies')
    else url.searchParams.delete('scope')
   }
   url.hash=id
@@ -190,16 +202,20 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  }
  const filtered=order.filter(i=>{
   const p=projects[i]
-  if(scope===1&&![0,1,2,6].includes(i))return false
-  if(scope===2&&![2,3,4,5,7].includes(i))return false
+  if(scope===1&&![0,1,2,6,8,9].includes(i)&&!p.web)return false
+  if(scope===2&&![2,3,4,5,7].includes(i)&&!['Course project','Training starter'].includes(p.stage))return false
   if(scope===3&&!saved.includes(p.id))return false
-  const content=[p.name,titles[i],p.copy,...p.tags,p.id==='canteen'?'Java':''].join(' ').toLowerCase()
+  if(scope===4&&!study(i))return false
+  const content=[p.name,titles[i],p.copy,p.repo?.split('/').pop(),p.stage,...p.tags,p.id==='canteen'?'Java':''].join(' ').toLowerCase()
   return query.trim().toLowerCase().split(/\s+/).every(word=>word==='java'?/(^| )java( |$)/.test(content):content.includes(word))
  })
  if(alpha)filtered.sort((a,b)=>titles[a].localeCompare(titles[b]))
  function clear(){update({query:'',scope:0});search.current?.focus({preventScroll:true})}
- const cycle=filtered.includes(current)&&filtered.length>1?filtered:order
+ const overview=scope===0&&!query.trim()&&!alpha&&!list
+ const visible=overview&&!expanded?primary:filtered
+ const cycle=filtered.includes(current)?filtered:order
  function step(delta:number){
+  if(cycle.length<2)return
   update({current:cycle[(cycle.indexOf(current)+delta+cycle.length)%cycle.length]})
  }
  return <>
@@ -207,7 +223,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  <section className="wrap projects" aria-label="Project gallery" id="projects">
   <h2 className="sr-only">Project gallery</h2>
   <div className="browse">
-   <div className="scopes" role="group" aria-label="Browse projects">{tabs.map(([name,Icon],i)=><button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>)}</div>
+   <div className="scopes" role="group" aria-label="Browse projects">{[0,4,1,2,3].map(i=>{const [name,Icon]=tabs[i];return <button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>})}</div>
    <button className="filter" aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
   </div>
   <div id="view-options" hidden={!filters}>
@@ -224,22 +240,27 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   </form>
   <div className="popular"><b>Popular</b>{keywords.map(k=><button key={k} aria-pressed={query===k} onClick={()=>update({query:query===k?'':k})}>{k}</button>)}</div>
   <div className="saveFeedback" aria-live="polite">{message&&<div><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
-  <div className="sr-only" role="status">{filtered.length} {filtered.length===1?'project':'projects'} found</div>
+  <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
   <div id="results" tabIndex={-1} className={list?'results list':'results'}>
-   {filtered.map(i=>{
+   {visible.map(i=>{
     const p=projects[i],starred=saved.includes(p.id),Icon=p.icon
-    return <article key={p.id}>
+    return <article key={p.id} className={!illustrated(i)?'repoCard':undefined}>
      <button className="shot" aria-haspopup="dialog" onClick={()=>update({current:i},true)} aria-label={'View '+p.name}>
-      <span className="thumb"><Cover i={i}/><span className="peek" aria-hidden="true">View project <ArrowUpRight/></span></span>
-      <span className="meta"><span className={'symbol symbol'+i}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong><small>{p.stage==='Course project'?'Course':p.stage==='Planning'?'Concept':p.stage==='Web app'?'Web':'Practice'}</small></span>
-      {list&&<span className="summary">{p.copy}</span>}
+      {illustrated(i)&&<span className="thumb"><Cover i={i}/><span className="peek" aria-hidden="true">{study(i)?'Case study':'View project'} <ArrowUpRight/></span></span>}
+      <span className="meta"><span className={'symbol symbol'+(i%8)}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong>{illustrated(i)&&<small>{i===1?'Concept':study(i)?'Case study':p.stage==='Course project'?'Course':p.stage==='Web app'?'Web':'Practice'}</small>}</span>
+      {(list||!illustrated(i))&&<span className="summary">{p.copy}</span>}
+      {!illustrated(i)&&<span className="repoTags">{p.tags.slice(0,2).join(' · ')}<ArrowUpRight/></span>}
      </button>
      <button className="bookmark icon" aria-label={'Save '+p.name} aria-pressed={starred} onClick={()=>bookmark(p.id)}><Bookmark fill={starred?'currentColor':'none'}/></button>
     </article>
    })}
   </div>
+  {overview&&<div className="expandProjects"><button className="btn primary" aria-expanded={expanded} aria-controls="results" onClick={()=>{
+   if(expanded)document.getElementById('projects')?.scrollIntoView()
+   expand(!expanded)
+  }}>{expanded?'Show featured projects':'Show all '+projects.length+' projects'}<ArrowDown/></button></div>}
   {!filtered.length&&<div className="empty"><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
-   <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={clear}>Show all projects</button></div>}
+   <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={()=>{clear();expand(true)}}>Show all projects</button></div>}
   <dialog ref={dialog} className="projectDialog" aria-labelledby="project-title"
    onKeyDown={e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!(e.target instanceof HTMLElement)||e.target.closest('input,textarea,select,[contenteditable]'))return
@@ -253,34 +274,41 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      <span className={'symbol symbol'+current}><project.icon/></span>
      <span>{project.stage}</span>
      <div className="pager">
-      <button className="icon" aria-label="Previous project" onClick={()=>step(-1)}><ChevronLeft/></button>
+      <button className="icon" disabled={cycle.length<2} aria-label="Previous project" onClick={()=>step(-1)}><ChevronLeft/></button>
       <span>{cycle.indexOf(current)+1} / {cycle.length}</span>
-      <button className="icon" aria-label="Next project" onClick={()=>step(1)}><ChevronRight/></button>
+      <button className="icon" disabled={cycle.length<2} aria-label="Next project" onClick={()=>step(1)}><ChevronRight/></button>
      </div>
      <button className="icon dismiss" aria-label="Close project" onClick={close}><X/></button>
     </div>
     <div className="details" key={project.id}>
+     {full&&<div className="studyLabel">{current===1?'Concept case study':'Engineering case study'}</div>}
      <h2 id="project-title" tabIndex={-1}>{project.name}</h2>
      <div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div>
-     <button className="demoLink" onClick={()=>{
+     {hasDemo&&<button className="demoLink" onClick={()=>{
        const el=document.getElementById('try-demo')
        el?.focus({preventScroll:true})
        el?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
-     }}>Try the demo <ArrowDown/></button>
-     <h3>The problem</h3><p>{project.why}</p>
-     <h3>Approach</h3><p>{project.how}</p><p>{project.decision}</p>
-     <h3 id="try-demo" tabIndex={-1}>Interactive example</h3>
+     }}>{full?'Try the example':'Try the demo'} <ArrowDown/></button>}
+     <h3>{full||hasDemo?'The problem':'Project brief'}</h3><p>{project.why}</p>
+     <h3>Approach</h3><p>{project.how}</p>
+     {full&&<Study id={project.id}/>}
+     <h3>{full?'Design trade-off':'What to look for'}</h3><p>{project.decision}</p>
+     {hasDemo&&<><h3 id="try-demo" tabIndex={-1}>Interactive example</h3>
      <Sample key={project.id} id={project.id}/>
-     <p className="caption">{current<6?'Cover artwork is a design concept. ':''}Changes stay in this preview.</p>
+     <p className="caption">{current<6||current>=8?'Cover artwork is a design concept. ':''}Changes stay in this preview.</p></>}
      <div className="links">
-      {project.repo&&<a className="btn primary" href={project.repo} {...external}><Github/>GitHub</a>}
-      {project.demo&&<a className="btn secondary" href={project.demo} {...external}><Globe/>Reader · Sign-in required</a>}
-      <button className="btn secondary" aria-label="Continue to next project" onClick={()=>step(1)}>Next project <ArrowRight/></button>
+      {project.repo&&<a className="btn primary" href={project.repo} {...external}><Github/>View source</a>}
+      {project.demo&&<a className="btn secondary" href={project.demo} {...external}><Globe/>{current===0?'Reader · Sign-in required':'Open demo'}</a>}
+      {cycle.length>1&&<button className="btn secondary" aria-label="Continue to next project" onClick={()=>step(1)}>Next project <ArrowRight/></button>}
      </div>
     </div>
    </div>}
   </dialog>
  </section>
+ <GitHubActivity open={name=>{
+  const index=projects.findIndex(p=>p.repo?.endsWith('/'+name))
+  if(index>=0)update({...initial,current:index},true)
+ }}/>
  {children}
  <nav aria-label="Explore projects by category" className="wrap categories">
   {categories.map(([label,index,color],i)=><button key={label} aria-haspopup="dialog" aria-label={label+' · '+titles[index]} onClick={()=>update({...initial,current:index},true)}>

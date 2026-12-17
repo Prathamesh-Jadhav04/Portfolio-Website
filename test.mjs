@@ -70,7 +70,24 @@ console.log('Passed: in-page links, controls, local fonts.')
 const sw=await serve('/sw.js')
 assert.equal(sw.status,200)
 assert.match(sw.headers.get('Content-Type'),/javascript/)
-assert.ok(home.match(/class="skeleton loading"/g)?.length===7)
+const loading=home.match(/class="artwork loading"/g).length
+assert.equal(loading,5)
+assert.equal(home.match(/class="skeleton loading"/g).length,loading)
+const repoOptions=home.match(/<select aria-label="GitHub repository"[^>]*>(.*?)<\/select>/)?.[1]
+assert.ok(repoOptions)
+const choices=[...repoOptions.matchAll(/<option[^>]*>([^<]+)<\/option>/g)].map(m=>m[1])
+assert.equal(new Set(choices).size,27)
+const catalog=readFileSync('./src/Catalog.ts','utf8')
+const slugs=[...catalog.matchAll(/entry\('[^']+','[^']+','([^']+)'/g)].map(m=>m[1])
+assert.deepEqual([...slugs,'minimal-content-reader','Prathamesh-Jadhav04'].sort(),choices.sort())
+for (const text of ['GitHub activity','Show all 33 projects','Case studies','Snapshot · 17 Dec 2026','View CausalOTel','View SpendsTrack','View NuroSearch'])assert.ok(home.includes(text),text)
+assert.equal(home.match(/minimal-content-reader\/commit\/[a-f0-9]{40}/g).length,3)
+for (const url of ['/reader-feed.png','/reader-walk.png']){
+ const file=await serve(url)
+ assert.equal(file.headers.get('Content-Type'),'image/png')
+ assert.equal(Buffer.from(await file.arrayBuffer()).subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+}
+console.log('Passed gallery, repository list, fallback commits and case study screenshots.')
 assert.match(home,/class="jump"/)
 const listeners={}
 const origin='https://test.example'
