@@ -1,3 +1,5 @@
+import {swipeStep} from './interactions'
+import ProjectTools from './ProjectTools'
 import {repositoryName} from './links'
 import {useState,useRef,useEffect} from 'react'
 import {SearchX,ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
@@ -117,6 +119,26 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  const full=study(current)
  const hasDemo=illustrated(current)
  const search=useRef<HTMLInputElement>(null)
+ const swipe=useRef<{x:number,y:number,time:number}|null>(null)
+ const [direction,move]=useState(1)
+ useEffect(()=>{
+  function focusSearch(e:KeyboardEvent){
+   if(e.key!=='/'||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
+   if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable]'))return
+   e.preventDefault()
+   search.current?.focus({preventScroll:true})
+   document.getElementById('projects')?.scrollIntoView()
+  }
+  document.addEventListener('keydown',focusSearch)
+  return ()=>document.removeEventListener('keydown',focusSearch)
+ },[])
+ useEffect(()=>{
+  const bar=document.querySelector<HTMLElement>('.projects .browse')
+  const selected=bar?.querySelector<HTMLElement>('button[aria-pressed=true]')
+  if(!bar||!selected||bar.scrollWidth<=bar.clientWidth)return
+  const delta=selected.getBoundingClientRect().left-bar.getBoundingClientRect().left+(selected.offsetWidth-bar.clientWidth)/2
+  bar.scrollBy({left:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ },[scope])
  const trigger=useRef<HTMLButtonElement>(null)
  function update(changes:Partial<typeof initial>,push=false){
   const next={...view,...changes}
@@ -195,6 +217,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  const cycle=filtered.includes(current)?filtered:order
  function step(delta:number){
   if(cycle.length<2)return
+  move(delta)
   update({current:cycle[(cycle.indexOf(current)+delta+cycle.length)%cycle.length]})
  }
  return <>
@@ -203,8 +226,9 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   <div className="workHead">
   <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
   <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>
-   <input ref={search} name="q" aria-label="Search projects and technologies" placeholder="Search projects or skills…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
+   <input ref={search} name="q" aria-keyshortcuts="/" aria-label="Search projects and technologies" placeholder="Search projects or skills…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
    {query&&<button type="button" className="icon" aria-label="Clear search" onClick={()=>{update({query:''});search.current?.focus()}}><X/></button>}
+   {!query&&<kbd aria-hidden="true" className="slashKey">/</kbd>}
    <button className="searchSubmit icon" aria-label="Search"><Search/></button>
   </form>
    <button className="filter" data-active={list||alpha} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
@@ -227,11 +251,11 @@ export function Projects({intro,children,theme,commands,dismiss}:{
     const p=projects[i],starred=saved.includes(p.id),Icon=p.icon
     return <article key={p.id} data-project={p.id}>
      <button className="shot" aria-haspopup="dialog" onClick={()=>update({current:i},true)} aria-label={'View '+p.name}>
-      <span className="thumb"><Cover i={i}/><span className="peek" aria-hidden="true">{p.tags.slice(0,2).join(' · ')}</span></span>
+      <span className="thumb"><Cover i={i}/><span className="openShot" aria-hidden="true"><ArrowUpRight/></span><span className="peek" aria-hidden="true">{p.tags.slice(0,2).join(' · ')}</span></span>
       <span className="meta"><span className={'symbol symbol'+(i%8)}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong>{illustrated(i)&&<small>{i===1?'Concept':study(i)?'Case study':p.stage==='Course project'?'Course':p.stage==='Web app'?'Web':'Practice'}</small>}</span>
       {list&&<span className="summary">{p.copy}</span>}
      </button>
-     <button className="bookmark icon" aria-label={'Save '+p.name} aria-pressed={starred} onClick={()=>bookmark(p.id)}><Bookmark fill={starred?'currentColor':'none'}/></button>
+     <button className="bookmark icon" aria-label={(starred?'Unsave ':'Save ')+p.name} aria-pressed={starred} onClick={()=>bookmark(p.id)}><Bookmark fill={starred?'currentColor':'none'}/></button>
     </article>
    })}
   </div>
@@ -260,10 +284,24 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      </div>
      <button className="icon dismiss" aria-label="Close project" onClick={close}><X/></button>
     </div>
-    <div className="details" key={project.id}>
+    <div className="details" key={project.id} data-dir={direction}
+     onTouchStart={e=>{
+      const t=e.touches[0]
+      const excluded=(e.target as Element).closest('input,select,textarea,button,a,canvas,pre,[contenteditable],.sample,.blueprint,.photoBar')
+      swipe.current=e.touches.length===1&&!excluded&&t.clientX>24&&t.clientX<innerWidth-24?{x:t.clientX,y:t.clientY,time:e.timeStamp}:null
+     }}
+     onTouchCancel={()=>{swipe.current=null}}
+     onTouchEnd={e=>{
+      const start=swipe.current,t=e.changedTouches[0]
+      swipe.current=null
+      if(!start||!t||e.touches.length||window.getSelection()?.toString())return
+      const delta=swipeStep(t.clientX-start.x,t.clientY-start.y,e.timeStamp-start.time)
+      if(delta)step(delta)
+     }}>
      {full&&<div className="studyLabel">{current===1?'Concept case study':'Engineering case study'}</div>}
      <h2 id="project-title" tabIndex={-1}>{project.name}</h2>
      <div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div>
+     <ProjectTools id={project.id} marked={saved.includes(project.id)} toggle={()=>bookmark(project.id)}/>
      {hasDemo&&<button className="demoLink" onClick={()=>{
        const el=document.getElementById('try-demo')
        el?.focus({preventScroll:true})
