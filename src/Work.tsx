@@ -1,7 +1,10 @@
 import {useState,useRef,useEffect} from 'react'
-import {BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
+import {BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
 
-const external={target:'_blank',rel:'noopener noreferrer'}
+import {external} from './links'
+import Sound from './Sound'
+import Art from './Art'
+import Skyline from './Skyline'
 const projects=[
  {id:'reader',name:'Minimal Reader',icon:BookOpen,stage:'Web app',copy:'A reading app that remembers your place, even when your connection drops.',tags:['JavaScript','RSS','Service workers'],
  why:'I wanted to finish an essay on a patchy connection without scrolling back to find the last paragraph.',
@@ -28,7 +31,15 @@ const projects=[
  {id:'emotion',name:'Emotion Exchange Management System',icon:MessagesSquare,stage:'Course project',copy:'A place to explore how accounts and mood entries connect.',tags:['C#','ASP.NET Core MVC','EF Core'],
  why:'A mood entry needs a clear author, even when the same person writes many entries.',
  how:'I explored how registration, sign-in and a one-to-many database relationship could connect people to entries.',
- decision:'The example below keeps the selection in memory and clears it when you close the project.'}
+ decision:'The example below keeps the selection in memory and clears it when you close the project.'},
+ {id:'city',name:'Pixel City Portfolio',icon:CodeXml,stage:'Web app',copy:'An earlier version of this portfolio with a hand-coded cityscape.',tags:['React','TypeScript','Canvas','JavaScript'],
+ why:'I wanted visitors to explore a city at night while still being able to read about my work.',
+ how:'I drew the skyline, buildings and rooftop character on a reusable pixel grid. The scene animates a train, a scarf and the night sky independently.',
+ decision:'Static layers are drawn once. Animation stops when the scene leaves the screen. Try switching to daylight or turning on the ambient sound.'},
+ {id:'automation',name:'Browser Automation',icon:MonitorCheck,stage:'Practice',copy:'Testing login forms, tabs and alerts in a browser.',tags:['Java','Selenium','TestNG'],
+ why:'Manually repeating the same steps in two browsers makes it easy to miss a change.',
+ how:'I used Java and Selenium WebDriver to interact with practice forms, alerts and browser tabs. TestNG parameters separate the test inputs from the test methods.',
+ decision:'Try a small input check here. It runs locally in this page. The original Selenium exercises run separately in Java.'}
 ]
 function Reader(){
  const [saved,save]=useState(false),[dark,theme]=useState(false),[large,size]=useState(false)
@@ -54,60 +65,160 @@ function Canteen(){
   </div>
  </div>
 }
+function PixelScene(){
+ const [day,toggle]=useState(false),[paused,pause]=useState(true)
+ return <div><div className="cityPreview"><Skyline day={day} paused={paused}/></div><div className="sample"><button onClick={()=>toggle(!day)}>{day?<Moon/>:<Sun/>}{day?'Night':'Day'}</button>
+ <button onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}{paused?'Play':'Pause'}</button><Sound/></div></div>
+}
+function ExampleCheck(){
+ const [value,setValue]=useState(''),[result,show]=useState('')
+ return <form className="exampleCheck" noValidate onSubmit={e=>{e.preventDefault();show(e.currentTarget.checkValidity()?'Pass · Valid email format':'Fail · Enter a name and domain separated by @.')}}>
+ <label>Test an email field<input type="email" name="sample" autoComplete="off" required placeholder="mira@example.com" value={value} onChange={e=>{show('');setValue(e.target.value)}}/></label>
+ <button className="btn primary">Run check</button> <span role="status">{result}</span></form>
+}
 function Sample({id}:{id:string}){
  const [qty,setQty]=useState(1),[filter,setFilter]=useState(''),[mood,setMood]=useState('')
+ if(id==='city')return <PixelScene/>
+ if(id==='automation')return <ExampleCheck/>
  if(id==='reader')return <Reader/>
  if(id==='canteen')return <Canteen/>
  if(id==='store')return <div className="sample"><span>Notebook · ₹80 each</span><button aria-label="Remove one" disabled={!qty} onClick={()=>setQty(qty-1)}><Minus/></button><span>{qty}</span><button aria-label="Add one" onClick={()=>setQty(qty+1)}><Plus/></button><strong aria-live="polite">Total ₹{80*qty}</strong></div>
  if(id==='emotion')return <div className="sample">{['Curious','Excited','Calm','Tired'].map(m=><button key={m} aria-pressed={m===mood} onClick={()=>setMood(m)}>{m}</button>)}<button aria-label="Clear selection" onClick={()=>setMood('')}><RotateCcw/></button>{mood&&<span role="status">Selected · {mood}</span>}</div>
  const staff=id==='employees'
  const rows=(staff?['Mira Sen · Software developer','Arun Roy · Designer','Nila Das · QA engineer']:['Riya Patil · Reception','Tara Bose · Radiology','Rohan Shah · Reception']).filter(v=>v.toLowerCase().includes(filter.trim().toLowerCase()))
- return <div className="records"><label><Search/><input type="search" value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filter sample records" placeholder={staff?'Search by name or role':'Search by name or department'}/></label><div aria-live="polite">{rows.length?rows.map(row=><div key={row}>{row}</div>):'No matching records'}</div></div>
+ return <div className="records"><label><Search/><input type="search" autoComplete="off" name="exampleFilter" value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filter sample records" placeholder={staff?'Search by name or role':'Search by name or department'}/></label><div aria-live="polite">{rows.length?rows.map(row=><div key={row}>{row}</div>):'No matching records'}</div></div>
 }
-export function Projects(){
- const [grid,setGrid]=useState(false),[current,setCurrent]=useState<number|null>(null)
+const titles=['Minimal Reader','Smart Canteen','Online Shopping','Employee Directory','Hospital Manager','Emotion Exchange','Pixel City','Browser Automation']
+const tabs=[['All projects',LayoutGrid],['Web apps',PanelsTopLeft],['Coursework',GraduationCap],['Saved',Bookmark]] as const
+const keywords=['JavaScript','React','.NET','Java','SQL','Selenium']
+const order=[0,1,2,4,3,5,6,7]
+const storeKey='pj-bookmarks-v1'
+
+function Cover({i}:{i:number}){
+ if(i===6)return <span className="crop"><Skyline paused day={false}/></span>
+ if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
+ return <span className={'crop art'+i}><img alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
+}
+const initial={query:'',scope:0,list:false,alpha:false,current:-1}
+function readURL(){
+ const params=new URLSearchParams(location.search)
+ return {query:params.get('q')||'',scope:Math.max(0,tabs.findIndex(t=>t[0]===params.get('scope'))),list:params.get('view')==='list',alpha:params.get('sort')==='title',current:projects.findIndex(p=>p.id===params.get('project'))}
+}
+const categories=[
+ ['Food & dining',1,'#ffe0c3'],['Reading',0,'#ceefdf'],['E-commerce',2,'#cfeaff'],
+ ['Healthcare',4,'#e0d9ff'],['Workplace',3,'#ffdae1'],['Journaling',5,'#ffe9a6']
+] as const
+export function Projects({children}:{children:React.ReactNode}){
+ const [view,setView]=useState(initial),[filters,showFilters]=useState(false)
+ const [saved,save]=useState<string[]>([]),[message,notify]=useState('')
+ const {query,scope,list,alpha,current}=view
  const dialog=useRef<HTMLDialogElement>(null)
- const project=current===null?null:projects[current]
- useEffect(()=>{if(current!==null){dialog.current?.showModal();dialog.current?.scrollTo(0,0);dialog.current?.querySelector<HTMLElement>("#project-title")?.focus({preventScroll:true})}},[current])
- return <section id="projects" className="section"><div className="wrap">
-  <div className="eyebrow">Projects</div>
-  <h2>Selected work<span>.</span></h2>
-  {projects.slice(0,2).map((p,i)=><article className={'feature f'+i} key={p.id}>
-    <div className="summary"><div className="label">{p.stage}</div><h3>{p.name}</h3><p>{p.copy}</p>
-     <div className="tags">{p.tags.map(s=><span key={s}>{s}</span>)}</div>
-     <div className="links"><button className="btn" onClick={()=>setCurrent(i)} aria-label={'Read about '+p.name}>View project</button>
-     <a href={p.repo} {...external} aria-label={p.name+' on GitHub'}><Github/>GitHub</a></div>
-    </div>
-    <div className="showcase"><Sample id={p.id}/><div className="caption">{i?'Menu concept · Switch to Staff to change stock':'Reading sample · Try the type and theme controls'}</div></div>
-   </article>)}
-  <div className="subhead"><h3>Course projects</h3>
-   <div className="switch" role="group" aria-label="Project layout">{[List,LayoutGrid].map((Icon,i)=><button key={i} aria-label={i?'Grid view':'List view'} aria-pressed={grid===!!i} onClick={()=>setGrid(!!i)}><Icon/></button>)}</div>
+ const project=projects[current]
+ const search=useRef<HTMLInputElement>(null)
+ const trigger=useRef<HTMLButtonElement>(null)
+ function update(changes:Partial<typeof initial>,push=false){
+  const next={...view,...changes}
+  const u=new URL(location.href)
+  const values={q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
+  for(const [k,v] of Object.entries(values)){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)}
+  if(push)history.pushState({gallery:true},'',u)
+  else history.replaceState(history.state,'',u)
+  setView(next)
+ }
+ useEffect(()=>{
+  const sync=()=>setView(readURL())
+  sync()
+  try{const entries=JSON.parse(localStorage.getItem(storeKey)||'[]');if(Array.isArray(entries))save(entries.filter(id=>projects.some(p=>p.id===id)))}catch{}
+  window.addEventListener('popstate',sync)
+  return ()=>window.removeEventListener('popstate',sync)
+ },[])
+ useEffect(()=>{
+  if(!project){dialog.current?.close();return}
+  if(!dialog.current?.open)dialog.current?.showModal()
+  dialog.current?.scrollTo(0,0)
+  dialog.current?.querySelector<HTMLElement>('#project-title')?.focus({preventScroll:true})
+ },[project])
+ function close(){
+  if(history.state?.gallery)history.back()
+  else update({current:-1})
+ }
+ function bookmark(id:string){
+  const already=saved.includes(id)
+  const next=already?saved.filter(k=>k!==id):[...saved,id]
+  save(next)
+  try{localStorage.setItem(storeKey,JSON.stringify(next));notify(already?'Project removed from saved projects.':'Project saved on this device.')}
+  catch{notify('Browser storage is unavailable. Changes last until you refresh.')}
+ }
+ const filtered=order.filter(i=>{
+  const p=projects[i]
+  if(scope===1&&![0,1,2,6].includes(i))return false
+  if(scope===2&&![2,3,4,5,7].includes(i))return false
+  if(scope===3&&!saved.includes(p.id))return false
+  const content=[p.name,titles[i],p.copy,...p.tags,p.id==='canteen'?'Java':''].join(' ').toLowerCase()
+  return query.trim().toLowerCase().split(/\s+/).every(word=>word==='java'?/(^| )java( |$)/.test(content):content.includes(word))
+ })
+ if(alpha)filtered.sort((a,b)=>titles[a].localeCompare(titles[b]))
+ function clear(){update({query:'',scope:0});search.current?.focus({preventScroll:true})}
+ return <><section className="wrap projects" aria-label="Project gallery" id="projects">
+  <h2 className="sr-only">Project gallery</h2>
+  <div className="browse">
+   <div className="scopes" role="group" aria-label="Browse projects">{tabs.map(([name,Icon],i)=><button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>)}</div>
+   <button className="filter" aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
   </div>
-  <div className={grid?'gallery':'listing'}>
-   {projects.slice(2).map(({name,icon:Icon,copy},i)=><article key={name}>
-    <button className="project-button" onClick={()=>setCurrent(i+2)} aria-label={'View details for '+name}>
-     <Icon/><span><strong>{name}</strong><span>{copy}</span></span><Plus/>
-    </button>
-   </article>)}
+  <div id="view-options" hidden={!filters}>
+   <div className="options">
+    <label>Sort by <select value={alpha?'title':'featured'} onChange={e=>update({alpha:e.target.value==='title'})}><option value="featured">Featured</option><option value="title">Name A–Z</option></select></label>
+    <div className="layout"><button aria-pressed={!list} onClick={()=>update({list:false})} aria-label="Grid view"><LayoutGrid/></button><button aria-label="List view" aria-pressed={list} onClick={()=>update({list:true})}><List/></button></div>
+    <button onClick={()=>{update(initial);showFilters(false);trigger.current?.focus()}}>Reset</button>
+   </div>
   </div>
-  <dialog ref={dialog} aria-labelledby="project-title" onClose={()=>setCurrent(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
+  <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>
+   <input ref={search} name="q" aria-label="Search projects and technologies" placeholder="Search projects or skills…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
+   {query&&<button type="button" className="icon" aria-label="Clear search" onClick={()=>{update({query:''});search.current?.focus()}}><X/></button>}
+   <button className="searchSubmit icon" aria-label="Search"><Search/></button>
+  </form>
+  <div className="popular"><b>Popular</b>{keywords.map(k=><button key={k} aria-pressed={query===k} onClick={()=>update({query:query===k?'':k})}>{k}</button>)}</div>
+  <div className="sr-only" aria-live="polite">{message}</div>
+  <div className="sr-only" role="status">{filtered.length} {filtered.length===1?'project':'projects'} found</div>
+  <div id="results" tabIndex={-1} className={list?'results list':'results'}>
+   {filtered.map(i=>{
+    const p=projects[i],starred=saved.includes(p.id),Icon=p.icon
+    return <article key={p.id}>
+     <button className="shot" aria-haspopup="dialog" onClick={()=>update({current:i},true)} aria-label={'View '+p.name}>
+      <span className="thumb"><Cover i={i}/></span>
+      <span className="meta"><span className={'symbol symbol'+i}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong><small>{p.stage==='Course project'?'Course':p.stage==='Planning'?'Concept':p.stage==='Web app'?'Web':'Practice'}</small></span>
+      {list&&<span className="summary">{p.copy}</span>}
+     </button>
+     <button className="bookmark icon" aria-label={'Save '+p.name} aria-pressed={starred} onClick={()=>bookmark(p.id)}><Bookmark fill={starred?'currentColor':'none'}/></button>
+    </article>
+   })}
+  </div>
+  {!filtered.length&&<div className="empty"><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
+   <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={clear}>Show all projects</button></div>}
+  <dialog ref={dialog} aria-labelledby="project-title" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===dialog.current)close()}}>
    {project&&<div className="modal">
-    <div className="modalbar"><div className="label">{project.stage}</div><button className="icon" aria-label="Close project" onClick={()=>dialog.current?.close()}><X/></button></div>
+    <div className="modalbar"><span>{project.stage}</span><button className="icon" aria-label="Close project" onClick={close}><X/></button></div>
     <div className="details">
-    <h3 id="project-title" tabIndex={-1}>{project.name}</h3>
-    <div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div>
-    <h4>The problem</h4><p>{project.why}</p>
-    <h4>Approach</h4><p>{project.how}</p><p>{project.decision}</p>
-    <h4>Interactive example</h4>
-    <Sample key={project.id} id={project.id}/>
-    <p className="caption">Sample data · Changes stay in this preview.</p>
-    <div className="links">
-     {project.repo&&<a className="btn primary" href={project.repo} {...external}><Github/>GitHub</a>}
-     {project.demo&&<a className="btn" href={project.demo} {...external}><Globe/>Reader · Sign-in required</a>}
-     <button onClick={()=>setCurrent((current!+1)%projects.length)}>Next project</button>
-    </div>
+     <h2 id="project-title" tabIndex={-1}>{project.name}</h2>
+     <div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div>
+     <h3>The problem</h3><p>{project.why}</p>
+     <h3>Approach</h3><p>{project.how}</p><p>{project.decision}</p>
+     <h3>Interactive example</h3>
+     <Sample key={project.id} id={project.id}/>
+     <p className="caption">{current<6?'Cover artwork is a design concept. ':''}Changes stay in this preview.</p>
+     <div className="links">
+      {project.repo&&<a className="btn primary" href={project.repo} {...external}><Github/>GitHub</a>}
+      {project.demo&&<a className="btn secondary" href={project.demo} {...external}><Globe/>Reader · Sign-in required</a>}
+      <button className="btn secondary" onClick={()=>update({current:filtered.length>1?filtered[(filtered.indexOf(current)+1)%filtered.length]:(current+1)%projects.length})}>Next project</button>
+     </div>
     </div>
    </div>}
   </dialog>
- </div></section>
+ </section>
+ {children}
+ <nav aria-label="Explore projects by category" className="wrap categories">
+  {categories.map(([label,index,color],i)=><button key={label} aria-haspopup="dialog" aria-label={label+' · '+titles[index]} onClick={()=>update({...initial,current:index},true)}>
+   <span style={{backgroundColor:color}}><Art index={i}/></span>{label}
+  </button>)}
+ </nav></>
 }

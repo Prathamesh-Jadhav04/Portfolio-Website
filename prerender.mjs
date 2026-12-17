@@ -4,10 +4,11 @@ import {renderToString} from 'react-dom/server'
 import {createElement} from 'react'
 await build({entryPoints:['src/App.tsx'],bundle:true,platform:'node',packages:'external',format:'esm',outfile:'dist/ssr.mjs'})
 const App=(await import('./dist/ssr.mjs')).default
-const html=readFileSync('dist/index.html','utf8').replace('<div id="root"></div>',()=>'<div id="root">'+renderToString(createElement(App))+'</div>')
+const font=readdirSync('dist/assets').find(file=>file.startsWith('mona-sans-')&&file.endsWith('.woff2'))
+const html=readFileSync('dist/index.html','utf8').replace('<title>', '<link rel="preload" as="font" href="/assets/'+font+'" type="font/woff2" crossorigin/><title>').replace('<div id="root"></div>',()=>'<div id="root">'+renderToString(createElement(App))+'</div>')
 rmSync('dist/ssr.mjs')
 const files={}
-const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
+const types={webp:'image/webp',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',pdf:'application/pdf',svg:'image/svg+xml'}
 for(const path of readdirSync('dist',{recursive:true})){
  const type=types[path.split('.').at(-1)]
  if(!type)continue

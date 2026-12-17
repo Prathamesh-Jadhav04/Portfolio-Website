@@ -2,8 +2,10 @@ import {useEffect,useRef} from 'react'
 
 type Ink=string|CanvasGradient
 function world(el:HTMLCanvasElement,day:boolean) {
+ // A closed dialog has no layout until showModal runs. ResizeObserver paints it once visible.
+ if(!el.clientWidth||!el.clientHeight)return (_time:number)=>{}
  const pixel=Math.max(1.65,el.clientWidth/610,el.clientHeight/435)
- const W=el.width=Math.round(el.clientWidth/pixel), H=el.height=Math.round(el.clientHeight/pixel)
+ const W=el.width=Math.max(1,Math.round(el.clientWidth/pixel)), H=el.height=Math.max(1,Math.round(el.clientHeight/pixel))
  const narrow=W/H<.93
  const horizon=Math.round(H*.76),ground=Math.round(H*.882)
  function make(){const l=document.createElement('canvas');l.width=W;l.height=H;return l}
@@ -27,7 +29,7 @@ function world(el:HTMLCanvasElement,day:boolean) {
  }
  function glow(x:number,y:number,r:number,color:string){
   const g=c.createRadialGradient(x,y,0,x,y,r)
-  g.addColorStop(0,color);g.addColorStop(1,'transparent');rect(x-r,y-r,2*r,2*r,g)
+  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');rect(x-r,y-r,2*r,2*r,g)
  }
  function sprite(x:number,y:number,rows:string[],map:Record<string,string>,scale=1){
   rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(map[ch])rect(x+i*scale,y+j*scale,scale,scale,map[ch])}))
