@@ -51,3 +51,10 @@ Choose **Developer mode** on the homepage or from the command palette. The termi
 - The API panel calls `GET /api/projects`. Use `?id=reader` or filter by an exact tag such as `?skill=Java`. Only public catalog fields are returned.
 - Activity shows public author commits when GitHub responds. A dated repository snapshot including collaborators is available when refresh fails. The globe maps days to dots, with larger pink dots for busier days. Select a repository to filter the timeline.
 - LeetCode and HackerRank remain placeholders until the profile links are confirmed.
+
+## Version 1.10
+
+- Use the palette button or search for **Personalize portfolio** in the command palette. Choose a color and appearance, enable quiet interface sounds or add an optional local greeting. Reset defaults clears the greeting and restores the device theme.
+- Open **View profile card** for a zoomable portrait, project totals and case studies. The original portrait asset is unchanged.
+- Select **Filters → Bento view** to share a mixed-size gallery using `?view=bento#projects`. On phones, swipe horizontally across the gallery to move between categories. Buttons remain available as an alternative.
+- The hidden `party` command in Developer mode respects reduced motion.
