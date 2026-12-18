@@ -3,6 +3,7 @@ export default {
  async fetch(request,env,ctx) {
   const url=new URL(request.url)
   const path=url.pathname==='/'?'/index.html':url.pathname==='/recruiter/'?'/recruiter':url.pathname
+  if(path==='/api/projects')return projectAPI(request,publicRows)
   if(path==='/api/admin')return dashboard(request,env,url)
   if(path==='/api/view'){
    const page=url.searchParams.get('page')

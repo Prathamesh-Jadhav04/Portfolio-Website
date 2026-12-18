@@ -1,3 +1,4 @@
+import {projectAPI} from './projectApi.mjs'
 import {notePage} from './tools/notes.mjs'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
@@ -7,6 +8,14 @@ import {contact} from './contact.mjs'
 export default {
  server:{host:'0.0.0.0',allowedHosts:['terminal.local']},
  plugins:[react(),tailwind(),{name:'local-inquiries',configureServer(server){
+  server.middlewares.use('/api/projects',async(req,res,next)=>{
+   try{
+    const {projects}=await server.ssrLoadModule('/src/projects.ts')
+    const response=projectAPI(new Request('http://localhost'+req.url,{method:req.method}),projects)
+    res.writeHead(response.status,Object.fromEntries(response.headers))
+    res.end(await response.text())
+   }catch(error){next(error)}
+  })
   const icons=JSON.parse(readFileSync('tools/icons.json','utf8'))
   for(const [k,data] of Object.entries(icons)){
    server.middlewares.use('/app-'+k+'.png',(_req,res)=>{
