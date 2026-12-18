@@ -18,3 +18,4 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 import './portfolio.css'
 import './polish.css'
 import './motion17.css'
+import './coach.css'

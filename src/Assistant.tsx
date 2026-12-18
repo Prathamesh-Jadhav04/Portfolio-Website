@@ -1,3 +1,7 @@
+import {Interview,Matcher,tr,type Lang} from './Coach'
+import {Voice} from './Voice'
+import {localized} from './localAnswers'
+import {BriefcaseBusiness} from 'lucide-react'
 import {browserModel,generate,ready} from './localModel'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUp, MessageCircle, X, Sparkles, RotateCcw} from 'lucide-react'
@@ -17,8 +21,10 @@ function projectAnswer(p:typeof projects[number],q:string):Answer{
  return {text:p.name+' · '+p.stage+' — '+detail,links,project:p.id,
   facts:[p.name,p.stage,stack,p.copy,p.why,p.how,p.decision].join('\n')}
 }
-export function answer(input:string,previous?:string):Answer{
+export function answer(input:string,previous?:string,lang:Lang="en"):Answer{
  const q=input.toLowerCase().trim().replace(/[.?!]+$/, '')
+ const translated=localized(q,lang,previous)
+ if(translated)return translated
  if(/^(github|github profile|portfolio source|portfolio repository)$/.test(q))
   return {text:'Explore Prathamesh’s GitHub profile or the current portfolio source.',links:[['GitHub',github],['Portfolio source',github+'/Portfolio-Website']]}
  if(/resume|résumé|\bcv\b|recruiter/.test(q))return {text:'Review Prathamesh’s profile or download his résumé.',links:[['Download résumé',resume],['Recruiter mode','/recruiter']]}
@@ -55,7 +61,18 @@ export function Assistant(){
  const [available,setAvailable]=useState(false)
  const [busy,setBusy]=useState(false)
  const [notice,setNotice]=useState('')
+ const [lang,language]=useState<Lang>('en')
+ const [mode,select]=useState(0)
+ const [open,show]=useState(false)
+ const t=tr.bind(null,lang)
  const last=turns.at(-1)
+ function close(){dialog.current?.close()}
+ function launch(tab:number){
+  select(tab);show(true)
+  dialog.current?.showModal()
+  void ready(browserModel()).then(setAvailable)
+ }
+ useEffect(()=>{if(open&&dialog.current)dialog.current.scrollTop=0},[mode,open])
  useEffect(()=>()=>task.current?.abort(),[])
  useEffect(()=>{if(feed.current)feed.current.scrollTop=feed.current.scrollHeight},[turns,busy,notice])
  function cancel(){
@@ -69,7 +86,7 @@ export function Assistant(){
   const question=input.trim()
   if(!question)return
   cancel()
-  setTurns(t=>[...t.slice(-7),{question,answer:answer(question,t.at(-1)?.answer.project)}])
+  setTurns(t=>[...t.slice(-7),{question,answer:answer(question,t.at(-1)?.answer.project,lang)}])
   setQuery('')
  }
  async function summarize(){
@@ -88,17 +105,23 @@ export function Assistant(){
   }catch{if(task.current===ctrl)setNotice('AI unavailable. Showing portfolio details.')}
   finally{clearTimeout(timer);if(task.current===ctrl){task.current=null;setBusy(false)}}
  }
- return <><button className="askLink" onClick={()=>{
-  dialog.current?.showModal()
-  void ready(browserModel()).then(setAvailable)
- }}><MessageCircle/>Ask about Prathamesh</button>
- <dialog ref={dialog} className="askBox" aria-labelledby="askTitle" onClose={clear}>
- <div><strong id="askTitle">Portfolio assistant</strong>
- {last&&<button className="icon" onClick={clear} aria-label="Clear conversation"><RotateCcw/></button>}
- <button className="icon" aria-label="Close assistant" onClick={()=>dialog.current?.close()}><X/></button></div>
- <small>{available?'On-device AI available':'Portfolio search'} · Cleared when closed</small>
+ return <><div className="assistantEntry">
+ <button className="askLink" aria-haspopup="dialog" onClick={()=>launch(0)}><MessageCircle/>Ask about Prathamesh</button>
+ <button className="askLink" aria-haspopup="dialog" onClick={()=>launch(1)}><BriefcaseBusiness/>Match a role</button></div>
+ <dialog ref={dialog} className="askBox" aria-labelledby="askTitle" lang={lang} onClose={()=>{clear();show(false);select(0)}}>
+ <div className="assistantHead"><strong id="askTitle">{t('Portfolio assistant','पोर्टफोलियो सहायक','पोर्टफोलिओ सहाय्यक')}</strong>
+ <select aria-label="Language" value={lang} onChange={e=>{clear();language(e.target.value as Lang)}}>
+ <option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+ {last&&mode===0&&<button className="icon" onClick={clear} aria-label="Clear conversation"><RotateCcw/></button>}
+ <button className="icon" aria-label="Close assistant" onClick={close}><X/></button></div>
+ <div className="coachTabs" role="group" aria-label="Assistant tools">
+ {[t('Ask','पूछें','विचारा'),t('Job match','जॉब मैच','नोकरी'),t('Interview','इंटरव्यू','मुलाखत')].map((label,i)=><button key={label} aria-pressed={mode===i} onClick={()=>{cancel();select(i)}}>{label}</button>)}
+ </div>
+ {open&&<><div hidden={mode!==1}><Matcher lang={lang} close={close}/></div><div hidden={mode!==2}><Interview ai={available&&mode===2} lang={lang} close={close}/></div></>}
+ {mode===0&&<>
+ <small>{available&&lang==='en'?'On-device AI available · ':''}{t('Conversation clears when closed','बंद करने पर बातचीत मिट जाएगी','बंद केल्यावर संवाद मिटेल')}</small>
  <section ref={feed} className="askFeed" role="log" aria-label="Conversation">
- {!last&&<p>Explore {projects.length} projects, ask about a technology or find my résumé.</p>}
+ {!last&&<p>{t('Explore '+projects.length+' projects, ask about a technology or find my résumé.','प्रोजेक्ट, तकनीक, शिक्षा या संपर्क के बारे में पूछें।','प्रकल्प, तंत्रज्ञान, शिक्षण किंवा संपर्क यांबद्दल विचारा.')}</p>}
  {turns.map((v,i)=><div key={i} className="askTurn">
   <p>{v.question}</p>
   {v.summary?<><small>On-device AI · Check details below</small><p>{v.summary}</p>
@@ -109,9 +132,11 @@ export function Assistant(){
  </section>
  <div className="askOptions">
  {available&&last?.answer.facts&&!last.summary&&<button onClick={busy?cancel:summarize}><Sparkles/>{busy?'Stop AI':'AI summary'}</button>}
- {(last?.answer.project?['Tech stack','Trade-offs','Projects']:['Projects','Skills','Résumé','Contact']).map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</div>
+ {(lang==='hi'?(last?.answer.project?['तकनीक','डेमो','प्रोजेक्ट']:['प्रोजेक्ट','कौशल','शिक्षा','संपर्क']):lang==='mr'?(last?.answer.project?['तंत्रज्ञान','डेमो','प्रकल्प']:['प्रकल्प','कौशल्ये','शिक्षण','संपर्क']):last?.answer.project?['Tech stack','Trade-offs','Projects']:['Projects','Skills','Résumé','Contact']).map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</div>
+ {open&&<Voice lang={lang} reply={last?.summary??last?.answer.text} fill={setQuery}/>}
  <form onSubmit={e=>{e.preventDefault();ask(query)}}>
- <input aria-label="Question" placeholder={last?'Ask a follow-up…':'Which projects use Java?'} value={query} maxLength={180} onChange={e=>setQuery(e.target.value)}/>
- <button className="icon" disabled={!query.trim()} aria-label="Ask"><ArrowUp/></button></form>
+ <input aria-label="Question" placeholder={t(last?'Ask a follow-up…':'Which projects use Java?','जावा प्रोजेक्ट दिखाओ','जावा प्रकल्प दाखवा')} value={query} maxLength={180} onChange={e=>setQuery(e.target.value)}/>
+ <button className="icon" disabled={!query.trim()} aria-label="Send question"><ArrowUp/></button></form>
+ </>}
  </dialog></>
 }

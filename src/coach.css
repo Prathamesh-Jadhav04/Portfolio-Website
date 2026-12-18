@@ -1,0 +1,34 @@
+.assistantEntry{display:flex;gap:4px 20px;flex-wrap:wrap;margin-top:14px}
+.assistantEntry .askLink{margin:0;font-size:.87rem}
+.assistantEntry svg{width:17px}
+.askBox[open]{width:min(590px,94vw);max-height:min(92dvh,820px);padding:clamp(16px,3vw,28px);overscroll-behavior:contain}
+.askBox>div[hidden]{display:none}
+.askBox>div:not([hidden]),.askBox>form,.askBox>small{flex-shrink:0}
+.askBox .assistantHead select{border:1px solid var(--color-rule);background:var(--page);border-radius:24px;padding:7px;font-size:.87rem;min-height:38px;color:var(--color-ink)}
+.askBox .assistantHead strong{font-size:clamp(1rem,3vw,1.25rem);letter-spacing:-.025em}
+.askBox .coachTabs{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;background:var(--color-soft);border-radius:30px;margin:16px 0;gap:3px}
+.askBox .coachTabs button:not(.icon){border:0;padding:8px 3px;font-weight:600;min-height:40px;font-size:.85rem}
+.askBox .coachTabs button[aria-pressed=true],.askBox .presets button[aria-pressed=true],.askBox .coach .primary:hover{background:var(--color-ink);color:var(--page)}
+.coach{width:100%;min-width:0}
+.askBox .coach :is(h3,label){display:block;font-size:1rem;font-weight:650;line-height:1.4;margin:15px 0 8px}
+.askBox .coach label{margin-top:3px}
+.askBox .coach textarea{display:block;font:inherit;font-size:16px;padding:14px;width:100%;background:var(--color-soft);color:inherit;border:1px solid var(--color-rule);border-radius:14px;resize:vertical;min-height:80px;margin:8px 0}
+.askBox .coach .btn.primary{display:inline-flex;gap:8px;padding-inline:20px;border-radius:32px;margin-top:12px}
+.askBox .coach .btn:disabled{opacity:.52}
+.askBox :is(.presets,.voiceBar){display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
+.askBox :is(.presets,.voiceBar) button{display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.askBox :is(.coach,.voiceBar) svg{width:16px;height:16px}
+.askBox .voiceBar button:not(.icon){font-size:.82rem;border:0;padding:4px 8px}
+.askBox .coach .matchCard{display:block;background:var(--color-soft);padding:12px 16px;border-radius:14px;text-decoration:none;margin:8px 0}
+.matchCard span{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.matchCard small{font-weight:500}
+.askBox .matchCard:hover span{text-decoration:underline}
+.askBox .coach p{margin:8px 0}
+.coach progress{display:block;height:6px;width:100%;accent-color:var(--color-accent);margin-top:8px}
+@media(max-width:520px){
+ .assistantEntry{gap:0 13px}.assistantEntry .askLink{font-size:.8rem;gap:4px}
+ .askBox .assistantHead{gap:4px}.askBox .assistantHead strong{flex:1;min-width:6rem;line-height:1.25}
+ .askBox .assistantHead .icon{width:34px}
+ .askBox .askOptions{flex-wrap:nowrap;overflow-x:auto}.askBox .askOptions button{flex:none}
+}
+@media(prefers-reduced-motion:no-preference){.coach,.coach .matchCard{animation:tileIn .24s var(--ease)}}

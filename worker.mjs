@@ -22,7 +22,7 @@ export default {
   }
   const [type,data]=assets[missing?'/404.html':path]
   const headers={'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control':path.startsWith('/assets/')?'private, max-age=31536000, immutable':'private, no-cache'}
-  headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
+  headers['Permissions-Policy']=path==='/index.html'?'camera=(), microphone=(self), geolocation=()':'camera=(), microphone=(), geolocation=()'
   if(missing)headers['X-Robots-Tag']='noindex'
   if(type.startsWith('text/html')){
    headers['Content-Security-Policy']="base-uri 'self'; object-src 'none'; form-action 'self' mailto:"
