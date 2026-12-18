@@ -85,3 +85,6 @@
  .projects .projectDialog .details[data-dir]{animation:projectDepth .27s var(--ease);transform-origin:50% 110px}
  @keyframes projectDepth{from{opacity:.55;transform:translateX(var(--entry,22px)) scale(.978)}}
 }
+
+/* Keep connection feedback clear of the bookmark controls. */
+.networkNotice:has(>span){top:calc(var(--head,72px) + 8px);bottom:auto;pointer-events:none}

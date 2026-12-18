@@ -6,7 +6,7 @@
  #home .mast,#home .mast.raised,.cvPage .mast{background:var(--page);border-bottom:1px solid var(--color-rule);pointer-events:auto}
  #home .mast.raised header:before{content:none}
  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  #home .mast,#home .mast.raised,.cvPage .mast{background:var(--surface-glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+  #home .mast,#home .mast.raised,.cvPage .mast{background:var(--surface-glass);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
  }
  #home .readingLine{height:2px;inset:auto 0 -1px}
  #home .hero{padding-block:clamp(38px,5.1vw,84px);align-items:center}
@@ -84,9 +84,6 @@
  .btn,.hero .introChoices button,.workHead button,.scopes button{transition:background-color .24s,color .24s,border-color .24s,box-shadow .28s,transform .32s var(--ease),translate .3s var(--ease)}
  .btn:active,.scopes button:active{transform:scale(.974)}
  .btn:not(:disabled):hover{box-shadow:0 4px 12px #00000010;transform:translateY(-1px)}
- .results:not(.list) .thumb{transition:transform .4s var(--ease)}
- .results:not(.list) .shot:hover .thumb{transform:translateY(-3px)}
- .results:not(.list) .shot:active .thumb{transform:scale(.984)}
 }
 @media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .heroArt:hover img.originalDP{transform:scale(1.025)}
@@ -103,4 +100,18 @@
  .hero .introCopy{min-height:96px}
  .hero .techBullets{gap:6px}
  .hero .techBullets li{font-size:.875rem}
+}
+
+@supports (animation-timeline:scroll(root)){
+ @media screen {
+  #home .readingLine{animation:trackReading linear both;animation-timeline:scroll(root)}
+  .returnTop svg:first-child{animation:trackRing linear both;animation-timeline:scroll(root)}
+  @keyframes trackReading{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes trackRing{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+ }
+}
+
+@media screen and (max-width:845px){
+ /* The sticky wordmark already takes small screens back to the top. */
+ #home .returnTop{display:none}
 }

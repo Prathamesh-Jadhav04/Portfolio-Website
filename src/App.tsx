@@ -35,7 +35,8 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
  const [raised,setRaised]=useState(false)
  const [showTop,setShowTop]=useState(false)
  const mast=useRef<HTMLDivElement>(null)
- const top=useRef<HTMLAnchorElement>(null)
+ const line=useRef<HTMLDivElement>(null)
+ const ring=useRef<SVGSVGElement>(null)
  useEffect(sectionLinks,[])
  useEffect(()=>{
   if(!open)return
@@ -46,26 +47,46 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
  useEffect(()=>{
   const sections=navigation.map(name=>document.getElementById(name.toLowerCase()))
   let frame=0
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  const nativeTimeline=CSS.supports('animation-timeline: scroll(root)')
+  let previous='',wasRaised=false,wasVisible=false
+  let positions:number[]=[]
+  let total=0
+  function measure(){
+   const y=scrollY
+   positions=sections.map(section=>section?section.getBoundingClientRect().top+y:Infinity)
+   total=document.documentElement.scrollHeight
+   schedule()
+  }
   function update(){
    frame=0
-   const marker=Math.min(240,innerHeight*.4)
+   const y=scrollY,height=innerHeight
+   const range=total-height
+   const marker=Math.min(240,height*.4)
    let now=''
-   sections.forEach((section,i)=>{if(section&&section.getBoundingClientRect().top<=marker)now=navigation[i]})
-   if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)now='Contact'
-   const ratio=progress(scrollY,document.documentElement.scrollHeight-innerHeight)
-   mast.current?.style.setProperty('--read',String(ratio))
-   top.current?.style.setProperty('--remaining',String(100-ratio*100))
-   setShowTop(scrollY>innerHeight*.78&&scrollY+innerHeight<document.documentElement.scrollHeight-130)
-   setActive(now)
-   setRaised(scrollY>10)
+   for(let i=sections.length-1;i>=0;i--){
+    if(positions[i]<=y+marker){now=navigation[i];break}
+   }
+   if(y>=range-4)now='Contact'
+   const visible=innerWidth>845&&y>height*.78&&y<range-130
+   if(!nativeTimeline||motion.matches){
+    const ratio=progress(y,range)
+    line.current?.style.setProperty('--read',String(ratio))
+    if(visible)ring.current?.style.setProperty('--remaining',String(100-ratio*100))
+   }
+   if(visible!==wasVisible){wasVisible=visible;setShowTop(visible)}
+   if(previous!==now){previous=now;setActive(now)}
+   if(wasRaised!==(y>10)){wasRaised=y>10;setRaised(wasRaised)}
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
-  const observer=new ResizeObserver(schedule)
+  const observer=new ResizeObserver(measure)
+  motion.addEventListener('change',schedule)
   observer.observe(document.body)
-  update()
+  sections.forEach(section=>{if(section)observer.observe(section)})
+  measure()
   window.addEventListener('scroll',schedule,{passive:true})
-  window.addEventListener('resize',schedule)
-  return ()=>{observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame)}
+  window.addEventListener('resize',measure)
+  return ()=>{motion.removeEventListener('change',schedule);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);cancelAnimationFrame(frame)}
  },[])
  useEffect(()=>{
   const nav=document.getElementById('nav')
@@ -96,15 +117,16 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
    <a className="githubLink" href={github} {...external} aria-label="Visit GitHub profile" title="GitHub"><Github/></a>
    <a className="recruitLink" href="/recruiter" aria-label="Recruiter mode" title="Recruiter mode"><BriefcaseBusiness/><span>Recruiter mode</span></a>
    <a className="btn primary" href={resume} download><Download/>Résumé</a></div>
- </header><div className="readingLine" aria-hidden="true"/></div>
- <a ref={top} className="returnTop" href="#home" data-show={showTop} tabIndex={showTop?0:-1} aria-hidden={!showTop} aria-label="Return to top">
- <svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" pathLength="100"/></svg><ArrowUp/>
+ </header><div ref={line} className="readingLine" aria-hidden="true"/></div>
+ <a className="returnTop" href="#home" data-show={showTop} tabIndex={showTop?0:-1} aria-hidden={!showTop} aria-label="Return to top">
+ <svg ref={ring} aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" pathLength="100"/></svg><ArrowUp/>
  </a></>
 }
 
 const words=['web apps.','APIs.','interfaces.']
 const stack=['React and JavaScript for browser interfaces','Java and ASP.NET Core MVC for backend services','SQL for data and Selenium for browser tests']
 function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
+ const hero=useRef<HTMLElement>(null)
  const [tech,setTech]=useState(false)
  const [index,rotate]=useState(0)
  const [paused,pause]=useState(true)
@@ -118,10 +140,17 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
  },[])
  useEffect(()=>{
   if(paused||tech)return
-  const timer=setInterval(()=>{if(!document.hidden)rotate(i=>(i+1)%words.length)},4600)
-  return ()=>clearInterval(timer)
+  let timer:number|undefined,visible=false
+  function sync(){
+   clearInterval(timer)
+   if(visible&&!document.hidden)timer=window.setInterval(()=>rotate(i=>(i+1)%words.length),4600)
+  }
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()})
+  observer.observe(hero.current!)
+  document.addEventListener('visibilitychange',sync)
+  return ()=>{clearInterval(timer);observer.disconnect();document.removeEventListener('visibilitychange',sync)}
  },[paused,tech])
- return <section className="wrap hero" aria-label="Introduction">
+ return <section ref={hero} className="wrap hero" aria-label="Introduction">
   <div className="intro"><Greeting/>
    <div className="introChoices"><div className="seg" data-tech={tech} role="group" aria-label="Introduction view">
     <button aria-pressed={!tech} onClick={()=>setTech(false)}><UserRound aria-hidden="true"/>Overview</button>

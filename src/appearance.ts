@@ -1,6 +1,6 @@
 import {flushSync} from 'react-dom'
-import {revealTheme} from './themeWipe'
-import {useEffect,useState} from 'react'
+import {cancelTheme,revealTheme} from './themeWipe'
+import {useEffect,useRef,useState} from 'react'
 
 const themeKey='pj-theme'
 type Theme='dark'|'light'
@@ -16,6 +16,7 @@ function apply(theme:Theme){
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#141418':'#ffffff')
 }
 export function useAppearance(){
+ const requested=useRef<Theme>('light')
  const [dark,setDark]=useState(false)
  const [manual,setManual]=useState(false)
  const [mac,setMac]=useState(false)
@@ -25,6 +26,8 @@ export function useAppearance(){
   function sync(){
    const saved=getPreference()
    const theme=saved??(system.matches?'dark':'light')
+   cancelTheme()
+   requested.current=theme
    apply(theme)
    setManual(!!saved)
    setDark(theme==='dark')
@@ -41,10 +44,11 @@ export function useAppearance(){
    if(value)localStorage.setItem(themeKey,value)
    else localStorage.removeItem(themeKey)
   }catch{}
+  requested.current=theme
   const commit=()=>{apply(theme);setManual(!!value);setDark(theme==="dark")}
-  if(document.documentElement.dataset.theme===theme)commit()
+  if(document.documentElement.dataset.theme===theme){cancelTheme();commit()}
   else revealTheme(()=>flushSync(commit))
  }
- return {dark,manual,mac,choose,toggle:()=>choose(dark?'light':'dark'),reset:()=>choose(null)}
+ return {dark,manual,mac,choose,toggle:()=>choose(requested.current==='dark'?'light':'dark'),reset:()=>choose(null)}
 }
 export type Appearance=ReturnType<typeof useAppearance>

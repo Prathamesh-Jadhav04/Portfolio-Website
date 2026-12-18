@@ -29,11 +29,11 @@ export function pointerMotion(){
   const [dx,dy]=(arrow?arrowOffset:magneticOffset)(x-rect.left,y-rect.top,rect.width,rect.height)
   current.style.setProperty('--mx',dx.toFixed(2)+'px')
   current.style.setProperty('--my',dy.toFixed(2)+'px')
-  current.dataset.follow=''
+  if(!current.hasAttribute('data-follow'))current.dataset.follow=''
  }
  function track(e:PointerEvent){
   if(e.pointerType!=='mouse'||e.buttons||!(e.target instanceof Element))return reset()
-  const target=e.target.closest<HTMLElement>(selector)
+  const target=current?.contains(e.target)?current:e.target.closest<HTMLElement>(selector)
   if(target!==current){reset();current=target}
   if(!current)return
   x=e.clientX;y=e.clientY

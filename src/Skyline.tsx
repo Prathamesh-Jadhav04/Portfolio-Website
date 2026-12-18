@@ -1,3 +1,4 @@
+import {frameClock} from './frameClock'
 import {useEffect,useRef} from 'react'
 
 type Ink=string|CanvasGradient
@@ -213,13 +214,17 @@ function world(el:HTMLCanvasElement,day:boolean) {
  const cat=['l     l ','laa aab ','laaaaab ','laayaya ',' aaaaa  ','  abaa  ',' laaaba ',' laaaaba','laaaaaaa','laaaaaaa']
  sprite(bx-8,by-26,hero,character)
  sprite(bx+10,by-10,cat,{l:'#a59ad1',a:'#0a0b22',b:'#373455',y:'#ffc579'})
+ const twinkles=day?[]:stars.filter(s=>s.k>=.899&&Math.hypot(s.x-moonX,s.y-moonY)>=r+5)
+  .map(s=>({...s,alpha:intensity(s.x,s.y)}))
+ const lamp=output.createRadialGradient(0,0,0,0,0,7)
+ lamp.addColorStop(0,'#ffdd9766')
+ lamp.addColorStop(1,'#ffdd9700')
  c=output
  return (t:number)=>{
   c.drawImage(sky,0,0)
   if(!day){
-   stars.forEach(s=>{
-    if(s.k<.899||Math.hypot(s.x-moonX,s.y-moonY)<r+5)return
-    c.globalAlpha=intensity(s.x,s.y)*(.5+.5*Math.sin(t*1.9+s.f))**3
+   twinkles.forEach(s=>{
+    c.globalAlpha=s.alpha*(.5+.5*Math.sin(t*1.9+s.f))**3
     sparkle(s.x,s.y,s.k>.98?2:0,'#fffde9')
    })
    c.globalAlpha=1
@@ -246,7 +251,12 @@ function world(el:HTMLCanvasElement,day:boolean) {
    rect(x,track-2,32,1,'#bb627f')
    for(let n=0;n<7;n++)rect(x+2+n*4,track-6,3,2,n%3?'#ffcd95':'#f1a684')
   }
-  if(!day)glow(head+132,track-3,7,'#ffdd9766')
+  if(!day){
+   c.save()
+   c.translate(head+132,track-3)
+   rect(-7,-7,14,14,lamp)
+   c.restore()
+  }
   c.drawImage(roof,0,0)
   for(let i=0;i<14;i++)rect(bx-5-i,by-16+Math.sin(t*3-i*.42)*i*.12,1,2,i>10?'#c36173':'#ef836b')
   const tail=bx+17
@@ -256,21 +266,44 @@ function world(el:HTMLCanvasElement,day:boolean) {
 
 export default function Skyline({day,paused}:{day:boolean;paused:boolean}){
  const ref=useRef<HTMLCanvasElement>(null),elapsed=useRef(0)
+ const sync=useRef<()=>void>(()=>{})
+ const pausedRef=useRef(paused)
+ useEffect(()=>{
+  pausedRef.current=paused
+  sync.current()
+ },[paused])
  useEffect(()=>{
   const el=ref.current!
-  let draw=world(el,day),visible=false,timer=0
-  function update(){
-   clearInterval(timer);draw(elapsed.current)
-   if(!paused&&visible&&!document.hidden)timer=window.setInterval(()=>{elapsed.current+=.05;draw(elapsed.current)},50)
-  }
-  let lastW=el.clientWidth,lastH=el.clientHeight
-  const resize=new ResizeObserver(()=>{
-   if(lastW===el.clientWidth&&lastH===el.clientHeight)return
-   lastW=el.clientWidth;lastH=el.clientHeight;draw=world(el,day);update()
+  let draw:ReturnType<typeof world>|undefined
+  let w=0,h=0,visible=false
+  const play=frameClock(seconds=>{
+   elapsed.current+=seconds
+   draw?.(elapsed.current)
   })
+  function update(){
+   if(!visible||document.hidden){play(false);return}
+   const width=el.clientWidth,height=el.clientHeight
+   if(!width||!height){play(false);return}
+   if(!draw||w!==width||h!==height){
+    w=width;h=height
+    draw=world(el,day)
+    draw(elapsed.current)
+   }
+   play(!pausedRef.current)
+  }
+  sync.current=update
+  const resize=new ResizeObserver(update)
   const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()})
-  resize.observe(el);watch.observe(el);document.addEventListener('visibilitychange',update);update()
-  return ()=>{resize.disconnect();watch.disconnect();clearInterval(timer);document.removeEventListener('visibilitychange',update)}
- },[day,paused])
+  resize.observe(el)
+  watch.observe(el)
+  document.addEventListener('visibilitychange',update)
+  return ()=>{
+   resize.disconnect()
+   watch.disconnect()
+   play(false)
+   sync.current=()=>{}
+   document.removeEventListener('visibilitychange',update)
+  }
+ },[day])
  return <canvas className="city" ref={ref} aria-hidden="true"/>
 }

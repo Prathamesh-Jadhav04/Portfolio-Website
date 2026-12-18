@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {Github,RefreshCw} from 'lucide-react'
 import {asOf,byDate} from './history'
 import {github,external} from './links'
@@ -6,7 +6,10 @@ import {github,external} from './links'
 const owner='Prathamesh-Jadhav04'
 const dayMs=86400000
 const iso=(ms:number)=>new Date(ms).toISOString().slice(0,10)
-const label=(d:string)=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+const dates=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+const longMonth=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})
+const shortMonth=new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'})
+const label=(d:string)=>dates.format(Date.parse(d))
 type Activity=typeof byDate
 type Feed={data:Activity;until:string}
 let cache:{feed:Feed;at:number}|undefined
@@ -67,31 +70,35 @@ export default function Calendar(){
  const {data,until}=live??{data:byDate,until:asOf}
  const end=Date.parse(until)
  const start=live?end-364*dayMs:Date.parse('2026-01-01')
- const days=Array.from({length:Math.round((end-start)/dayMs)+1},(_,i)=>iso(start+i*dayMs))
- const months=[...new Set(days.map(day=>day.slice(0,7)))]
- const shown=days.filter(d=>period==='all'||d.startsWith(period))
+ const {days,shown,months,values,descriptions}=useMemo(()=>{
+  const days=Array.from({length:Math.round((end-start)/dayMs)+1},(_,i)=>iso(start+i*dayMs))
+  const months=[...new Set(days.map(day=>day.slice(0,7)))]
+  const shown=period==='all'?days:days.filter(day=>day.startsWith(period))
+  const values=shown.map(day=>count(data,day))
+  const descriptions=shown.map((day,i)=>label(day)+' · '+values[i]+' commit'+(values[i]===1?'':'s'))
+  return {days,shown,months,values,descriptions}
+ },[start,end,period,data])
  const offset=new Date(shown[0]).getUTCDay()
  const monthMode=period!=='all'
  const weeks=Math.ceil((offset+shown.length)/7)
- const values=shown.map(day=>count(data,day))
  const total=values.reduce((a,b)=>a+b,0)
+ const activeDays=values.filter(Boolean).length
  const current=shown.includes(selected)?selected:shown.at(-1)!
  useEffect(()=>{
   const root=calendar.current
   const el=root?.querySelector<HTMLElement>('[aria-pressed=true]')
   if(root&&el)root.scrollLeft=el.offsetLeft-root.clientWidth/2
  },[period,live])
- const describe=(d:string)=>label(d)+' · '+count(data,d)+' commit'+(count(data,d)===1?'':'s')
  return <div className="commitMap">
   <div className="mapHead">
-   <div><h3>{total} {live?'public commits':'repository commits'}</h3>
-    <p>{values.filter(Boolean).length} active days · {label(shown[0])} – {label(shown.at(-1)!)}</p></div>
+   <div><h3>{total} {live?'public':'repository'} {total===1?'commit':'commits'}</h3>
+    <p>{activeDays} active {activeDays===1?'day':'days'} · {label(shown[0])} – {label(shown.at(-1)!)}</p></div>
    <div><select aria-label="Calendar month" value={period} onChange={e=>{
     const month=e.target.value
     range(month)
     const group=days.filter(d=>month==='all'||d.startsWith(month))
     pick(group.filter(d=>count(data,d)).at(-1)??group.at(-1)!)
-   }}><option value="all">All months</option>{months.map(m=><option key={m} value={m}>{new Date(m+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</option>)}</select>
+   }}><option value="all">All months</option>{months.map(m=><option key={m} value={m}>{longMonth.format(Date.parse(m+'-01'))}</option>)}</select>
    <button type="button" className="icon" aria-label="Refresh calendar" disabled={state==='pending'} onClick={()=>{cache=undefined;refresh(v=>v+1)}}><RefreshCw className={state==='pending'?'spin':''}/></button></div>
   </div>
   <div className="mapViewport" ref={calendar}>
@@ -101,7 +108,7 @@ export default function Calendar(){
      const week=Math.floor((offset+i)/7)+1
      const weekday=(offset+i)%7+1
      return <button key={day} style={{gridColumn:monthMode?weekday:week,gridRow:monthMode?week+1:weekday}} data-level={level(values[i])}
-       title={describe(day)} aria-label={describe(day)} aria-pressed={current===day} tabIndex={current===day?0:-1}
+       title={descriptions[i]} aria-label={descriptions[i]} aria-pressed={current===day} tabIndex={current===day?0:-1}
        onClick={()=>pick(day)} onFocus={()=>pick(day)}
        onKeyDown={e=>{
         const diff:Record<string,number>={ArrowLeft:monthMode?-1:-7,ArrowRight:monthMode?1:7,ArrowUp:monthMode?-7:-1,ArrowDown:monthMode?7:1,Home:-i,End:shown.length-i-1}
@@ -109,11 +116,11 @@ export default function Calendar(){
         e.preventDefault()
         const j=Math.max(0,Math.min(shown.length-1,i+diff[e.key]))
         calendar.current?.querySelectorAll('button')[j]?.focus()
-       }}>{monthMode?Number(day.slice(-2)):day.endsWith('-01')&&week<=weeks-1&&<span style={{top:'calc(-25px - '+(offset+i)%7+' * (100% + 4px))'}}>{new Date(day).toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}</span>}</button>
+       }}>{monthMode?Number(day.slice(-2)):day.endsWith('-01')&&week<=weeks-1&&<span style={{top:'calc(-25px - '+(offset+i)%7+' * (100% + 4px))'}}>{shortMonth.format(Date.parse(day))}</span>}</button>
     })}
    </div>
   </div>
-  <div className="mapFoot"><strong aria-live="polite">{describe(current)}</strong><span>Less {[0,1,2,3,4].map(v=><i key={v} data-level={v}/>)} More</span></div>
+  <div className="mapFoot"><strong aria-live="polite">{descriptions[shown.indexOf(current)]}</strong><span>Less {[0,1,2,3,4].map(v=><i key={v} data-level={v}/>)} More</span></div>
   <div className="proofLinks">{Object.entries(data[current]??{}).map(([name,n])=><a key={name} {...external} href={(name.includes('/')?'https://github.com/':github+'/')+name+'/commits/?since='+current+'T00:00:00Z&until='+current+'T23:59:59Z'}><Github/>{name.replace(owner+'/','')} ({n})</a>)}</div>
   <p role="status">{live?'Public commits by @'+owner+' · UTC.':'Snapshot of unique commits across 27 public repositories, including collaborators · UTC.'} {state==='pending'?'Checking GitHub…':state==='offline'?'Live refresh unavailable. ':''} <a {...external} href={github}>Full GitHub contribution graph</a></p>
  </div>

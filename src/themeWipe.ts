@@ -9,19 +9,25 @@ export function decagon(x:number,y:number,w:number,h:number){
 }
 
 let active:ViewTransition|undefined
+function cleanup(){
+ const root=document.documentElement
+ root.removeAttribute('data-theme-wipe')
+ root.style.removeProperty('--wipe-start')
+ root.style.removeProperty('--wipe-end')
+}
+export function cancelTheme(){
+ if(!active)return
+ const previous=active
+ active=undefined
+ previous.skipTransition()
+ cleanup()
+}
 export function revealTheme(change:()=>void){
  const root=document.documentElement
  if(active){
-  active.skipTransition()
-  active=undefined
-  cleanup()
+  cancelTheme()
   change()
   return
- }
- function cleanup(){
-  root.removeAttribute('data-theme-wipe')
-  root.style.removeProperty('--wipe-start')
-  root.style.removeProperty('--wipe-end')
  }
  if(!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){
   change()

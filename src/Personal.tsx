@@ -45,7 +45,6 @@ export function Personal({theme}:{theme:Appearance}){
  <fieldset><legend>Appearance</legend><div className="modes">
  {['Device','Light','Dark'].map((label,i)=><button key={label} aria-pressed={i===0?!theme.manual:theme.manual&&theme.dark===(i===2)} onClick={()=>{
   if(!i)theme.reset()
-  else if(theme.dark!==(i===2))theme.toggle()
   else theme.choose(i===2?'dark':'light')
  }}>{label}</button>)}</div></fieldset>
  <fieldset><legend>Accent color</legend><div className="swatches">{colors.map(c=><button key={c} data-swatch={c} aria-pressed={color===c} onClick={()=>{accent(c);store('pj-accent',c)}}><i>{color===c&&<Check/>}</i>{c}</button>)}</div></fieldset>

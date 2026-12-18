@@ -56,7 +56,7 @@ export function elasticStrip(strip:HTMLElement){
   if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx))return release()
   offset=edgeDrag(dx,dy,origin.left,origin.range)
   if(!offset&&!row.hasAttribute('data-pulling'))return
-  row.setAttribute('data-pulling','')
+  if(!row.hasAttribute('data-pulling'))row.setAttribute('data-pulling','')
   if(!frame)frame=requestAnimationFrame(paint)
  }
  const events={touchstart:start,touchmove:move,touchend:release,touchcancel:release}
