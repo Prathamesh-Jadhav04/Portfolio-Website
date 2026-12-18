@@ -1,3 +1,4 @@
+import {usePublishing} from './publishing'
 import {PanelsTopLeft as Bento} from 'lucide-react'
 import {gallerySwipe} from './preferences'
 import {notes} from './noteIndex'
@@ -120,6 +121,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  const {stack,query,scope,list,bento,alpha,current}=view
  const dialog=useRef<HTMLDialogElement>(null)
  const project=projects[current]
+ const pin=usePublishing().pin
  const note=notes.find(n=>n.id===project?.id)
  const full=study(current)
  const hasDemo=illustrated(current)
@@ -173,6 +175,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  },[])
  useEffect(()=>{
   if(!project){dialog.current?.close();return}
+  if(navigator.doNotTrack!=='1'&&!('globalPrivacyControl' in navigator&&navigator.globalPrivacyControl))void fetch('/api/view?page=project&id='+encodeURIComponent(project.id),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
   document.title=project.name+' | Prathamesh Jadhav'
   if(!dialog.current?.open)dialog.current?.showModal()
   dialog.current?.scrollTo({top:0,behavior:'instant'})
@@ -219,7 +222,9 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   }
   catch{notify('Browser storage is unavailable. Changes last until you refresh.')}
  }
- const filtered=order.filter(i=>{
+ const pinned=projects.findIndex(p=>p.id===pin)
+ const ranked=pinned<0?order:[pinned,...order.filter(i=>i!==pinned)]
+ const filtered=ranked.filter(i=>{
   const p=projects[i]
   if(scope===1&&!(p.web||p.stage==='Web app'))return false
   if(scope===2&&!['Course project','Training starter','Practice'].includes(p.stage))return false
@@ -241,7 +246,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  }
  function clear(){update({query:'',scope:0,stack:[]});search.current?.focus({preventScroll:true})}
  const overview=!stack.length&&scope===0&&!query.trim()&&!alpha&&!list
- const visible=overview&&!expanded?primary:filtered
+ const visible=overview&&!expanded?filtered.slice(0,primary.length):filtered
  const cycle=filtered.includes(current)?filtered:order
  function step(delta:number){
   if(cycle.length<2)return

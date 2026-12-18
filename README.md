@@ -58,3 +58,7 @@ Choose **Developer mode** on the homepage or from the command palette. The termi
 - Open **View profile card** for a zoomable portrait, project totals and case studies. The original portrait asset is unchanged.
 - Select **Filters → Bento view** to share a mixed-size gallery using `?view=bento#projects`. On phones, swipe horizontally across the gallery to move between categories. Buttons remain available as an alternative.
 - The hidden `party` command in Developer mode respects reduced motion.
+
+## Version 1.11
+
+The owner dashboard at /admin includes recent page views, project and country rankings, monthly CSV exports, inbox status filters and publishing controls. See docs/maintenance.md for provisioning and privacy details.

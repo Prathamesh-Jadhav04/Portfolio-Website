@@ -1,3 +1,4 @@
+import {usePublishing} from './publishing'
 import {useState,type FormEvent} from 'react'
 import {CheckCircle2,Github,Mail,Linkedin,Share2,Copy,Check,LoaderCircle} from 'lucide-react'
 import {email,linkedin,external,github} from './links'
@@ -31,6 +32,7 @@ export function MessageForm({online}:{online:boolean}){
 }
 
 export default function Contact({online}:{online:boolean}){
+ const hiring=usePublishing().open
  const [copied,setCopied]=useState('')
  const [emailStatus,setEmailStatus]=useState('')
  async function copyEmail(){
@@ -48,7 +50,7 @@ export default function Contact({online}:{online:boolean}){
 
  return <section id="contact" className="wrap contact"><div className="contactPanel">
   <div className="split">
-   <div className="contactLead"><span className="available"><CheckCircle2/>Open to opportunities</span>
+   <div className="contactLead"><span className="available"><CheckCircle2/>{hiring?'Open to opportunities':'Currently unavailable for new roles'}</span>
     <h2>Let’s talk<span>.</span></h2>
     <p>I’m looking for Java backend and full-stack roles. Have a project or a position in mind? I’d love to hear from you.</p>
     <div className="addressLine">

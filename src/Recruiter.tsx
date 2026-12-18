@@ -1,3 +1,4 @@
+import {usePublishing} from './publishing'
 import {useState,useEffect} from 'react'
 import {BookOpen, BriefcaseBusiness, CalendarDays, ChevronDown, CodeXml, Download, Github, GraduationCap, Mail, MapPin, Moon, Sun, Share2, Printer, Linkedin, MessageSquare} from 'lucide-react'
 import {GitHubAvatar} from './GitHub'
@@ -47,6 +48,7 @@ function SelectedWork({full,role}:{full:boolean;role:(full:boolean)=>void}){
 }
 
 export default function Recruiter({theme,online}:{theme:Appearance;online:boolean}){
+ const hiring=usePublishing().open
  const [panel,show]=useState<'share'|'contact'|null>(null)
  const [full,setFull]=useState(false)
  useEffect(()=>{
@@ -85,7 +87,7 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
      <div className="cvInfo"><span><MapPin/>Nashik, India</span><span><GraduationCap/>C-DAC · MET Nashik</span></div>
     </div>
     <div className="cvContact">
-     <span className="cvStatus"><BriefcaseBusiness/>Open to opportunities</span>
+     <span className="cvStatus"><BriefcaseBusiness/>{hiring?'Open to opportunities':'Currently unavailable for new roles'}</span>
      <div className="directActions">
       <button className="btn primary" aria-haspopup="dialog" onClick={()=>show('contact')}><MessageSquare/>Get in touch</button>
       <a className="icon" href={'mailto:'+email} aria-label="Email Prathamesh" title={email}><Mail/></a>
