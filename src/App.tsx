@@ -1,3 +1,5 @@
+import {Personal,Profile,Greeting} from './Personal'
+import {Database,Braces,Server} from 'lucide-react'
 import Lab from './Lab'
 import {Terminal} from 'lucide-react'
 import {pointerMotion} from './motion17'
@@ -85,6 +87,7 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
    <button className="launcher" aria-label="Open command palette" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Search commands and projects" onClick={()=>{setOpen(false);show()}}>
     <Search aria-hidden="true"/><kbd>{theme.mac?'⌘ K':'Ctrl K'}</kbd>
    </button>
+   <Personal theme={theme}/>
    <button className="icon themeButton" onClick={()=>{setOpen(false);theme.toggle()}} aria-label={theme.dark?'Switch to light mode':'Switch to dark mode'} title={theme.dark?'Light mode':'Dark mode'}>
     <Sun aria-hidden="true"/><Moon aria-hidden="true"/>
    </button>
@@ -118,13 +121,13 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
   return ()=>clearInterval(timer)
  },[paused,tech])
  return <section className="wrap hero" aria-label="Introduction">
-  <div className="intro">
+  <div className="intro"><Greeting/>
    <div className="introChoices"><div className="seg" data-tech={tech} role="group" aria-label="Introduction view">
     <button aria-pressed={!tech} onClick={()=>setTech(false)}><UserRound aria-hidden="true"/>Overview</button>
     <button aria-pressed={tech} onClick={()=>setTech(true)}><Layers aria-hidden="true"/>Tech stack</button>
    </div><button className="launchLab" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('open-lab'))}><Terminal/>Developer mode</button></div>
    <h1 key={String(tech)}>{tech?<>From database<br/>to <em>browser.</em></>:<>Hi, I’m Prathamesh.<br/>I build <em key={index}>{words[index]}<svg viewBox="0 0 212 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q83 -3 209 6Q99 5 7 13Z" fill="currentColor"/></svg></em></>}</h1>
-   <ul key={tech?1:0}>{(tech?stack:intro).map(t=><li key={t}><span><Check strokeWidth={3} aria-hidden="true"/></span>{t}</li>)}</ul>
+   <ul className={tech?"techBullets":""} key={tech?1:0}>{(tech?stack:intro).map((t,i)=><li key={t}><span>{tech?(i===0?<Braces/>:i===1?<Server/>:<Database/>):<Check strokeWidth={3} aria-hidden="true"/>}</span>{t}</li>)}</ul>
    <div className="actions"><a className="btn primary" href={tech?'#skills':'#projects'}><span className="jump"><PanelsTopLeft aria-hidden="true"/></span>{tech?'Explore skills':'View projects'}</a>
     <a href="#contact" className="btn secondary"><Mail/>Get in touch</a></div><Assistant/>
   </div>
@@ -135,7 +138,7 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
     <button className="icon daylight" onClick={()=>setDay(!day)} aria-label={day?'Show night scene':'Show day scene'}>{day?<Moon/>:<Sun/>}</button>
    </div>}
    <button className="icon pause" onClick={()=>pause(!paused)} aria-label={(paused?'Play ':'Pause ')+(tech?'city animation':'rotating headline')} title={paused?'Play':'Pause'}>{paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/>}</button>
-   {tech?<button className="credit" onClick={openCity}>Pixel City</button>:null}
+   {tech?<button className="credit" onClick={openCity}>Pixel City</button>:<Profile/>}
   </div>
  </section>
 }
@@ -169,7 +172,7 @@ export default function App({recruiter:initial=false}:{recruiter?:boolean}){
  useEffect(()=>{
   if(recruiter)return
   function shortcut(event:KeyboardEvent){
-   if(lab||event.isComposing||event.defaultPrevented||event.altKey||event.shiftKey)return
+   if(lab||document.querySelector('.portrait[open],.preferences[open]')||event.isComposing||event.defaultPrevented||event.altKey||event.shiftKey)return
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
     event.preventDefault()
     if(!event.repeat)setCommands(open=>!open)

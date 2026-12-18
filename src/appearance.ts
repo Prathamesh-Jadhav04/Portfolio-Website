@@ -45,6 +45,6 @@ export function useAppearance(){
   if(document.documentElement.dataset.theme===theme)commit()
   else revealTheme(()=>flushSync(commit))
  }
- return {dark,manual,mac,toggle:()=>choose(dark?'light':'dark'),reset:()=>choose(null)}
+ return {dark,manual,mac,choose,toggle:()=>choose(dark?'light':'dark'),reset:()=>choose(null)}
 }
 export type Appearance=ReturnType<typeof useAppearance>
