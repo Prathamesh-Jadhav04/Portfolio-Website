@@ -23,11 +23,12 @@ export function sectionLinks(){
   }
   const start=scrollY
   const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0
-  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:
-   Math.min(940,390+Math.abs(dest.getBoundingClientRect().top-padding)*.12)
+  const distance=Math.abs(dest.getBoundingClientRect().top-padding)
+  const duration=distance<2||matchMedia('(prefers-reduced-motion: reduce)').matches?0:
+   Math.min(760,240+Math.sqrt(distance)*8)
   const time=performance.now()
   function tick(now:number){
-   if(!dest?.isConnected)return
+   if(!dest?.isConnected||document.querySelector('dialog[open]'))return
    const t=duration?progress(now-time,duration):1
    const limit=document.documentElement.scrollHeight-innerHeight
    const end=Math.max(0,Math.min(limit,scrollY+dest.getBoundingClientRect().top-padding))
@@ -41,7 +42,7 @@ export function sectionLinks(){
   }
   frame=requestAnimationFrame(tick)
  }
- const events=['wheel','touchstart','pointerdown','keydown','popstate','resize']
+ const events=['wheel','touchstart','pointerdown','keydown','popstate','pagehide']
  events.forEach(type=>window.addEventListener(type,stop,{passive:true}))
  document.addEventListener('click',jump)
  return ()=>{stop();events.forEach(type=>window.removeEventListener(type,stop));document.removeEventListener('click',jump)}

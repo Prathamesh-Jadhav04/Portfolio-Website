@@ -136,13 +136,9 @@ export default function Showcase(){
    if(sections.some(([key])=>key===id))set(id)
   }
   sync()
-  const first=location.hash.slice(1)
-  const frame=requestAnimationFrame(()=>{
-   if(sections.some(([key])=>key===first))document.getElementById(first)?.scrollIntoView({behavior:'instant'})
-  })
   window.addEventListener('hashchange',sync)
   window.addEventListener('popstate',sync)
-  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync)}
+  return ()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync)}
  },[])
  return <section className="showcase" id="skills" aria-label="Technical skills">
   {sections.slice(1).map(([id])=><span className="proofAnchor" key={id} id={id}/>)}

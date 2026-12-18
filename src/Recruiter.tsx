@@ -53,9 +53,6 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
  useEffect(()=>{
   const sync=()=>setFull(new URLSearchParams(location.search).get('role')==='full-stack')
   sync()
-  const target=location.hash.slice(1)
-  if(['highlights','skills','architecture','compare','contributions','certifications'].includes(target))
-   requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({behavior:'instant'}))
   window.addEventListener('popstate',sync)
   return ()=>window.removeEventListener('popstate',sync)
  },[])

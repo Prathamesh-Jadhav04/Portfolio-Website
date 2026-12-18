@@ -607,3 +607,8 @@ try{
  for(const k in globals20)if(previous20[k])Object.defineProperty(globalThis,k,previous20[k]);else delete globalThis[k]
 }
 console.log('Passed custom cursor contrast, input preference, native fallback and cleanup checks')
+
+assert.match(home,/aria-pressed="true"[^>]*><svg[^>]*[\s\S]{0,850}Featured<\/button>/)
+assert.match(home,/aria-pressed="false"[^>]*><svg[^>]*[\s\S]{0,850}All projects<\/button>/)
+assert.ok(home.includes('class="introCopy"'))
+console.log('Passed initial featured selection and project scope labels')

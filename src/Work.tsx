@@ -7,7 +7,7 @@ import {swipeStep} from './interactions'
 import ProjectTools from './ProjectTools'
 import {repositoryName} from './links'
 import {useState,useRef,useEffect} from 'react'
-import {SearchX,ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
+import {Star,SearchX,ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
 
 import {external} from './links'
 import {Artwork} from './Network'
@@ -96,10 +96,10 @@ function Cover({i}:{i:number}){
  if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
  return <span className={'crop art'+i}><Artwork alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
 }
-const initial={stack:[] as string[],query:'',scope:0,bento:false,list:false,alpha:false,current:-1}
+const initial={expanded:false,stack:[] as string[],query:'',scope:0,bento:false,list:false,alpha:false,current:-1}
 function readURL(){
  const params=new URLSearchParams(location.search)
- return {stack:parseStack(params.get('stack')),query:params.get('q')||'',scope:Math.max(0,tabs.findIndex(t=>t[0]===params.get('scope'))),bento:params.get('view')==='bento',list:params.get('view')==='list',alpha:params.get('sort')==='title',current:projects.findIndex(p=>p.id===params.get('project'))}
+ return {expanded:params.get("all")==="1",stack:parseStack(params.get('stack')),query:params.get('q')||'',scope:Math.max(0,tabs.findIndex(t=>t[0]===params.get('scope'))),bento:params.get('view')==='bento',list:params.get('view')==='list',alpha:params.get('sort')==='title',current:projects.findIndex(p=>p.id===params.get('project'))}
 }
 const categories=[
  ['Food & dining',1,'#ffe0c3'],['Reading',0,'#ceefdf'],['E-commerce',2,'#cfeaff'],
@@ -111,7 +111,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
 }){
  const [view,setView]=useState(initial),[filters,showFilters]=useState(false)
  const [saved,save]=useState<string[]>([]),[message,notify]=useState('')
- const [expanded,expand]=useState(false)
+ const {expanded}=view
  const [lastChanged,markChange]=useState('')
  useEffect(()=>{
   if(!message)return
@@ -120,6 +120,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  },[message,lastChanged])
  const {stack,query,scope,list,bento,alpha,current}=view
  const dialog=useRef<HTMLDialogElement>(null)
+ const closing=useRef(false)
  const project=projects[current]
  const pin=usePublishing().pin
  const note=notes.find(n=>n.id===project?.id)
@@ -132,7 +133,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  useEffect(()=>{
   function focusSearch(e:KeyboardEvent){
    if(e.key!=='/'||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
-   if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable]'))return
+   if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable],video,audio,[role=slider],[role=tablist]'))return
    e.preventDefault()
    search.current?.focus({preventScroll:true})
    document.getElementById('projects')?.scrollIntoView()
@@ -146,12 +147,12 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   if(!bar||!selected||bar.scrollWidth<=bar.clientWidth)return
   const delta=selected.getBoundingClientRect().left-bar.getBoundingClientRect().left+(selected.offsetWidth-bar.clientWidth)/2
   bar.scrollBy({left:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
- },[scope])
+ },[scope,expanded])
  const trigger=useRef<HTMLButtonElement>(null)
  function update(changes:Partial<typeof initial>,push=false){
   const next={...view,...changes}
   const u=new URL(location.href)
-  const values={stack:next.stack.join(','),q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':next.bento?'bento':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
+  const values={all:next.expanded?'1':'',stack:next.stack.join(','),q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':next.bento?'bento':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
   for(const [k,v] of Object.entries(values)){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)}
   if(push)history.pushState({gallery:true},'',u)
   else history.replaceState(history.state,'',u)
@@ -174,6 +175,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   return ()=>{window.removeEventListener('popstate',sync);window.removeEventListener('storage',syncSaved)}
  },[])
  useEffect(()=>{
+  closing.current=false
   if(!project){dialog.current?.close();return}
   if(navigator.doNotTrack!=='1'&&!('globalPrivacyControl' in navigator&&navigator.globalPrivacyControl))void fetch('/api/view?page=project&id='+encodeURIComponent(project.id),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
   document.title=project.name+' | Prathamesh Jadhav'
@@ -183,7 +185,11 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   return ()=>{if(location.pathname==='/')document.title='Prathamesh Jadhav | Software Developer'}
  },[project])
  function close(){
-  if(history.state?.gallery)history.back()
+  if(history.state?.gallery){
+   if(closing.current)return
+   closing.current=true
+   history.back()
+  }
   else update({current:-1})
  }
  function navigate(section:string){
@@ -193,6 +199,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   const url=new URL(location.href)
   url.searchParams.delete('project')
   if(gallery){
+   url.searchParams.delete('all')
    url.searchParams.delete('q')
    url.searchParams.delete('stack')
    if(section==='saved'||section==='studies')url.searchParams.set('scope',section==='saved'?'Saved':'Case studies')
@@ -244,17 +251,17 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   else{url.hash='compare';history.pushState(null,'',url)}
   navigate('compare')
  }
- function clear(){update({query:'',scope:0,stack:[]});search.current?.focus({preventScroll:true})}
+ function clear(){update({expanded:true,query:'',scope:0,stack:[]});search.current?.focus({preventScroll:true})}
  const overview=!stack.length&&scope===0&&!query.trim()&&!alpha&&!list
  const visible=overview&&!expanded?filtered.slice(0,primary.length):filtered
- const cycle=filtered.includes(current)?filtered:order
+ const cycle=filtered.includes(current)?filtered:ranked
  function step(delta:number){
   if(cycle.length<2)return
   move(delta)
   update({current:cycle[(cycle.indexOf(current)+delta+cycle.length)%cycle.length]})
  }
  return <>
- {intro(()=>update({...initial,current:projects.findIndex(p=>p.id==='city')},true))}
+ {intro(()=>update({current:projects.findIndex(p=>p.id==='city')},true))}
  <section className="wrap projects" aria-label="Project gallery" id="projects">
   <div className="workHead">
   <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
@@ -267,7 +274,9 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    <button className="filter" data-active={list||bento||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
   </div>
   <div className="browse">
-   <div className="scopes" role="group" aria-label="Browse projects">{[0,4,1,2,3].map(i=>{const [name,Icon]=tabs[i];return <button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>})}</div>
+   <div className="scopes" role="group" aria-label="Browse projects">
+    <button aria-pressed={overview&&!expanded} onClick={()=>update({...initial,bento})}><Star aria-hidden="true"/>Featured</button>
+    {[0,4,1,2,3].map(i=>{const [name,Icon]=tabs[i];return <button key={name} aria-pressed={scope===i&&!(overview&&!expanded)} onClick={()=>update({scope:i,expanded:i===0||expanded})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>})}</div>
   </div>
   <div id="view-options" hidden={!filters}>
   <div className="popular"><b>Match all</b>{keywords.map(k=><button key={k} aria-pressed={stack.includes(k)} onClick={()=>toggleStack(k)}>{k}</button>)}</div>
@@ -275,7 +284,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    <div className="options">
     <label>Sort by <select value={alpha?'title':'featured'} onChange={e=>update({alpha:e.target.value==='title'})}><option value="featured">Featured</option><option value="title">Name A–Z</option></select></label>
     <div className="layout"><button aria-pressed={!list&&!bento} onClick={()=>update({list:false,bento:false})} aria-label="Grid view"><LayoutGrid/></button><button aria-label="Bento view" aria-pressed={bento} onClick={()=>update({bento:true,list:false})}><Bento/></button><button aria-label="List view" aria-pressed={list} onClick={()=>update({list:true,bento:false})}><List/></button></div>
-    <button onClick={()=>{update(initial);expand(false);showFilters(false);trigger.current?.focus()}}>Reset</button>
+    <button onClick={()=>{update(initial);showFilters(false);trigger.current?.focus()}}>Reset</button>
    </div>
   </div>
   {!filters&&stack.length>0&&<div className="stackFilter">{stack.map(tag=><button key={tag} aria-label={'Remove '+tag} onClick={()=>toggleStack(tag)}>{tag}<X/></button>)}<button onClick={()=>update({stack:[]})}>Clear technologies</button></div>}
@@ -293,7 +302,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      if(!a||!b||e.touches.length)return
      const next=gallerySwipe(a.x,b.clientX-a.x,b.clientY-a.y,e.timeStamp-a.time,innerWidth,scope)
      if(next===scope)return
-     update({scope:next})
+     update({scope:next,expanded:next===0||expanded})
      requestAnimationFrame(()=>document.getElementById('projects')?.scrollIntoView({block:'start'}))
     }}>
    {visible.map(i=>{
@@ -310,13 +319,13 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   </div>
   {overview&&<div className="expandProjects"><button className="btn primary" aria-expanded={expanded} aria-controls="results" onClick={()=>{
    if(expanded)document.getElementById('projects')?.scrollIntoView()
-   expand(!expanded)
+   update({expanded:!expanded})
   }}>{expanded?'Show featured projects':'Show all '+projects.length+' projects'}<ArrowDown/></button></div>}
   {!filtered.length&&<div className="empty"><span className="emptyArt">{scope===3&&!saved.length?<Bookmark/>:<SearchX/>}</span><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
-   <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={()=>{clear();expand(true)}}>Show all projects</button></div>}
+   <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={()=>{clear()}}>Show all projects</button></div>}
   <dialog ref={dialog} className="projectDialog" aria-labelledby="project-title"
    onKeyDown={e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!(e.target instanceof HTMLElement)||e.target.closest('input,textarea,select,[contenteditable]'))return
+    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!(e.target instanceof HTMLElement)||e.target.closest('input,textarea,select,[contenteditable],video,audio,[role=slider],[role=tablist]'))return
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
      e.preventDefault()
      step(e.key==='ArrowRight'?1:-1)
@@ -375,15 +384,15 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  </section>
  <GitHubActivity open={name=>{
   const index=projects.findIndex(p=>repositoryName(p.repo)===name)
-  if(index>=0)update({...initial,current:index},true)
+  if(index>=0)update({current:index},true)
  }}/>
  {children}
  <nav aria-label="Explore projects by category" className="wrap categories">
-  {categories.map(([label,index,color],i)=><button key={label} aria-haspopup="dialog" aria-label={label+' · '+titles[index]} onClick={()=>update({...initial,current:index},true)}>
+  {categories.map(([label,index,color],i)=><button key={label} aria-haspopup="dialog" aria-label={label+' · '+titles[index]} onClick={()=>update({current:index},true)}>
    <span style={{backgroundColor:color}}><Art index={i}/></span>{label}
   </button>)}
  </nav>
  {commands&&<Commands theme={theme} dismiss={dismiss} navigate={navigate} projects={projects}
-  openProject={index=>update({...initial,current:index},!project)}/>}
+  openProject={index=>update({current:index},!project)}/>}
  </>
 }

@@ -3,7 +3,11 @@
 import {useEffect,useState} from 'react'
 import {flushSync} from 'react-dom'
 let route:ViewTransition|undefined
+function rememberPosition(){
+ history.replaceState({...history.state,returnY:window.scrollY},'',location.href)
+}
 function commitView(href:string){
+ rememberPosition()
  history.pushState(null,'',href)
  window.dispatchEvent(new PopStateEvent('popstate'))
 }
@@ -47,6 +51,7 @@ export function usePortfolioView(initial:boolean){
    if(dest.origin!==location.origin||!(dest.pathname==='/'||isCV(dest.pathname)))return
    if(dest.pathname==='/'&&link.getAttribute('href')?.startsWith('/?project=')){
     e.preventDefault()
+    rememberPosition()
     history.pushState({gallery:true},'',dest.href)
     window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}))
     return
@@ -63,10 +68,18 @@ export function usePortfolioView(initial:boolean){
  useEffect(()=>{
   if(recruiter||!document.querySelector('.projectDialog[open]'))document.title='Prathamesh Jadhav | '+(recruiter?'Recruiter résumé':'Software Developer')
   document.querySelector('link[rel=canonical]')?.setAttribute('href','https://prathamesh-jadhav.juicyguild1.chatgpt.site/'+(recruiter?'recruiter':''))
+  // Explicit view transitions already move and focus the new page in their commit.
+  if(document.documentElement.dataset.route)return
   const id=location.hash.slice(1)
+  const saved=history.state?.returnY
   const frame=requestAnimationFrame(()=>{
-   if(id)document.getElementById(id)?.scrollIntoView({behavior:'instant'})
-   else window.scrollTo({top:0,behavior:'instant'})
+   if(Number.isFinite(saved)){
+    window.scrollTo({top:saved,behavior:'instant'})
+    return
+   }
+   const target=document.getElementById(id)
+   if(target)target.scrollIntoView({behavior:'instant'})
+   else if(!document.querySelector('.projectDialog[open]'))window.scrollTo({top:0,behavior:'instant'})
   })
   return ()=>cancelAnimationFrame(frame)
  },[recruiter])
