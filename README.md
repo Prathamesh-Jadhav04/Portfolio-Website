@@ -62,3 +62,7 @@ Choose **Developer mode** on the homepage or from the command palette. The termi
 ## Version 1.11
 
 The owner dashboard at /admin includes recent page views, project and country rankings, monthly CSV exports, inbox status filters and publishing controls. See docs/maintenance.md for provisioning and privacy details.
+
+## Version 1.12
+
+Open /recruiter for the backend overview or /recruiter?role=full-stack for the full-stack view. Match a job description compares recognized English technology keywords with project tags in the browser. Build interview brief lets recruiters select case studies, preview technical questions and copy or download plain text with source links. Selections stay in memory per role until leaving the page. Neither the job description nor the selections are included in analytics.
