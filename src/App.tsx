@@ -127,7 +127,7 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
 const words=['web apps.','APIs.','interfaces.']
 const stack=['React and JavaScript for browser interfaces','Java and ASP.NET Core MVC for backend services','SQL for data and Selenium for browser tests']
 function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
- const hiring=usePublishing().open
+ const {open:hiring,intro}=usePublishing()
  const photo=useRef<HTMLImageElement>(null)
  const [portrait,setPortrait]=useState<'loading'|'ready'|'failed'>('loading')
  useEffect(()=>{
@@ -165,7 +165,7 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
    </div><button className="launchLab" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('open-lab'))}><Terminal/>Developer mode</button></div>
    <h1 key={String(tech)}>{tech?<>From database<br/>to <em>browser.</em></>:<>Hi, I’m Prathamesh.<br/>I build <em key={index}>{words[index]}</em></>}</h1>
    <div className="introCopy">{tech?<ul className="techBullets">{stack.map((t,i)=><li key={t}><span>{i===0?<Braces/>:i===1?<Server/>:<Database/>}</span>{t}</li>)}</ul>:
-    <p>Full-stack developer working with <strong>Java, Spring Boot, .NET and React.</strong> Studying at C-DAC, MET Nashik.{hiring&&<a className="roleStatus" href="#contact">Open to opportunities</a>}</p>}</div>
+    <p>{intro||<>Full-stack developer working with <strong>Java, Spring Boot, .NET and React.</strong> Studying at C-DAC, MET Nashik.</>}{hiring&&<a className="roleStatus" href="#contact">Open to opportunities</a>}</p>}</div>
    <div className="actions"><a className="btn primary" href={tech?'#skills':'#projects'}><span className="jump"><PanelsTopLeft aria-hidden="true"/></span>{tech?'Explore skills':'View projects'}</a>
     <a href="#contact" className="btn secondary"><Mail/>Get in touch</a></div><Assistant/>
   </div>
@@ -182,9 +182,10 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
  </section>
 }
 function About(){
+ const {about}=usePublishing()
  return <section className="wrap story" id="about">
   <div className="aboutText">
-   <div><h2>About me</h2><p>I’m Prathamesh Jadhav, a 2026 Computer Science and Engineering graduate based in Nashik. I’m interested in Java backend and full-stack roles, especially work on APIs, databases and recovery from service failures.</p>
+   <div><h2>About me</h2><p>{about||"I’m Prathamesh Jadhav, a 2026 Computer Science and Engineering graduate based in Nashik. I’m interested in Java backend and full-stack roles, especially work on APIs, databases and recovery from service failures."}</p>
    <p>I built Minimal Reader so an essay stays available when the connection drops. In CausalOTel, I explored a harder question. How can an order service tell whether a payment went through after a timeout?</p></div>
    <div className="education"><GraduationCap/><h3>C-DAC · MET Nashik</h3><p>Post Graduate Certificate Programme in Advanced Computing</p>
     <span>August 2026 batch · In progress</span><h3>College of Engineering and Technology, Akola</h3><p>B.E. in Computer Science &amp; Engineering</p><span>Graduated in 2026</span><a href={resume} className="btn primary" download><Download/>Download résumé</a></div>

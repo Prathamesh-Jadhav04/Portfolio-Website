@@ -5,7 +5,7 @@ import {usePublishing} from './publishing'
 import {PanelsTopLeft as Bento} from 'lucide-react'
 import {gallerySwipe} from './preferences'
 import {notes} from './noteIndex'
-import {keywords,parseStack,techMatch,matches} from './discovery'
+import {keywords,parseStack,techMatch,matches,normalize} from './discovery'
 import {swipeStep} from './interactions'
 import ProjectTools from './ProjectTools'
 import {repositoryName} from './links'
@@ -129,7 +129,12 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  const dialog=useRef<HTMLDialogElement>(null)
  const closing=useRef(false)
  const project=projects[current]
- const pin=usePublishing().pin
+ const {pin,hidden=[],links=[]}=usePublishing()
+ const additions=scope===0?links.filter(p=>{
+  const text=normalize([p.name,p.tags,p.copy].join(' '))
+  return [...normalize(query).trim().split(/\s+/),...stack.map(k=>k.toLowerCase())].every(k=>k==='java'?/\bjava\b/.test(text):text.includes(k))
+ }):[]
+ if(alpha)additions.sort((a,b)=>a.name.localeCompare(b.name))
  const note=notes.find(n=>n.id===project?.id)
  const full=study(current)
  const hasDemo=illustrated(current)
@@ -245,7 +250,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   }
  }
  const pinned=projects.findIndex(p=>p.id===pin)
- const ranked=pinned<0?order:[pinned,...order.filter(i=>i!==pinned)]
+ const ranked=(pinned<0?order:[pinned,...order.filter(i=>i!==pinned)]).filter(i=>!hidden.includes(projects[i].id))
  const filtered=ranked.filter(i=>{
   const p=projects[i]
   if(scope===1&&!(p.web||p.stage==='Web app'))return false
@@ -268,7 +273,9 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  }
  function clear(){update({expanded:true,query:'',scope:0,stack:[]});search.current?.focus({preventScroll:true})}
  const visible=overview&&!expanded?filtered.slice(0,primary.length):filtered
- const cycle=filtered.includes(current)?filtered:ranked
+ const extra=featuredView?additions.slice(0,3):additions
+ const total=filtered.length+additions.length,shown=visible.length+extra.length
+ const cycle=filtered.includes(current)?filtered:ranked.includes(current)?ranked:[current,...ranked]
  function step(delta:number){
   if(cycle.length<2)return
   move(delta)
@@ -278,7 +285,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  {intro(()=>update({current:projects.findIndex(p=>p.id==='city')},true))}
  <section className="wrap projects" aria-label="Project gallery" id="projects">
   <div className="workHead">
-  <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
+  <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{shown===total?total+' '+(total===1?'project':'projects'):shown+' of '+total}</span></div>
   <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>
    <input ref={search} name="q" aria-keyshortcuts="/" aria-label="Search projects and technologies" placeholder="Find projects…" enterKeyHint="search" onKeyDown={e=>{if(e.key==="Escape"&&query){e.preventDefault();update({query:""})}}} autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
    {query&&<button type="button" className="icon" aria-label="Clear search" onClick={()=>{update({query:''});search.current?.focus()}}><X/></button>}
@@ -308,7 +315,10 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    <SaveNotice key={item.serial} item={item} title={titles[projects.findIndex(p=>p.id===item.id)]}
     undo={()=>bookmark(item.id,true)} remove={removeNotice}/>
   )}</div>
-  <div id="results" tabIndex={-1} className={list?'results list':bento?'results bento':'results'}
+  {!!extra.length&&<div className="publishedLinks">{extra.map(item=><a key={item.id} href={item.link} {...external}>
+    <span>{item.tags}</span><strong>{item.name}<ArrowUpRight aria-hidden="true"/></strong><p>{item.copy}</p>
+   </a>)}</div>}
+  <div id="results"  tabIndex={-1} className={list?'results list':bento?'results bento':'results'}
     onTouchStart={e=>{
      const t=e.touches[0]
      galleryStart.current=e.touches.length===1&&innerWidth<=767?{x:t.clientX,y:t.clientY,time:e.timeStamp}:null
@@ -338,17 +348,17 @@ export function Projects({intro,children,theme,commands,dismiss}:{
     </article>
    })}
   </div>
-  {overview&&<div className="expandProjects"><button className="btn primary" aria-expanded={expanded} aria-controls="results" onClick={()=>{
+  {overview&&(filtered.length>primary.length||additions.length>3)&&<div className="expandProjects"><button className="btn primary" aria-expanded={expanded} aria-controls="results" onClick={()=>{
    update({expanded:!expanded})
    requestAnimationFrame(()=>{
-    const target=expanded?document.getElementById('projects'):document.querySelector<HTMLElement>('#results article:nth-child('+ (primary.length+1) +') .shot')
+    const target=expanded?document.getElementById('projects'):document.querySelector<HTMLElement>('.publishedLinks a:nth-child(4),#results article:nth-child('+ (primary.length+1) +') .shot')
     if(!target)return
     if(expanded)trigger.current?.focus({preventScroll:true})
     else target.focus({preventScroll:true})
     target.scrollIntoView({block:expanded?'start':'nearest'})
    })
-  }}>{expanded?'Show featured projects':'Show all '+projects.length+' projects'}<ArrowDown/></button></div>}
-  {!filtered.length&&<div className="empty"><span className="emptyArt">{scope===3&&!saved.length?<Bookmark/>:<SearchX/>}</span><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
+  }}>{expanded?'Show featured projects':'Show all '+total+' projects'}<ArrowDown/></button></div>}
+  {!total&&<div className="empty"><span className="emptyArt">{scope===3&&!saved.length?<Bookmark/>:<SearchX/>}</span><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
    <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={()=>{clear()}}>Show all projects</button></div>}
   <dialog ref={dialog} className="projectDialog" aria-labelledby="project-title"
    onKeyDown={e=>{

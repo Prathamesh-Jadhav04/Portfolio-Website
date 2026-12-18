@@ -5,6 +5,7 @@
 <p id="status" role="status">Checking access…</p>
 <a id="login" class="pill" hidden target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Sign in with ChatGPT</a>
 <section id="report" hidden>
+<nav><a href="#metrics">Analytics</a><a href="#publishing">Settings</a><a href="#gallery">Projects</a><a href="#inbox">Inbox</a></nav>
 <div class="row"><span id="recent"></span><button id="csv">Export daily CSV</button></div>
 <div id="metrics"></div>
 <section class="card"><h2>Daily page views</h2><p>Portfolio and recruiter pages combined. Repeat views count. Dates use IST.</p><div id="bars"></div><div class="row"><small id="start"></small><small id="end"></small></div></section>
@@ -12,11 +13,29 @@
 <section class="card"><h2>Project opens</h2><p>Detail views, including repeat opens</p><div id="project"></div></section>
 <section class="card"><h2>Views by country</h2><p>Based on network location when available</p><div id="country"></div></section>
 </div>
-<section class="card"><h2>Publish settings</h2>
+<section class="card" id="publishing"><h2>Publish settings</h2>
 <p>Changes appear on the public portfolio after refresh.</p>
 <label><input type="checkbox" id="open"> Open to opportunities</label>
-<label>First project <select id="pin"></select></label>
+<label>First built-in project <select id="pin"></select></label>
+<label>Homepage introduction<textarea id="intro" rows="3" maxlength="180" placeholder="Leave blank for the original introduction"></textarea></label>
+<label>About me · first paragraph<textarea id="about" rows="5" maxlength="700" placeholder="Leave blank for the original paragraph"></textarea></label>
 <button id="save">Save changes</button> <span role="status" id="saved"></span></section>
-<div class="row"><h2>Inquiry inbox</h2><select aria-label="Filter by status" id="filter"><option value="">All statuses</option><option>New</option><option>Read</option><option>Replied</option><option>Archived</option></select><small>All dates · newest first</small></div>
-<p id="alerts"></p><div id="messages"></div><button hidden id="older">Load older messages</button>
+<section class="card" id="gallery">
+<div class="row"><h2>Project manager</h2><a href="/#projects" target="_blank" rel="noopener">View gallery ↗</a></div>
+<p>New links appear above the project grid. Hiding built-in cards keeps case studies and résumé links available elsewhere.</p>
+<form id="projectForm">
+<div class="split">
+<label>Project title<input required maxlength="80" id="projectTitle" placeholder="Project name"></label>
+<label>Technologies<input required maxlength="110" id="projectTags" placeholder="Java, React, SQL"></label>
+</div>
+<label>Description<textarea required maxlength="300" rows="3" id="projectCopy" placeholder="What does it do?"></textarea></label>
+<label>HTTPS project or repository link<input type="url" pattern="https://.+" required maxlength="500" id="projectUrl" placeholder="https://github.com/…"></label>
+<button id="publish">Add project</button> <button type="button" id="cancel" hidden>Cancel edit</button>
+</form>
+<p id="galleryStatus" role="status"></p>
+<div class="row"><input type="search" id="lookup" aria-label="Search projects" placeholder="Search projects"><select id="visibility" aria-label="Project visibility"><option value="">All projects</option><option value="shown">Visible</option><option value="hidden">Hidden</option><option value="added">Added here</option></select></div>
+<div id="inventory"></div>
+</section>
+<div class="row" id="inbox"><h2>Inquiry inbox</h2><select aria-label="Filter by status" id="filter"><option value="">All statuses</option><option>New</option><option>Read</option><option>Replied</option><option>Archived</option></select><small>All dates · newest first</small></div>
+<input type="search" aria-label="Search loaded inquiries" id="mailSearch" placeholder="Search loaded messages by name, email or text"><p role="status" id="mailCount"></p><p id="alerts"></p><div id="messages"></div><button hidden id="older">Load older messages</button>
 </section></main></body></html>

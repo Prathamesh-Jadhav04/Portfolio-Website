@@ -1,3 +1,4 @@
+import {chime} from './preferences'
 import {flushSync} from 'react-dom'
 import {cancelTheme,revealTheme} from './themeWipe'
 import {useEffect,useRef,useState} from 'react'
@@ -47,7 +48,7 @@ export function useAppearance(){
   requested.current=theme
   const commit=()=>{apply(theme);setManual(!!value);setDark(theme==="dark")}
   if(document.documentElement.dataset.theme===theme){cancelTheme();commit()}
-  else revealTheme(()=>flushSync(commit))
+  else {chime(true);revealTheme(()=>flushSync(commit))}
  }
  return {dark,manual,mac,choose,toggle:()=>choose(requested.current==='dark'?'light':'dark'),reset:()=>choose(null)}
 }

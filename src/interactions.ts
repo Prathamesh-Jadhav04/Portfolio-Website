@@ -11,7 +11,7 @@ export function sectionLinks(){
  function jump(e:MouseEvent){
   if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!(e.target instanceof Element))return
   const link=e.target.closest<HTMLAnchorElement>('a[href^="#"]')
-  if(!link||!link.closest('.mast,footer,.intro,.returnTop')||link.closest('dialog'))return
+  if(!link||link.closest('dialog')||link.target||link.hasAttribute('download'))return
   const id=link.hash.slice(1)
   const dest=document.getElementById(id)
   if(!dest)return
@@ -22,16 +22,16 @@ export function sectionLinks(){
    window.dispatchEvent(new Event('hashchange'))
   }
   const start=scrollY
-  const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0
+  const padding=Math.max(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0,(document.querySelector('.mast')?.getBoundingClientRect().height||0)+12)
   const distance=Math.abs(dest.getBoundingClientRect().top-padding)
   const duration=distance<2||matchMedia('(prefers-reduced-motion: reduce)').matches?0:
-   Math.min(760,240+Math.sqrt(distance)*8)
+   Math.min(1160,340+Math.sqrt(distance)*11)
   const time=performance.now()
   function tick(now:number){
    if(!dest?.isConnected||document.querySelector('dialog[open]'))return
    const t=duration?progress(now-time,duration):1
    const limit=document.documentElement.scrollHeight-innerHeight
-   const end=Math.max(0,Math.min(limit,scrollY+dest.getBoundingClientRect().top-padding))
+   const end=id==='home'?0:Math.max(0,Math.min(limit,scrollY+dest.getBoundingClientRect().top-padding))
    window.scrollTo({top:start+(end-start)*ease(t),behavior:'instant'})
    if(t<1)frame=requestAnimationFrame(tick)
    else{

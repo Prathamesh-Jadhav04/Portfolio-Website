@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {MousePointer2,Check,Palette,Volume2,VolumeX,Expand,ZoomIn,ZoomOut,X,MapPin,ArrowUpRight} from 'lucide-react'
-import {colors,colorFrom,chime,greeting,type Color} from './preferences'
+import {colors,colorFrom,audioSettings,volumeValue,chime,greeting,type Color} from './preferences'
 import {projects} from './projects'
 import {featured} from './Catalog'
 import {github,external} from './links'
@@ -14,6 +14,7 @@ function read(key:string){
 export function Personal({theme}:{theme:Appearance}){
  const box=useRef<HTMLDialogElement>(null)
  const [color,set]=useState<Color>('Rose'),[sound,enable]=useState(false),[name,edit]=useState(''),[hello,greet]=useState('')
+ const [volume,adjust]=useState(35)
  const [cursor,setCursor]=useState(true)
  function toggleCursor(on:boolean){
   setCursor(on)
@@ -22,7 +23,7 @@ export function Personal({theme}:{theme:Appearance}){
  }
  function accent(next:Color){document.documentElement.dataset.accent=next;set(next)}
  useEffect(()=>{
-  function sync(){setCursor(read('pj-cursor')!=='off');accent(colorFrom(read('pj-accent')));enable(read('pj-sound')==='on');edit(read('pj-visitor').slice(0,24))}
+  function sync(){const v=volumeValue(read("pj-volume"));adjust(v);audioSettings(read("pj-sound")==="on",v);setCursor(read('pj-cursor')!=='off');accent(colorFrom(read('pj-accent')));enable(read('pj-sound')==='on');edit(read('pj-visitor').slice(0,24))}
   function open(){greet(greeting(new Date().getHours()));box.current?.showModal()}
   sync()
   window.addEventListener('storage',sync)
@@ -32,7 +33,7 @@ export function Personal({theme}:{theme:Appearance}){
  useEffect(()=>{
   if(!sound)return
   function click(e:MouseEvent){
-   if(e.isTrusted&&e.target instanceof Element&&e.target.closest('.bookmark,.themeButton,.scopes button,.layout button,.launchLab,.swatches button,.projectTools button'))chime()
+   if(e.isTrusted&&e.target instanceof Element&&e.target.closest('.bookmark,.mast nav a,.skillPicker button,.scopes button,.layout button,.launchLab,.swatches button,.projectTools button'))chime()
   }
   document.addEventListener('click',click)
   return ()=>document.removeEventListener('click',click)
@@ -51,9 +52,12 @@ export function Personal({theme}:{theme:Appearance}){
  <label className="visitor">First name for your greeting
  <input placeholder="Optional" maxLength={24} autoComplete="off" value={name} onChange={e=>{edit(e.target.value);store('pj-visitor',e.target.value)}}/></label>
  <button className="soundToggle cursorToggle" role="switch" aria-checked={cursor} onClick={()=>toggleCursor(!cursor)}><MousePointer2/>Custom cursor<span>{cursor?'On':'Off'}</span></button>
- <button className="soundToggle" role="switch" aria-checked={sound} onClick={()=>{if(!sound)chime();store('pj-sound',sound?'off':'on');enable(!sound)}}>{sound?<Volume2/>:<VolumeX/>}Interface sounds<span>{sound?'On':'Off'}</span></button>
+ <button className="soundToggle" role="switch" aria-checked={sound} onClick={()=>{audioSettings(!sound,volume);if(!sound)chime(true);store('pj-sound',sound?'off':'on');enable(!sound)}}>{sound?<Volume2/>:<VolumeX/>}Interface sounds<span>{sound?'On':'Off'}</span></button>
+ <div className="volumeRow"><label htmlFor="pj-volume">Volume · {volume}%</label>
+ <input type="range" id="pj-volume" min="0" max="100" value={volume} onChange={e=>{const v=volumeValue(e.target.value);adjust(v);audioSettings(sound,v);store('pj-volume',String(v))}}/>
+ <button type="button" disabled={!sound||!volume} onClick={()=>chime(true)}>Test splash</button></div>
  <small>Preferences stay in this browser when storage is available.</small>
- <div className="prefTitle"><button onClick={()=>{accent('Rose');toggleCursor(true);enable(false);edit('');store('pj-accent','Rose');store('pj-sound','off');store('pj-visitor','');theme.reset()}}>Reset defaults</button>
+ <div className="prefTitle"><button onClick={()=>{accent('Rose');toggleCursor(true);audioSettings(false,35);adjust(35);store('pj-volume','35');enable(false);edit('');store('pj-accent','Rose');store('pj-sound','off');store('pj-visitor','');theme.reset()}}>Reset defaults</button>
  <button className="btn primary" onClick={()=>box.current?.close()}>Done</button></div>
  </dialog></>
 }

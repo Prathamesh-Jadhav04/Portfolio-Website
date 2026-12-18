@@ -5,9 +5,11 @@ function add(parent,tag,text){
  parent.append(item)
  return item
 }
-let cursor=0,active
+let cursor=0,active,initialJump=false
 function reset(){
  by('report').hidden=by('controls').hidden=by('logout').hidden=by('login').hidden=true
+ by('intro').value=by('about').value=by('mailSearch').value=by('mailCount').textContent=''
+ clearEditor();inventory=[];by('inventory').replaceChildren();by('galleryStatus').textContent=''
  by('csv').onclick=null
  for(const id of ['pin','saved','recent','country','project','metrics','bars','messages','alerts','start','end'])by(id).replaceChildren()
  cursor=0
@@ -17,10 +19,14 @@ function render(data,append){
  for(const kind of ['country','project'])breakdown(data,kind)
  by('csv').onclick=()=>exportDaily(data)
  if(!append){
+  inventory=[...(data.settings.links||[]),...data.projects.map(p=>({...p,hidden:data.settings.hidden?.includes(p.id)||false}))]
+  drawGallery()
+  by('intro').value=data.settings.intro||''
+  by('about').value=data.settings.about||''
   by('open').checked=data.settings.open
   by('pin').replaceChildren(new Option('Default order',''))
-  for(const p of data.projects)by('pin').add(new Option(p.name,p.id))
-  by('pin').value=data.settings.pin
+  for(const p of data.projects)if(!data.settings.hidden?.includes(p.id))by('pin').add(new Option(p.name,p.id))
+  by('pin').value=data.settings.hidden?.includes(data.settings.pin)?'':data.settings.pin
   by('saved').textContent=''
  }
  const sum=k=>data.daily.reduce((n,d)=>n+d[k],0)
@@ -71,9 +77,14 @@ function render(data,append){
   cursor=msg.id
  }
  if(!inbox.children.length)add(inbox,'p','No inquiries yet.')
+ filterMail()
  by('older').hidden=!data.more
  by('report').hidden=by('controls').hidden=false
  by('status').textContent='Updated '+new Date().toLocaleTimeString()
+ if(!append&&location.hash&&['#gallery','#inbox','#metrics','#publishing'].includes(location.hash)&&!initialJump){
+  initialJump=true
+  document.getElementById(location.hash.slice(1))?.scrollIntoView()
+ }
 }
 async function load(append=false){
  active?.abort()
@@ -152,7 +163,7 @@ async function change(payload,control){
 }
 by('save').onclick=async()=>{
  by('saved').textContent='Saving…'
- const ok=await change({action:'settings',open:by('open').checked,pin:by('pin').value},by('save'))
+ const ok=await change({action:'settings',open:by('open').checked,pin:by('pin').value,intro:by('intro').value,about:by('about').value},by('save'))
  by('saved').textContent=ok?'Published':'Could not save'
 }
 by('filter').onchange=()=>load()
@@ -165,3 +176,80 @@ setInterval(async()=>{
   showRecent((await res.json()).recent)
  }catch{by('recent').textContent='Live counts unavailable'}
 },30000)
+
+let inventory=[],editing='',busy=false
+function clearEditor(){
+ editing=''
+ by('projectForm').reset()
+ by('publish').textContent='Add project'
+ by('cancel').hidden=true
+}
+function drawGallery(){
+ const box=by('inventory')
+ box.replaceChildren()
+ const q=by('lookup').value.toLowerCase().trim(),filter=by('visibility').value
+ for(const p of inventory){
+  if(![p.name,p.tags,p.copy].join(' ').toLowerCase().includes(q))continue
+  if(filter==='hidden'&&!p.hidden||filter==='shown'&&p.hidden||filter==='added'&&!p.link)continue
+  const row=add(box,'div','')
+  row.className='entry'
+  const title=add(row,'div','')
+  add(title,'b',p.name)
+  add(title,'small',(p.hidden?'Hidden':'Visible')+(p.link?' · Added here':' · Built-in'))
+  const action=(text,fn)=>{
+   const button=add(row,'button',text)
+   button.disabled=busy
+   button.onclick=()=>fn(button)
+   button.setAttribute('aria-label',text+' '+p.name)
+  }
+  if(p.link)action('Edit',()=>{
+   editing=p.id
+   by('projectTitle').value=p.name;by('projectCopy').value=p.copy
+   by('projectTags').value=p.tags;by('projectUrl').value=p.link
+   by('cancel').hidden=false;by('publish').textContent='Update project'
+   by('projectTitle').focus({preventScroll:true});by('projectForm').scrollIntoView({block:'start'})
+  })
+  action(p.hidden?'Restore':'Hide',button=>publishGallery({id:p.id,op:p.hidden?'restore':'hide'},button))
+  if(p.link)action('Delete',button=>{
+   if(confirm('Permanently delete “'+p.name+'”? You can hide it instead.'))publishGallery({op:'delete',id:p.id},button)
+  })
+ }
+ if(!box.childElementCount)add(box,'p','No matching projects.')
+}
+async function publishGallery(payload,control){
+ if(busy)return
+ busy=true
+ const message=by('galleryStatus')
+ message.textContent='Saving…'
+ by('projectForm').inert=true;by('inventory').inert=true
+ try{
+  if(!await change({action:'gallery',...payload},control)){
+   message.textContent='Could not save. Check the HTTPS link and fields. Up to 40 added projects are supported.'
+   return
+  }
+  if(['edit','create'].includes(payload.op)||payload.op==='delete'&&editing===payload.id)clearEditor()
+  await load()
+  message.textContent='Saved. Refresh the portfolio to see changes.'
+ }finally{
+  busy=false;by('projectForm').inert=false;by('inventory').inert=false
+  drawGallery()
+ }
+}
+by('lookup').oninput=by('visibility').onchange=drawGallery
+by('cancel').onclick=clearEditor
+by('projectForm').onsubmit=e=>{
+ e.preventDefault()
+ publishGallery({op:editing?'edit':'create',id:editing,name:by('projectTitle').value.trim(),tags:by('projectTags').value.trim(),copy:by('projectCopy').value.trim(),link:by('projectUrl').value.trim()},by('publish'))
+}
+
+function filterMail(){
+ const query=by('mailSearch').value.toLowerCase().trim()
+ const messages=by('messages').querySelectorAll('article')
+ let n=0
+ for(const message of messages){
+  message.hidden=!message.textContent.toLowerCase().includes(query)
+  if(!message.hidden)n++
+ }
+ by('mailCount').textContent=query?n+' of '+messages.length+' loaded messages match':''
+}
+by('mailSearch').oninput=filterMail

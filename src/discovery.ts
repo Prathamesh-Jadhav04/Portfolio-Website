@@ -14,7 +14,7 @@ export function techMatch(i:number,tag:string){
  return p.tags.some(t=>tag==='Java'?/^java(\s|$)/i.test(t):t.toLowerCase().includes(tag.toLowerCase()))||
  (tag==='Java'&&(p.id==='canteen'||p.tags.includes('Spring Boot')))
 }
-function normalize(value:string){
+export function normalize(value:string){
  return value.toLowerCase().replace(/\bspring[-_ ]?boot\b/g,'spring boot').replace(/\bdot[- ]?net\b/g,'.net').replace(/(^|[ ,/])js\b/g,'$1javascript').replace(/(^|[ ,/])ts\b/g,'$1typescript').replace(/[,\/]+/g,' ')
 }
 export function matches(i:number,title:string,query:string){

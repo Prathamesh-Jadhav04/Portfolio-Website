@@ -12,19 +12,44 @@ export function gallerySwipe(startX:number,dx:number,dy:number,ms:number,width:n
  if(!sequence.includes(scope))return scope
  return sequence[sequence.indexOf(scope)+(dx<0?1:-1)]??scope
 }
-let audio:AudioContext|undefined
-export function chime(){
- if(typeof AudioContext==='undefined')return
+let audio:AudioContext|undefined,master:GainNode|undefined
+let level=35,enabled=false
+export function volumeValue(raw:string){
+ const n=raw.trim()?Number(raw):35
+ return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):35
+}
+export function audioSettings(on:boolean,value:number){
+ enabled=on;level=value
+ if(master&&audio)master.gain.setTargetAtTime(on?level/100:0,audio.currentTime,.015)
+}
+export function chime(water=false){
+ if(!enabled||!level||typeof AudioContext==='undefined')return
  try{
-  audio??=new AudioContext()
-  const ctx=audio
+  const ctx=audio??=new AudioContext()
+  if(!master){master=ctx.createGain();master.gain.value=level/100;master.connect(ctx.destination)}
   if(ctx.state==='suspended')void ctx.resume().catch(()=>{})
-  const tone=ctx.createOscillator(),gain=ctx.createGain(),time=ctx.currentTime
-  tone.frequency.setValueAtTime(680,time)
-  tone.frequency.exponentialRampToValueAtTime(920,time+.07)
-  gain.gain.setValueAtTime(.0001,time)
-  gain.gain.exponentialRampToValueAtTime(.025,time+.009)
-  gain.gain.exponentialRampToValueAtTime(.0001,time+.105)
-  tone.connect(gain);gain.connect(ctx.destination);tone.start(time);tone.stop(time+.11)
+  const time=ctx.currentTime
+  function tone(at:number,f:number,to:number,peak:number,length:number){
+   const o=ctx.createOscillator(),g=ctx.createGain(),t=time+at
+   o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+length*.6)
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.012)
+   g.gain.exponentialRampToValueAtTime(.0001,t+length)
+   o.connect(g);g.connect(master!);o.start(t);o.stop(t+length)
+  }
+  if(!water)return tone(0,680,920,.045,.12)
+  const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.82),ctx.sampleRate)
+  const samples=noise.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain()
+  src.buffer=noise;filter.type='bandpass';filter.frequency.setValueAtTime(1800,time)
+  filter.frequency.exponentialRampToValueAtTime(360,time+.8)
+  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(.16,time+.075)
+  g.gain.exponentialRampToValueAtTime(.0001,time+.8)
+  src.connect(filter);filter.connect(g);g.connect(master);src.start()
+  tone(.018,350,105,.11,.28)
+  ;[.13,.23,.39,.62,.89,1.17].forEach((delay,i)=>{
+   const hz=[500,780,390,670,460,830][i]
+   tone(delay,hz,hz*1.85,.066/(1+i*.3),.205)
+  })
  }catch{/* Audio is optional. */}
 }

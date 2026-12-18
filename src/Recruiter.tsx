@@ -1,3 +1,5 @@
+import {sectionLinks} from './interactions'
+import {audioSettings,volumeValue} from './preferences'
 import {RecruiterBrief,SourceProof} from './RecruiterBrief'
 import {usePublishing} from './publishing'
 import {useState,useEffect} from 'react'
@@ -63,6 +65,13 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
   history.replaceState(history.state,'',url)
   setFull(value)
  }
+ useEffect(sectionLinks,[])
+ useEffect(()=>{
+  function sync(){try{audioSettings(localStorage.getItem('pj-sound')==='on',volumeValue(localStorage.getItem('pj-volume')||''))}catch{}}
+  sync()
+  window.addEventListener('storage',sync)
+  return ()=>window.removeEventListener('storage',sync)
+ },[])
  return <div className="cvPage">
   <a href="#profile" className="skip">Skip to résumé</a>
   <div className="mast"><header className="wrap">

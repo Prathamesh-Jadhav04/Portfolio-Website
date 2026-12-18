@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react'
-type Settings={open:boolean,pin:string}
+type Settings={open:boolean,pin:string,intro?:string,about?:string,hidden?:string[],links?:{id:string,name:string,copy:string,tags:string,link:string}[]}
 let pending:Promise<Settings>|undefined
 export function usePublishing(){
  const [settings,set]=useState<Settings>({open:true,pin:''})

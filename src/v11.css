@@ -145,7 +145,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)}
 :root[data-theme-wipe] *, :root[data-theme-wipe] *::before, :root[data-theme-wipe] *::after{
  transition:none!important
 }
-:root[data-theme-wipe]::view-transition-group(root){animation-duration:1000ms}
+:root[data-theme-wipe]::view-transition-group(root){animation-duration:2050ms}
 :root[data-theme-wipe]::view-transition-old(root),
 :root[data-theme-wipe]::view-transition-new(root){
  animation:none;
@@ -155,7 +155,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)}
 :root[data-theme-wipe]::view-transition-old(root){z-index:1}
 :root[data-theme-wipe]::view-transition-new(root){
  z-index:2;
- animation:themeDecagon 1000ms cubic-bezier(.36,.04,.56,1) both
+ animation:themeDecagon 2050ms cubic-bezier(.36,.04,.56,1) both
 }
 @keyframes themeDecagon{
  from{clip-path:var(--wipe-start)}

@@ -4,6 +4,16 @@
 
 Main contains the React, TypeScript and Vite portfolio. The [earlier Next.js developer console](https://github.com/Prathamesh-Jadhav04/Portfolio-Website/tree/319caadae1bd3a48adc1bb4c77c47e8c0dabc7de) is preserved in Git history.
 
+## Version 2.4.0 · Motion and dashboard update
+
+- The theme button starts a 2.05-second wave with 22 detached droplets. Reduced motion skips the effect. Browsers with View Transitions but no path clipping retain the decagon.
+- Use Personalize → Interface sounds to opt in. Volume starts at 35%, includes a splash preview and persists in local browser storage. Pixel City music remains independent.
+- Section jumps follow the moving target below the floating header. Wheel, touch and keyboard input cancel the animation.
+- The authenticated dashboard edits the homepage intro, first About paragraph, availability and first built-in card. Leave custom text blank to restore defaults.
+- Project manager supports 40 added HTTPS links, edit, hide, restore, search and confirmed deletion. New links appear above the gallery. Built-in cards can be hidden from the gallery. Their source, case studies, API, résumé references and direct links remain available. These are display settings, not privacy controls.
+- Inbox search filters loaded messages. Use Load older for earlier messages. Existing settings storage is reused without a migration.
+- Run `npm run verify` for local tests including admin permissions, link validation, visibility, water geometry and volume.
+
 ## Version 2.4.0
 
 - Floating navigation, glass controls, section progress and a compact mobile menu.

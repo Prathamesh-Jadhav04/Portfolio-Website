@@ -91,3 +91,41 @@
  .skillPicker button{padding-right:26px}
  .skillPicker button svg{position:absolute;right:7px}
 }
+
+/* A common press, disabled and keyboard language, including modal actions. */
+@media screen {
+ :where(button,.btn,a[role=button],select){font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ :where(button:not(.shot),.btn,select){border-radius:999px;font-weight:600}
+ :is(button,a[href],select,input,textarea,summary):focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+ button:disabled{opacity:.56;cursor:not-allowed}
+ :is(.sample,.toolbar,.proofLinks,.projectTools,.contactLead .links,.cvJump,.stackFilter,.options,.layout,.techBullets,.skillPicker,.browse,.footnav,.modalbar,.proofTabs,.account) :is(button,a):not(.shot,.brand){min-height:42px;border-radius:999px}
+ :is(.sample,.proofLinks,.projectTools,.contactLead .links,.cvJump,.stackFilter,.proofTabs) :is(button,a):not([aria-current],[aria-pressed=true],.btn){
+  background:var(--color-soft);padding:9px 15px;color:var(--color-ink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px
+ }
+ .account .icon,.modalbar .icon{min-width:40px}
+ .contactLead .links{flex-wrap:wrap;gap:8px}
+ .heroArt .pause,.heroArt .profileOpen{background:var(--surface-glass);color:var(--color-ink);border:1px solid var(--color-rule)}
+ .heroArt :is(.pause,.profileOpen):hover{color:var(--page);background:var(--color-ink)}
+ .skillPicker button[aria-pressed=true]:hover{background:var(--color-ink);color:var(--page)}
+}
+@media(hover:hover){
+ :is(.sample,.proofLinks,.projectTools,.contactLead .links,.cvJump,.stackFilter,.proofTabs) :is(button,a):not([aria-current],[aria-pressed=true],.btn):hover{color:var(--focus);background:var(--color-tint)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html,dialog,.commandList,.askFeed,.labPane,.browse,.proofTabs{scroll-behavior:smooth}
+ :where(button,.btn,.proofLinks a,.proofTabs a,.links a,select){transition:background-color .18s,color .18s,box-shadow .18s,scale .16s var(--ease)}
+ :where(button:enabled,.btn,.proofLinks a,.proofTabs a,.links a):active{scale:.965}
+}
+.volumeRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 14px;margin-top:12px}
+.volumeRow label{font-size:.875rem;font-weight:600}
+.volumeRow input{width:100%;height:38px;accent-color:var(--focus);padding:0;cursor:pointer}
+.volumeRow button{grid-area:1/2/3/3;min-height:42px;padding:0 14px;border-radius:24px;background:var(--color-soft);color:var(--color-ink)}
+.publishedLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin:20px 0 28px}
+.publishedLinks a{display:block;padding:22px;border-radius:22px;background:var(--color-soft);overflow-wrap:anywhere;transition:background-color .18s}
+.publishedLinks a:hover{background:var(--color-tint)}
+.publishedLinks span{color:var(--focus);font-weight:600;font-size:.875rem}
+.publishedLinks strong{display:flex;align-items:center;justify-content:space-between;font-size:1.25rem;letter-spacing:-.025em;margin:8px 0}
+.publishedLinks svg{flex:none}
+.publishedLinks p{color:var(--color-muted);line-height:1.5}
+.hero .introCopy p,#about p{overflow-wrap:anywhere}
+@media(max-width:400px){.account .icon{min-width:32px}}
