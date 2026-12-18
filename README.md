@@ -42,3 +42,12 @@ Open **Match a role** on the home page to paste a description or try one of four
 **Ask** and **Interview** support English, Hindi and Marathi. Project names and technical tags remain in English. Job text and practice answers stay in memory until the dialog closes. Three practice questions include sample answers and a review list. English AI summaries and coaching require an available browser model. No cloud model key is required.
 
 Voice input requires explicit activation and browser permission. The browser may use an external speech recognition service. The transcript is editable before submission. Playback depends on installed voices. Text controls remain available without speech support.
+
+## Version 1.9
+
+Choose **Developer mode** on the homepage or from the command palette. The terminal understands a fixed set of portfolio commands. Try `help`, `ls`, `find java`, `open reader`, `api`, `activity` and `clear`. Arrow keys recall previous commands. The terminal has no shell access.
+
+- The HTML and CSS playground renders in a sandboxed frame. Drafts last until the workspace closes.
+- The API panel calls `GET /api/projects`. Use `?id=reader` or filter by an exact tag such as `?skill=Java`. Only public catalog fields are returned.
+- Activity shows public author commits when GitHub responds. A dated repository snapshot including collaborators is available when refresh fails. The globe maps days to dots, with larger pink dots for busier days. Select a repository to filter the timeline.
+- LeetCode and HackerRank remain placeholders until the profile links are confirmed.
