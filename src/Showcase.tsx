@@ -1,7 +1,7 @@
 import {readPair} from './discovery'
 import Share from './Share'
 import {useEffect,useRef,useState} from 'react'
-import {Award,BookOpen,CalendarDays,Check,ChevronDown,Columns2,Github,GraduationCap,Layers,Network,SquareCode} from 'lucide-react'
+import {Braces,Globe,Database,FlaskConical,Award,BookOpen,CalendarDays,Check,ChevronDown,Columns2,Github,GraduationCap,Layers,Network,SquareCode} from 'lucide-react'
 import {featured,type Project} from './Catalog'
 import {projects} from './projects'
 import {external,github} from './links'
@@ -18,6 +18,7 @@ const designs=featured.map(getProject)
 const choices=[...designs,...projects.filter(p=>!featured.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name))]
 const projectHref=(id:string)=>'/?project='+id+'#projects'
 const sourceHref=(path:string)=>path.startsWith('https:')?path:github+'/'+path
+const groupIcons=[Braces,Globe,Database,FlaskConical]
 const groups=[
  ['Languages',['Java','Python','JavaScript','TypeScript','C#','C++']],
  ['Web',['Spring Boot','React','Next.js','ASP.NET Core MVC','Node.js','Express','Flask']],
@@ -44,10 +45,10 @@ function Matrix(){
  const matches=choices.filter(p=>p.stage!=='Planning'&&p.stage!=='Training starter'&&(p.tags.includes(skill)||(skill==='GitHub Actions'&&p.id==='reader')))
  return <div className="matrix">
   <div className="skillPicker">
-   {groups.map(([category,tags])=><div key={category}>
-    <h3>{category}</h3>
-    <div>{tags.map(tag=><button key={tag} aria-pressed={skill===tag} onClick={()=>select(tag)}>{tag}</button>)}</div>
-   </div>)}
+   {groups.map(([category,tags],index)=>{const Symbol=groupIcons[index];return <div key={category}>
+    <h3><Symbol aria-hidden="true"/>{category}</h3>
+    <div>{tags.map(tag=><button key={tag} aria-pressed={skill===tag} onClick={()=>select(tag)}>{tag}{skill===tag&&<Check aria-hidden="true"/>}</button>)}</div>
+   </div>})}
   </div>
   <div ref={proof} className="skillProof">
    <div role="status"><h3>{skill}</h3>{skill==='C++'?<span>Coursework</span>:<span>{matches.length} {matches.length===1?'project':'projects'}</span>}</div>

@@ -1,0 +1,93 @@
+@media screen{
+ /* Keep header geometry constant so a scroll never moves the content. */
+ #home .mast,#home .mast.raised{
+  background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;pointer-events:none
+ }
+ #home .mast header{pointer-events:auto;isolation:isolate}
+ #home .mast header:before,#home .mast.raised header:before{
+  content:"";position:absolute;inset:6px max(-22px,-1.8vw);z-index:-1;
+  border:1px solid var(--color-rule);border-radius:100px;background:var(--page);
+  box-shadow:0 4px 18px #11112908,inset 0 1px #ffffff20
+ }
+ #home .mast.raised header:before{box-shadow:0 10px 32px #0d0c2214,0 2px 5px #0d0c2207,inset 0 1px #ffffff35}
+ #home .readingLine{inset:0 0 auto;height:2px}
+ @supports (backdrop-filter:blur(1px)){
+  #home .mast header:before,#home .mast.raised header:before,#home header nav.open{
+   background:color-mix(in srgb,var(--page) 86%,transparent);
+   backdrop-filter:blur(22px) saturate(155%)
+  }
+ }
+ #home .hero .roleStatus{width:fit-content;color:var(--color-muted);font-size:.86rem}
+ .photoLoader{position:absolute;inset:0;display:grid;place-items:center;font:clamp(3rem,8vw,6rem) Signature,cursive;color:var(--color-muted)}
+ .heroArt[data-photo=failed] .originalDP{visibility:hidden}
+ .heroArt .profileOpen,.heroArt .pause{border:1px solid #fff9;box-shadow:0 3px 16px #10102a16}
+ .quickLook{display:none}
+ :root[data-pointer=custom] #projects .shot{cursor:var(--pj-inspect,pointer)}
+ .skillPicker h3,.skillPicker button{display:inline-flex;align-items:center;gap:8px}
+ .skillPicker h3 svg{height:30px;width:30px;padding:6px;border-radius:10px;background:var(--color-tint);color:var(--focus)}
+ .skillPicker button{min-height:40px;position:relative}
+ .skillPicker button svg{width:15px;height:15px;stroke-width:2.5}
+ .skillPicker button:is(:hover,:focus-visible){border-color:var(--focus)}
+ .projects .noticePill{border-radius:32px;min-height:56px;padding-left:12px;gap:10px}
+ .projects .noticePill>svg{width:32px;height:32px;border-radius:50%;padding:7px;background:var(--page);color:var(--color-ink)}
+ .projects .noticePill button{min-width:42px;min-height:40px}
+ .projects .noticeSlot>div{filter:drop-shadow(0 4px 8px #08061720)}
+ .networkNotice:has(>span)~main .saveFeedback{bottom:calc(82px + env(safe-area-inset-bottom))}
+ @media(max-width:845px){
+  #home .mast header:before,#home .mast.raised header:before{inset:6px -9px;border-radius:25px}
+  #home header nav.open{border-radius:22px;padding:10px 14px;max-height:calc(100dvh - 100px);overflow:auto}
+  #home header nav.open a{min-height:44px;display:flex;align-items:center;border-radius:14px;padding:0 14px}
+  #home header nav.open a[aria-current]{background:var(--color-soft);color:var(--focus)}
+  .skillPicker button{min-height:44px}
+ }
+ @media(min-width:846px){
+  #home .mast header{height:88px}
+  #home .mast header:before,#home .mast.raised header:before{inset:10px max(-24px,-2vw)}
+ }
+}
+@media screen and (hover:hover) and (pointer:fine){
+ .results .thumb .quickLook{display:block;position:absolute;inset:auto 10px 10px;padding:11px 14px;background:var(--page);color:var(--color-ink);font-size:.87rem;font-weight:500;line-height:1.4;letter-spacing:-.01em;text-align:left;border-radius:13px;pointer-events:none;opacity:0;box-shadow:0 3px 14px #17132c12}
+ .quickLook span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ .results .shot:is(:hover,:focus-visible) .quickLook{opacity:1}
+ @supports(backdrop-filter:blur(1px)){
+  .results .shot:is(:hover,:focus-visible) .quickLook{background:var(--surface-glass);backdrop-filter:blur(16px) saturate(145%)}
+ }
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ #home .mast header:before{transition:box-shadow .28s var(--ease)}
+ #home header nav.open{animation:menu24 .24s var(--ease);transform-origin:top}
+ .heroArt[data-photo=loading] .photoLoader{animation:wait24 1.25s ease-in-out infinite alternate}
+ .heroArt[data-photo=ready] .originalDP{animation:resolve24 .36s var(--ease)}
+ .results .quickLook{transform:translateY(9px);transition:opacity .18s,transform .28s var(--ease)}
+ .results .shot:is(:hover,:focus-visible) .quickLook{transform:none;transition-delay:.12s}
+ .skillPicker button svg{animation:tick24 .22s var(--ease)}
+ .skillPicker h3 svg{transition:transform .26s var(--ease)}
+ .skillPicker>div:focus-within h3 svg{transform:rotate(-7deg) scale(1.1)}
+ .projects .noticePill{animation:confirm24 .34s cubic-bezier(.21,1.3,.4,1)}
+ @keyframes confirm24{from{opacity:0;transform:translateY(12px) scale(.9)}}
+ @keyframes tick24{from{opacity:0;transform:rotate(-28deg) scale(.6)}}
+ @keyframes wait24{from{opacity:.3}to{opacity:.75}}
+ @keyframes resolve24{from{opacity:.3;clip-path:inset(0 0 16% round 18px)}to{opacity:1;clip-path:inset(0 round 0)}}
+ @keyframes menu24{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+ @supports(animation-timeline:view()){
+  .writing>div>a img{animation:note24 linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  @keyframes note24{from{scale:1.06}to{scale:1}}
+ }
+}
+/* Reserve the lower part of each thumbnail for the description. */
+@media (hover:hover) and (pointer:fine){
+ .results:not(.list) .thumb .openShot{translate:var(--mx,0px) clamp(-5px,var(--my,0px),8px)}
+}
+@media (min-width:846px) and (max-width:1130px){
+ #projects .results:not(.list):not(.bento){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media screen{
+ .results:not(.list) article{container-type:inline-size}
+ @container (max-width:255px){
+  .results:not(.list) .meta small{display:none}
+  .results .thumb .quickLook{font-size:.81rem;padding:8px 10px}
+  .quickLook span{-webkit-line-clamp:2}
+ }
+ .skillPicker button{padding-right:26px}
+ .skillPicker button svg{position:absolute;right:7px}
+}

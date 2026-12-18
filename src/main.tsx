@@ -23,3 +23,5 @@ import './lab.css'
 import './premium.css'
 import './refine.css'
 import './feedback.css'
+
+import './motion24.css'

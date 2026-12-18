@@ -329,7 +329,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
     const p=projects[i],starred=saved.includes(p.id),Icon=p.icon
     return <article key={p.id} data-project={p.id}>
      <button className="shot" aria-haspopup="dialog" onClick={()=>update({current:i},true)} aria-label={'View '+p.name}>
-      <span className="thumb"><Cover i={i}/><span className="openShot" aria-hidden="true"><ArrowUpRight/></span><span className="peek" aria-hidden="true">{p.tags.slice(0,2).join(' · ')}</span></span>
+      <span className="thumb"><Cover i={i}/><span className="openShot" aria-hidden="true"><ArrowUpRight/></span>{!list&&<span className="quickLook" aria-hidden="true"><span>{p.copy}</span></span>}</span>
       <span className="meta"><span className={'symbol symbol'+(i%8)}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong>{illustrated(i)&&<small>{i===1?'Concept':study(i)?'Case study':p.stage==='Course project'?'Course':p.stage==='Web app'?'Web':'Practice'}</small>}</span>
       {!list&&<span className="cardStack">{p.tags.slice(0,3).join(" · ")}</span>}
       {list&&<span className="summary">{p.copy}</span>}

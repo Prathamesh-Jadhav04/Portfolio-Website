@@ -128,6 +128,11 @@ const words=['web apps.','APIs.','interfaces.']
 const stack=['React and JavaScript for browser interfaces','Java and ASP.NET Core MVC for backend services','SQL for data and Selenium for browser tests']
 function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
  const hiring=usePublishing().open
+ const photo=useRef<HTMLImageElement>(null)
+ const [portrait,setPortrait]=useState<'loading'|'ready'|'failed'>('loading')
+ useEffect(()=>{
+  if(photo.current?.complete)setPortrait(photo.current.naturalWidth?'ready':'failed')
+ },[])
  const hero=useRef<HTMLElement>(null)
  const [tech,setTech]=useState(false)
  const [index,rotate]=useState(0)
@@ -164,8 +169,9 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
    <div className="actions"><a className="btn primary" href={tech?'#skills':'#projects'}><span className="jump"><PanelsTopLeft aria-hidden="true"/></span>{tech?'Explore skills':'View projects'}</a>
     <a href="#contact" className="btn secondary"><Mail/>Get in touch</a></div><Assistant/>
   </div>
-  <div className="heroArt">
-   <img className="originalDP" aria-hidden={tech} src="/prathu-hd.webp" alt="Prathamesh’s illustrated avatar" width="1254" height="1254" fetchPriority="high"/>
+  <div className="heroArt" data-photo={portrait}>
+   {!tech&&portrait!=='ready'&&<span className="photoLoader" aria-hidden="true">PJ</span>}
+   <img className="originalDP" ref={photo} onLoad={()=>setPortrait("ready")} onError={()=>setPortrait("failed")} aria-hidden={tech} src="/prathu-hd.webp" alt="Prathamesh’s illustrated avatar" width="1254" height="1254" fetchPriority="high"/>
    {tech&&<div className="featureCity">
     <Skyline day={day} paused={paused}/>
     <button className="icon daylight" onClick={()=>setDay(!day)} aria-label={day?'Show night scene':'Show day scene'}>{day?<Moon/>:<Sun/>}</button>

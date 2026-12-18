@@ -595,7 +595,8 @@ try{
  window.dispatchEvent(new CustomEvent('pj-cursor',{detail:false}))
  assert.equal(styles20.size,0)
  window.dispatchEvent(new CustomEvent('pj-cursor',{detail:true}))
- assert.equal(styles20.size,2)
+ assert.equal(styles20.size,3)
+ assert.match(styles20.get('--pj-inspect'),/3 2, pointer$/)
  media20.matches=false
  media20.dispatchEvent(new Event('change'))
  assert.equal(styles20.size,0)
@@ -706,3 +707,8 @@ assert.ok(discovery.matches(0,'Minimal Reader','js, rss'))
 assert.ok(discovery.matches(1,'Smart Canteen','SpringBoot/React'))
 assert.ok(discovery.matches(2,'Shopping','dotnet'))
 console.log('Passed search aliases, separators and shared filter URLs')
+
+assert.equal((home.match(/class="quickLook"/g)||[]).length,8)
+assert.match(home,/class="photoLoader"/)
+assert.match(home,/class="skillPicker"/)
+console.log('Passed project previews, portrait loading placeholder and skills markup')

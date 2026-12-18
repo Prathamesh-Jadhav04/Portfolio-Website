@@ -4,6 +4,15 @@
 
 Main contains the React, TypeScript and Vite portfolio. The [earlier Next.js developer console](https://github.com/Prathamesh-Jadhav04/Portfolio-Website/tree/319caadae1bd3a48adc1bb4c77c47e8c0dabc7de) is preserved in Git history.
 
+## Version 2.4.0
+
+- Floating navigation, glass controls, section progress and a compact mobile menu.
+- Project summaries on hover and keyboard focus. Touch users open the same details in one tap.
+- Hardware cursor for project previews, skill category icons and active checkmarks.
+- Portrait loading monogram and error fallback without a blocking splash screen.
+- Save confirmations with Undo and an offline-safe layout.
+- Existing magnetic controls, page transitions and decagon theme wipe respect reduced motion.
+
 ## Version 2.3.0
 
 Released 18 December 2026. [Explore the gallery](https://prathamesh-jadhav.juicyguild1.chatgpt.site/?all=1#projects) or [read the illustrated notes](https://prathamesh-jadhav.juicyguild1.chatgpt.site/#notes).
