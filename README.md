@@ -4,6 +4,27 @@
 
 Main contains the React, TypeScript and Vite portfolio. The [earlier Next.js developer console](https://github.com/Prathamesh-Jadhav04/Portfolio-Website/tree/319caadae1bd3a48adc1bb4c77c47e8c0dabc7de) is preserved in Git history.
 
+## Version 2.1.0
+
+Released 18 December 2026. [Open the project gallery](https://prathamesh-jadhav.juicyguild1.chatgpt.site/#projects) to try the changes.
+
+| Interaction | What changed | How to check |
+| --- | --- | --- |
+| Confirmation pulse | Successful saves and clipboard writes pulse briefly. Project details now show Undo inside the dialog. | Save a project and choose Undo. Check that the original state returns. |
+| Expand in place | Filters expand from the same panel. Closed controls leave the tab order. | Open Filters and press Escape. Focus returns to Filters. |
+| Icon crossfade | Paired icons share one slot and briefly blur as they change. | Toggle the mobile menu or pause the hero. Watch the label stay in place. |
+| Elastic edges | The overflowing project scope strip resists outward horizontal touch drags up to 16 px. Page scrolling stays native. | On a narrow touchscreen, pull at either end and release. Try a vertical swipe too. |
+| Mask reveal | The introduction, opening filters and project notices use a short directional reveal where supported. | Reload the homepage and open Filters. |
+| Focus | Empty search highlights the field and softens nearby controls and results. | Type a query or leave the field to restore full contrast. |
+| Fitts’s law | Key touch controls have at least 44 px targets. Undo sits beside the confirmation. | Try saving, clearing search and changing layout on a phone. |
+| Hick’s law | The first four skills appear by default. Other selected skills remain visible. | Choose Spring Boot under More skills, then choose Fewer skills. |
+| Response time | Contact submission immediately shows a busy state while awaiting the server. The 400 ms goal applies to feedback, not network completion. | In a test environment, throttle the request and check the pending state. |
+| Frequent use | Confirmation pulses shorten from 300 to 175 to 105 ms as actions repeat. Timing stays in memory. | Save several projects quickly, then pause two seconds and save again. |
+
+With reduced motion enabled, check that labels, status messages and Undo still work without the new motion effects. The expanded Filters button also keeps its contrast on hover in dark mode.
+
+Run `npm run verify` for release checks, including pulse timing, drag direction and bounds, and collapsed filter accessibility. Shared behavior lives in `src/feedback.ts`, `src/feedback.css` and `src/IconSwap.tsx`. The table lists manual checks for the visual behavior.
+
 ## Run locally
 
 Use Node.js 24 with npm. The development server uses Node's SQLite module.
