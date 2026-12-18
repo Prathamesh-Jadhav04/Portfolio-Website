@@ -44,7 +44,7 @@ for(const path of readdirSync('dist',{recursive:true})){
  const type=types[path.split('.').at(-1)]
  if(!type)continue
  const buffer=path==='index.html'?Buffer.from(html):readFileSync('dist/'+path)
- files['/'+path]=[type,buffer.toString('base64')]
+ files['/'+path.replaceAll('\\','/')]=[type,buffer.toString('base64')]
 }
 for(const [path,asset] of Object.entries(files)){
  if(path.startsWith('/assets/')||!asset[0].startsWith('image/'))continue

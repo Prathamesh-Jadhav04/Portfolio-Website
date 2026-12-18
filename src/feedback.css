@@ -88,3 +88,24 @@
 
 /* Keep connection feedback clear of the bookmark controls. */
 .networkNotice:has(>span){top:calc(var(--head,72px) + 8px);bottom:auto;pointer-events:none}
+
+#home .hero .introCopy p{font-weight:440;letter-spacing:-.01em;max-width:48ch}
+.hero .introCopy strong{font-weight:570;color:var(--color-ink)}
+.hero .introCopy .roleStatus{display:flex;width:fit-content;align-items:center;gap:10px;font-size:.875rem;font-weight:550;color:var(--color-ink);margin:10px 0 0;padding:4px 3px;letter-spacing:0}
+.roleStatus:before{content:"";width:8px;height:8px;border-radius:50%;background:#19ad76;box-shadow:0 0 0 4px #23bc7a1c}
+.roleStatus:hover{text-decoration:underline;text-underline-offset:4px}
+#home .hero h1{letter-spacing:-.048em}
+#projects .cardStack{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:.82rem;line-height:1.55;color:var(--color-muted);margin:5px 46px 0 3px;text-align:left}
+#projects .shot .peek{display:none}
+#projects .filterCount{border-radius:50%;background:var(--color-ink);color:var(--page);min-width:21px;line-height:21px;font-size:13px}
+#projects .search:focus-within,.contactForm :is(input,textarea):focus{box-shadow:0 0 0 2px var(--color-accent),0 0 0 6px color-mix(in srgb,var(--color-accent) 12%,transparent)}
+#home .contactForm label{position:relative}
+.messageCount{position:absolute;top:0;right:0;color:var(--color-muted);font-weight:450;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.contactForm [role=alert] a{text-decoration:underline}
+@media(max-width:767px){
+ #projects .search input,.contactForm :is(input,textarea){font-size:16px}
+ #projects .filterCount{display:none}
+ #projects .scopes button,.contactPanel .links>*{min-height:44px}
+ #home .hero h1{font-size:clamp(26px,9.15vw,54px)}
+ .contactForm .btn{width:100%;justify-content:center}
+}

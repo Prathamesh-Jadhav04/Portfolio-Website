@@ -130,3 +130,10 @@ The desktop arrow and hand follow the current accent and theme. Use Personalize 
 Run `npm ci` and `npm run verify` on Node 24 before publishing. Verification includes a production Worker smoke test, metadata, image revalidation, anonymous admin denial and an initial JS and CSS budget of 200 KiB gzipped. The separate `npm run check:links` probe requires outbound network access.
 
 After deploying, check `GET /api/health` against the package version. It reports the running Worker version only. Review the home page, project links and recruiter flow separately. To roll back the frontend, deploy the last known good saved version with its matching archive. This release requires no database migration.
+
+### Portfolio usability update
+
+- Availability links to Contact and follows the publishing setting.
+- Project cards show technologies on touch screens. Search accepts JS, TS, SpringBoot, dotnet and comma-separated terms. Escape clears the search field.
+- Contact fields stay locked during submission. A 15-second timeout preserves the draft when delivery is uncertain.
+- The renderer normalizes Windows asset paths. Run `npm run verify` for build and regression checks.

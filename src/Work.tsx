@@ -280,12 +280,12 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   <div className="workHead">
   <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
   <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>
-   <input ref={search} name="q" aria-keyshortcuts="/" aria-label="Search projects and technologies" placeholder="Search projects…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
+   <input ref={search} name="q" aria-keyshortcuts="/" aria-label="Search projects and technologies" placeholder="Find projects…" enterKeyHint="search" onKeyDown={e=>{if(e.key==="Escape"&&query){e.preventDefault();update({query:""})}}} autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
    {query&&<button type="button" className="icon" aria-label="Clear search" onClick={()=>{update({query:''});search.current?.focus()}}><X/></button>}
    {!query&&<kbd aria-hidden="true" className="slashKey">/</kbd>}
    <button className="searchSubmit icon" aria-label="Search"><Search/></button>
   </form>
-   <button className="filter" data-active={list||bento||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><IconSwap active={filters}><SlidersHorizontal/><X/></IconSwap><span>Filters</span></button>
+   <button className="filter" data-active={list||bento||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><IconSwap active={filters}><SlidersHorizontal/><X/></IconSwap><span>Filters</span>{stack.length>0&&<b className="filterCount">{stack.length}</b>}</button>
   </div>
   <div className="browse" ref={strip}>
    <div className="scopes" role="group" aria-label="Browse projects">
@@ -331,6 +331,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      <button className="shot" aria-haspopup="dialog" onClick={()=>update({current:i},true)} aria-label={'View '+p.name}>
       <span className="thumb"><Cover i={i}/><span className="openShot" aria-hidden="true"><ArrowUpRight/></span><span className="peek" aria-hidden="true">{p.tags.slice(0,2).join(' · ')}</span></span>
       <span className="meta"><span className={'symbol symbol'+(i%8)}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong>{illustrated(i)&&<small>{i===1?'Concept':study(i)?'Case study':p.stage==='Course project'?'Course':p.stage==='Web app'?'Web':'Practice'}</small>}</span>
+      {!list&&<span className="cardStack">{p.tags.slice(0,3).join(" · ")}</span>}
       {list&&<span className="summary">{p.copy}</span>}
      </button>
      <button className="bookmark icon" aria-label={(starred?'Unsave ':'Save ')+p.name} aria-pressed={starred} onClick={e=>bookmark(p.id,false,e.currentTarget)}><Bookmark fill={starred?'currentColor':'none'}/></button>
