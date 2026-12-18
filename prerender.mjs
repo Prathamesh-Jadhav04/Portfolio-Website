@@ -27,6 +27,9 @@ const cv=render(template.replace('Prathamesh Jadhav | Software Developer','Prath
  .replace(/<meta name="description"[^>]*>/,'<meta name="description" content="Prathamesh Jadhav’s Java backend and full-stack projects, education, skills and downloadable résumé."/>'),true)
 rmSync('dist/ssr.mjs')
 const files={'/recruiter':['text/html; charset=utf-8',Buffer.from(cv).toString('base64')]}
+const reviewBuild=await build({entryPoints:['src/review.ts'],format:'iife',bundle:true,minify:true,write:false})
+const reviewHTML=html.replace('</head>','<meta name="robots" content="noindex"/></head>').replace('</body>',()=>'<script>'+reviewBuild.outputFiles[0].text+'</script></body>')
+files['/feedback']=['text/html; charset=utf-8',Buffer.from(reviewHTML).toString('base64')]
 const icons=JSON.parse(readFileSync('tools/icons.json','utf8'))
 for(const [k,data] of Object.entries(icons))files['/app-'+k+'.png']=['image/png',data]
 const origin='https://prathamesh-jadhav.juicyguild1.chatgpt.site'
