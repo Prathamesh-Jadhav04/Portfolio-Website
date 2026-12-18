@@ -1,3 +1,4 @@
+import {IconSwap} from './IconSwap'
 import {installCursor} from './cursor'
 import {Personal,Profile,Greeting} from './Personal'
 import {Database,Braces,Server} from 'lucide-react'
@@ -82,7 +83,7 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
  },[active,open])
  return <><div ref={mast} className={'mast'+(raised?' raised':'')}><header className="wrap" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false)}}>
   <div onClick={()=>setOpen(false)} className="brandWrap"><Brand/></div>
-  <button ref={trigger} aria-controls="nav" aria-expanded={open} aria-label="Toggle navigation" className="icon hamburger" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
+  <button ref={trigger} aria-controls="nav" aria-expanded={open} aria-label="Toggle navigation" className="icon hamburger" onClick={()=>setOpen(!open)}><IconSwap active={open}><Menu/><X/></IconSwap></button>
   <nav aria-label="Main" id="nav" className={open?'open':''}><a className="mobileRecruit" href="/recruiter">Recruiter mode</a>{navigation.map(n=><a key={n} aria-current={active===n?'location':undefined} onClick={()=>setOpen(false)} href={'#'+n.toLowerCase()}>{n}</a>)}</nav>
   <div className="account">
    <button className="launcher" aria-label="Open command palette" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Search commands and projects" onClick={()=>{setOpen(false);show()}}>
@@ -138,7 +139,7 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
     <Skyline day={day} paused={paused}/>
     <button className="icon daylight" onClick={()=>setDay(!day)} aria-label={day?'Show night scene':'Show day scene'}>{day?<Moon/>:<Sun/>}</button>
    </div>}
-   <button className="icon pause" onClick={()=>pause(!paused)} aria-label={(paused?'Play ':'Pause ')+(tech?'city animation':'rotating headline')} title={paused?'Play':'Pause'}>{paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/>}</button>
+   <button className="icon pause" onClick={()=>pause(!paused)} aria-label={(paused?'Play ':'Pause ')+(tech?'city animation':'rotating headline')} title={paused?'Play':'Pause'}><IconSwap active={paused}><Pause fill="currentColor"/><Play fill="currentColor"/></IconSwap></button>
    {tech?<button className="credit" onClick={openCity}>Pixel City</button>:<Profile/>}
   </div>
  </section>

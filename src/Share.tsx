@@ -1,3 +1,5 @@
+import {IconSwap} from './IconSwap'
+import {confirmAction} from './feedback'
 import {useState,useEffect} from 'react'
 import {Check,Link2,Share2} from 'lucide-react'
 
@@ -11,8 +13,8 @@ export default function Share({path,label,title}:{path:string;label:string;title
   return ()=>clearTimeout(timer)
  },[state])
  const href=()=>new URL(path,location.origin).href
- async function copy(){
-  try{await navigator.clipboard.writeText(href());set('copied')}
+ async function copy(button:HTMLButtonElement){
+  try{await navigator.clipboard.writeText(href());set('copied');confirmAction(button)}
   catch{set('manual')}
  }
  async function share(){
@@ -20,7 +22,7 @@ export default function Share({path,label,title}:{path:string;label:string;title
   catch(err){if((err as Error).name!=='AbortError')set('manual')}
  }
  return <>
-  <button type="button" onClick={copy} aria-live="polite">{state==='copied'?<><Check/>Copied</>:<><Link2/>{label}</>}</button>
+  <button type="button" onClick={e=>copy(e.currentTarget)} aria-live="polite"><IconSwap active={state==='copied'}><Link2/><Check/></IconSwap>{state==='copied'?'Copied':label}</button>
   {native&&<button type="button" onClick={share}><Share2/>Share</button>}
   {state==='manual'&&<input autoFocus className="manualLink" readOnly aria-label="Link to copy" value={href()} onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()}/>}
  </>

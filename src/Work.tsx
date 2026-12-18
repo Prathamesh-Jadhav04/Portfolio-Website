@@ -1,3 +1,5 @@
+import {IconSwap} from './IconSwap'
+import {confirmAction,elasticStrip} from './feedback'
 import {usePublishing} from './publishing'
 import {PanelsTopLeft as Bento} from 'lucide-react'
 import {gallerySwipe} from './preferences'
@@ -111,6 +113,19 @@ export function Projects({intro,children,theme,commands,dismiss}:{
 }){
  const [view,setView]=useState(initial),[filters,showFilters]=useState(false)
  const [saved,save]=useState<string[]>([]),[message,notify]=useState('')
+ const strip=useRef<HTMLDivElement>(null)
+ const [advanced,more]=useState(false)
+ useEffect(()=>{if(strip.current)return elasticStrip(strip.current)},[])
+ useEffect(()=>{
+  if(!filters)return
+  function escape(e:KeyboardEvent){
+   if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return
+   showFilters(false)
+   trigger.current?.focus({preventScroll:true})
+  }
+  document.addEventListener('keydown',escape)
+  return ()=>document.removeEventListener('keydown',escape)
+ },[filters])
  const {expanded}=view
  const [lastChanged,markChange]=useState('')
  useEffect(()=>{
@@ -176,6 +191,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  },[])
  useEffect(()=>{
   closing.current=false
+  notify('')
   if(!project){dialog.current?.close();return}
   if(navigator.doNotTrack!=='1'&&!('globalPrivacyControl' in navigator&&navigator.globalPrivacyControl))void fetch('/api/view?page=project&id='+encodeURIComponent(project.id),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
   document.title=project.name+' | Prathamesh Jadhav'
@@ -218,13 +234,14 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    node.scrollIntoView({block:'start'})
   })
  }
- function bookmark(id:string,undo=false){
+ function bookmark(id:string,undo=false,button?:HTMLButtonElement){
   const already=saved.includes(id)
   const next=already?saved.filter(k=>k!==id):[...saved,id]
   save(next)
   markChange(id)
   try{
    localStorage.setItem(storeKey,JSON.stringify(next))
+   if(button&&!already)confirmAction(button)
    notify(undo?'':already?'Removed from saved projects':'Saved on this device')
   }
   catch{notify('Browser storage is unavailable. Changes last until you refresh.')}
@@ -271,25 +288,26 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    {!query&&<kbd aria-hidden="true" className="slashKey">/</kbd>}
    <button className="searchSubmit icon" aria-label="Search"><Search/></button>
   </form>
-   <button className="filter" data-active={list||bento||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
+   <button className="filter" data-active={list||bento||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><IconSwap active={filters}><SlidersHorizontal/><X/></IconSwap><span>Filters</span></button>
   </div>
-  <div className="browse">
+  <div className="browse" ref={strip}>
    <div className="scopes" role="group" aria-label="Browse projects">
     <button aria-pressed={overview&&!expanded} onClick={()=>update({...initial,bento})}><Star aria-hidden="true"/>Featured</button>
     {[0,4,1,2,3].map(i=>{const [name,Icon]=tabs[i];return <button key={name} aria-pressed={scope===i&&!(overview&&!expanded)} onClick={()=>update({scope:i,expanded:i===0||expanded})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>})}</div>
   </div>
-  <div id="view-options" hidden={!filters}>
-  <div className="popular"><b>Match all</b>{keywords.map(k=><button key={k} aria-pressed={stack.includes(k)} onClick={()=>toggleStack(k)}>{k}</button>)}</div>
+  <div id="view-options" inert={!filters} aria-hidden={!filters} data-open={filters}><div className="filterBody">
+  <div className="popular"><b>Match all</b>{keywords.filter((k,i)=>advanced||i<4||stack.includes(k)).map(k=><button key={k} aria-pressed={stack.includes(k)} onClick={()=>toggleStack(k)}>{k}</button>)}
+   <button className="moreTech" aria-expanded={advanced} onClick={()=>more(!advanced)}>{advanced?'Fewer skills':'More skills'}</button></div>
 
    <div className="options">
     <label>Sort by <select value={alpha?'title':'featured'} onChange={e=>update({alpha:e.target.value==='title'})}><option value="featured">Featured</option><option value="title">Name A–Z</option></select></label>
     <div className="layout"><button aria-pressed={!list&&!bento} onClick={()=>update({list:false,bento:false})} aria-label="Grid view"><LayoutGrid/></button><button aria-label="Bento view" aria-pressed={bento} onClick={()=>update({bento:true,list:false})}><Bento/></button><button aria-label="List view" aria-pressed={list} onClick={()=>update({list:true,bento:false})}><List/></button></div>
-    <button onClick={()=>{update(initial);showFilters(false);trigger.current?.focus()}}>Reset</button>
+    <button onClick={()=>{update(initial);more(false);showFilters(false);trigger.current?.focus()}}>Reset</button>
    </div>
-  </div>
+  </div></div>
   {!filters&&stack.length>0&&<div className="stackFilter">{stack.map(tag=><button key={tag} aria-label={'Remove '+tag} onClick={()=>toggleStack(tag)}>{tag}<X/></button>)}<button onClick={()=>update({stack:[]})}>Clear technologies</button></div>}
   {scope===3&&saved.length>=2&&<div className="projectTools"><button onClick={()=>compare(saved[0])}>Compare saved projects <ArrowUpRight/></button></div>}
-  <div className="saveFeedback" aria-live="polite" aria-atomic="true">{message&&<div key={lastChanged+message}><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
+  <div className="saveFeedback" aria-live="polite" aria-atomic="true">{message&&!project&&<div key={lastChanged+message}><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
   <div id="results" tabIndex={-1} className={list?'results list':bento?'results bento':'results'}
     onTouchStart={e=>{
      const t=e.touches[0]
@@ -313,7 +331,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
       <span className="meta"><span className={'symbol symbol'+(i%8)}><Icon aria-hidden="true"/></span><strong>{titles[i]}</strong>{illustrated(i)&&<small>{i===1?'Concept':study(i)?'Case study':p.stage==='Course project'?'Course':p.stage==='Web app'?'Web':'Practice'}</small>}</span>
       {list&&<span className="summary">{p.copy}</span>}
      </button>
-     <button className="bookmark icon" aria-label={(starred?'Unsave ':'Save ')+p.name} aria-pressed={starred} onClick={()=>bookmark(p.id)}><Bookmark fill={starred?'currentColor':'none'}/></button>
+     <button className="bookmark icon" aria-label={(starred?'Unsave ':'Save ')+p.name} aria-pressed={starred} onClick={e=>bookmark(p.id,false,e.currentTarget)}><Bookmark fill={starred?'currentColor':'none'}/></button>
     </article>
    })}
   </div>
@@ -359,7 +377,8 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      {full&&<div className="studyLabel">{current===1?'Concept case study':'Engineering case study'}</div>}
      <h2 id="project-title" tabIndex={-1}>{project.name}</h2>
      <div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div>
-     <ProjectTools title={project.name} compare={()=>compare(project.id)} id={project.id} marked={saved.includes(project.id)} toggle={()=>bookmark(project.id)}/>
+     <ProjectTools title={project.name} compare={()=>compare(project.id)} id={project.id} marked={saved.includes(project.id)} toggle={button=>bookmark(project.id,false,button)}/>
+     <div className="projectNotice" role="status">{lastChanged===project.id&&message&&<>{message}<button onClick={()=>bookmark(project.id,true)}>Undo</button></>}</div>
      {hasDemo&&<button className="demoLink" onClick={()=>{
        const el=document.getElementById('try-demo')
        el?.focus({preventScroll:true})

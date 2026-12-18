@@ -248,7 +248,8 @@ try{
  console.log('Passed mocked email alerts, anti-spam and provider failure with database retention.')
 }finally{globalThis.fetch=actualFetch}
 for(const item of ['Copy email address','Open to opportunities','Search projects and technologies','Technology','prathu-hd.webp','Ask about Prathamesh','workHead','footSignature'])assert.ok(home.includes(item),item)
-assert.ok(home.indexOf('class="popular"')>home.indexOf('id="view-options" hidden'))
+assert.match(home,/<div id="view-options" inert="" aria-hidden="true" data-open="false">/)
+assert.ok(home.indexOf('class="popular"')>home.indexOf('id="view-options"'))
 assert.match(home,/class="heroArt"[\s\S]*?class="profileAvatar"/)
 assert.match(recruiter,/class="profileAvatar"/)
 console.log('Passed redesigned hero, filters, contact controls and GitHub avatar.')
@@ -612,3 +613,20 @@ assert.match(home,/aria-pressed="true"[^>]*><svg[^>]*[\s\S]{0,850}Featured<\/but
 assert.match(home,/aria-pressed="false"[^>]*><svg[^>]*[\s\S]{0,850}All projects<\/button>/)
 assert.ok(home.includes('class="introCopy"'))
 console.log('Passed initial featured selection and project scope labels')
+
+const {feedbackTime,edgeDrag}=await import('./src/feedback.ts')
+assert.deepEqual([0,499,500,1799,1800,Infinity].map(feedbackTime),[105,105,175,175,300,300])
+for(const distance of [8,18,30,58,95,150,300]){
+ const drag=edgeDrag(distance,0,0,200)
+ assert.ok(drag>0&&drag<=16&&drag<distance)
+ assert.equal(edgeDrag(-distance,0,200,200),-drag)
+ assert.equal(edgeDrag(distance,distance,0,200),0)
+ assert.equal(edgeDrag(distance,0,100,200),0)
+ assert.equal(edgeDrag(distance,0,0,0),0)
+ assert.equal(edgeDrag(-distance,0,0,200),0)
+}
+assert.ok(edgeDrag(30,0,0,200)>edgeDrag(20,0,0,200))
+assert.ok(home.includes('More skills'))
+assert.match(home,/aria-controls="view-options"/)
+assert.match(home,/aria-busy="false"/)
+console.log('Passed feedback timing, elastic bounds, gesture direction and collapsed filter accessibility checks')
