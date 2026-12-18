@@ -4,11 +4,15 @@ export default {
   const url=new URL(request.url)
   const path=url.pathname==='/'?'/index.html':url.pathname==='/recruiter/'?'/recruiter':url.pathname
   if(path==='/api/projects')return projectAPI(request,publicRows)
-  if(path==='/api/admin')return dashboard(request,env,url)
+  if(path==='/api/settings'&&request.method==='GET'){
+   try{return Response.json(await portfolioSettings(env.DB),{headers:{'Cache-Control':'no-store'}})}
+   catch{return new Response(null,{status:503})}
+  }
+  if(['/api/admin','/api/admin/update','/api/admin/recent'].includes(path))return dashboard(request,env,url)
   if(path==='/api/view'){
-   const page=url.searchParams.get('page')
-   if(request.method!=='POST'||(request.headers.get('Origin')!==url.origin&&request.headers.get('Sec-Fetch-Site')!=='same-origin')||!['home','recruiter'].includes(page))return new Response(null,{status:400})
-   if(request.headers.get('DNT')!=='1'&&request.headers.get('Sec-GPC')!=='1')await countEvent(env.DB,page)
+   const page=url.searchParams.get('page'),id=url.searchParams.get('id')
+   if(request.method!=='POST'||(request.headers.get('Origin')!==url.origin&&request.headers.get('Sec-Fetch-Site')!=='same-origin')||(!['home','recruiter'].includes(page)&&!(page==='project'&&publicRows.some(p=>p.id===id))))return new Response(null,{status:400})
+   if(request.headers.get('DNT')!=='1'&&request.headers.get('Sec-GPC')!=='1')await track(env.DB,request,page,id)
    return new Response(null,{status:204})
   }
   if(path==='/admin'||path==='/admin/'||path==='/admin.html'){

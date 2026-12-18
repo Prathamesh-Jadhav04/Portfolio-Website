@@ -6,6 +6,7 @@ import worker from './dist/server/index.js'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync('./drizzle/0000_romantic_mercury.sql','utf8'))
 db.exec(readFileSync("./drizzle/0001_daily_counts.sql","utf8"))
+db.exec(readFileSync("./drizzle/0002_admin_insights.sql","utf8"))
 const DB={prepare:sql=>({bind:(...args)=>({run:()=>({meta:db.prepare(sql).run(...args)})})})}
 const serve=(path,options)=>worker.fetch(new Request('https://test.example'+path,options),{DB})
 const home=await (await serve('/')).text()
@@ -512,3 +513,35 @@ assert.equal(gallerySwipe(180,120,22,340,360,4),0)
 for(const args of [[15,-120,22,340],[180,-100,90,300],[180,-100,10,820],[180,-40,2,100],[180,140,8,300]])assert.equal(gallerySwipe(...args,360,0),0)
 for(const control of ['Personalize portfolio','Bento view','View profile card','Interface sounds','Accent color'])assert.ok(home.includes(control),control)
 console.log('Passed accent validation, greetings, gallery gesture boundaries and personalization controls')
+
+const editAdmin=(data,headers=ownerHeaders,origin='https://test.example')=>worker.fetch(new Request('https://test.example/api/admin/update',{
+ method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)
+}),adminEnv)
+const updateSettings={action:'settings',open:false,pin:'nuro'}
+assert.equal((await editAdmin(updateSettings,{})).status,401)
+assert.equal((await editAdmin(updateSettings,ownerHeaders,'https://evil.example')).status,403)
+assert.equal((await editAdmin({...updateSettings,pin:'fake'})).status,400)
+assert.equal((await editAdmin(updateSettings)).status,200)
+assert.deepEqual(await (await call('/api/settings')).json(),{open:false,pin:'nuro'})
+const stateChange={action:'status',id:stats.inquiries[0].id,status:'Replied'}
+assert.equal((await editAdmin({...stateChange,status:'bad'})).status,400)
+assert.equal((await editAdmin({...stateChange,id:999999})).status,404)
+assert.equal((await editAdmin(stateChange)).status,200)
+const inboxResult=await (await call('/api/admin?status=Replied',ownerHeaders)).json()
+assert.deepEqual(inboxResult.inquiries.map(i=>i.id),[stateChange.id])
+assert.equal((await call('/api/admin/recent')).status,401)
+assert.equal((await (await call('/api/admin/recent',ownerHeaders)).json()).recent,3)
+const trackHeaders={Origin:'https://test.example'}
+assert.equal((await call('/api/view?page=project&id=x',trackHeaders,'POST')).status,400)
+for(const gpc of ['1','0'])await call('/api/view?page=project&id=nuro',{...trackHeaders,'Sec-GPC':gpc},'POST')
+const regionReq=new Request('https://test.example/api/view?page=home',{method:'POST',headers:trackHeaders})
+regionReq.cf={country:'IN'}
+await worker.fetch(regionReq,adminEnv)
+const monthly=await (await call('/api/admin?days=month',ownerHeaders)).json()
+assert.equal(monthly.first.slice(-2),'01')
+assert.equal(monthly.activity.find(r=>r.label==='IN').n,1)
+assert.equal(monthly.activity.find(r=>r.label==='nuro').n,1)
+const prevMonth=await (await call('/api/admin?days=previous',ownerHeaders)).json()
+assert.equal(Date.parse(prevMonth.first)+prevMonth.days*86400000,Date.parse(monthly.first))
+assert.equal(prevMonth.activity.length,0)
+console.log('Passed protected mutations, public settings, status filters, monthly boundaries, recent views and project privacy')
