@@ -3,6 +3,10 @@ export default {
  async fetch(request,env,ctx) {
   const url=new URL(request.url)
   const path=url.pathname==='/'?'/index.html':url.pathname==='/recruiter/'?'/recruiter':url.pathname
+  if(path==='/api/health'){
+   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
+   return new Response(request.method==='HEAD'?null:JSON.stringify({ok:true,version:releaseVersion}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Robots-Tag':'noindex'}})
+  }
   if(path==='/api/projects')return projectAPI(request,publicRows)
   if(path==='/api/settings'&&request.method==='GET'){
    try{return Response.json(await portfolioSettings(env.DB),{headers:{'Cache-Control':'no-store'}})}
@@ -25,9 +29,14 @@ export default {
   if(missing&&(path.startsWith('/api/')||path.startsWith('/assets/')||/\.[^/]+$/.test(path)&&!path.endsWith('.html'))){
    return new Response(request.method==='HEAD'?null:'Page not found',{status:404})
   }
-  const [type,data]=assets[missing?'/404.html':path]
+  const [type,data,etag]=assets[missing?'/404.html':path]
   const headers={'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control':path.startsWith('/assets/')?'private, max-age=31536000, immutable':'private, no-cache'}
   headers['Permissions-Policy']=path==='/index.html'?'camera=(), microphone=(self), geolocation=()':'camera=(), microphone=(), geolocation=()'
+  if(etag){
+   headers.ETag=etag
+   const validators=request.headers.get('If-None-Match')?.split(',').map(v=>v.trim().replace(/^W\//,''))
+   if(validators?.includes('*')||validators?.includes(etag.slice(2)))return new Response(null,{status:304,headers})
+  }
   if(missing)headers['X-Robots-Tag']='noindex'
   if(type.startsWith('text/html')){
    headers['Content-Security-Policy']="base-uri 'self'; object-src 'none'; form-action 'self' mailto:"
@@ -40,6 +49,7 @@ export default {
    const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
    const [title,summary]=projectMeta[project].map(escape)
    const meta=new TextDecoder().decode(body)
+    .replace(/<meta property="og:url" content="([^"]+)"/,(_,base)=>'<meta property="og:url" content="'+base+'?project='+encodeURIComponent(project)+'"')
     .replace(/<title>.*?<\/title>/,()=>'<title>'+title+' | Prathamesh Jadhav</title>')
     .replace(/<meta property="og:title"[^>]*>/,()=>'<meta property="og:title" content="'+title+' | Prathamesh Jadhav"/>')
     .replace(/<meta property="og:description"[^>]*>/,()=>'<meta property="og:description" content="'+summary+'"/>')

@@ -1,8 +1,10 @@
 import {notePage} from './tools/notes.mjs'
+import {createHash} from 'node:crypto'
 import {build} from 'esbuild'
 import {readFileSync,writeFileSync,readdirSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {renderToString} from 'react-dom/server'
 import {createElement} from 'react'
+const version=JSON.parse(readFileSync('package.json','utf8')).version
 await build({stdin:{contents:"export {default} from './src/App'; export {projects} from './src/projects'; export {notes} from './src/noteIndex'; export {selected} from './src/Hiring'",resolveDir:process.cwd()},bundle:true,platform:'node',packages:'external',format:'esm',outfile:'dist/ssr.mjs'})
 const {default:App,projects,notes,selected}=await import('./dist/ssr.mjs')
 const digest=[...new Set([...selected(false),...projects.map(p=>p.id)])].map(id=>{
@@ -19,7 +21,9 @@ function render(page,recruiter=false){
 const html=render(template)
 const cv=render(template.replace('Prathamesh Jadhav | Software Developer','Prathamesh Jadhav | Recruiter résumé')
  .replace(/<link rel="preload" as="image"[^>]*>/,'')
- .replace('chatgpt.site/"/>','chatgpt.site/recruiter"/>')
+ .replaceAll('chatgpt.site/"/>','chatgpt.site/recruiter"/>')
+ .replace(/<meta property="og:title"[^>]*>/,'<meta property="og:title" content="Prathamesh Jadhav | Recruiter résumé"/>')
+ .replace(/<meta property="og:description"[^>]*>/,'<meta property="og:description" content="Review project code, match role requirements and build an interview brief."/>')
  .replace(/<meta name="description"[^>]*>/,'<meta name="description" content="Prathamesh Jadhav’s Java backend and full-stack projects, education, skills and downloadable résumé."/>'),true)
 rmSync('dist/ssr.mjs')
 const files={'/recruiter':['text/html; charset=utf-8',Buffer.from(cv).toString('base64')]}
@@ -42,8 +46,12 @@ for(const path of readdirSync('dist',{recursive:true})){
  const buffer=path==='index.html'?Buffer.from(html):readFileSync('dist/'+path)
  files['/'+path]=[type,buffer.toString('base64')]
 }
+for(const [path,asset] of Object.entries(files)){
+ if(path.startsWith('/assets/')||!asset[0].startsWith('image/'))continue
+ asset.push('W/"'+createHash('sha256').update(asset[1]).digest('hex').slice(0,24)+'"')
+}
 rmSync('dist',{recursive:true})
 mkdirSync('dist/server',{recursive:true})
 mkdirSync('dist/.openai')
 copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
-writeFileSync('dist/server/index.js',readFileSync('projectApi.mjs','utf8').replace('export function projectAPI','function projectAPI')+'\nconst publicRows='+JSON.stringify(projects.map(({id,name,stage,tags,copy,repo,demo})=>({id,name,stage,tags,copy,repo,demo})))+';\n'+readFileSync('dashboard.mjs','utf8')+'\n'+readFileSync('contact.mjs','utf8')+'\nconst projectMeta='+JSON.stringify(Object.fromEntries(projects.map(p=>[p.id,[p.name,p.copy]])))+';\nconst assets='+JSON.stringify(files)+';\n'+readFileSync('worker.mjs','utf8'))
+writeFileSync('dist/server/index.js','const releaseVersion='+JSON.stringify(version)+';\n'+readFileSync('projectApi.mjs','utf8').replace('export function projectAPI','function projectAPI')+'\nconst publicRows='+JSON.stringify(projects.map(({id,name,stage,tags,copy,repo,demo})=>({id,name,stage,tags,copy,repo,demo})))+';\n'+readFileSync('dashboard.mjs','utf8')+'\n'+readFileSync('contact.mjs','utf8')+'\nconst projectMeta='+JSON.stringify(Object.fromEntries(projects.map(p=>[p.id,[p.name,p.copy]])))+';\nconst assets='+JSON.stringify(files)+';\n'+readFileSync('worker.mjs','utf8'))

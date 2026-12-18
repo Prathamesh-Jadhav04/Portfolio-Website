@@ -66,3 +66,13 @@ The owner dashboard at /admin includes recent page views, project and country ra
 ## Version 1.12
 
 Open /recruiter for the backend overview or /recruiter?role=full-stack for the full-stack view. Match a job description compares recognized English technology keywords with project tags in the browser. Build interview brief lets recruiters select case studies, preview technical questions and copy or download plain text with source links. Selections stay in memory per role until leaving the page. Neither the job description nor the selections are included in analytics.
+
+## Version 2.0.0
+
+[Public portfolio](https://prathamesh-jadhav.juicyguild1.chatgpt.site/) · [Recruiter view](https://prathamesh-jadhav.juicyguild1.chatgpt.site/recruiter)
+
+The desktop arrow and hand follow the current accent and theme. Use Personalize → Custom cursor to return to the system default. Coarse pointers, forced colors and reduced motion keep the system cursor.
+
+Run `npm ci` and `npm run verify` on Node 24 before publishing. Verification includes a production Worker smoke test, metadata, image revalidation, anonymous admin denial and an initial JS and CSS budget of 200 KiB gzipped. The separate `npm run check:links` probe requires outbound network access.
+
+After deploying, check `GET /api/health` against the package version. It reports the running Worker version only. Review the home page, project links and recruiter flow separately. To roll back the frontend, deploy the last known good saved version with its matching archive. This release requires no database migration.
