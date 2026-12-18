@@ -88,7 +88,8 @@ const sw=await serve('/sw.js')
 assert.equal(sw.status,200)
 assert.match(sw.headers.get('Content-Type'),/javascript/)
 const loading=home.match(/class="artwork loading"/g).length
-assert.equal(loading,4)
+assert.equal(loading,10) // Seven gallery images, one canvas and three illustrated notes.
+assert.equal((home.match(/src="\/topics\/[^"]+\.webp"/g)||[]).length,6)
 assert.equal(home.match(/class="skeleton loading"/g).length,loading)
 const repoOptions=home.match(/<select aria-label="GitHub repository"[^>]*>(.*?)<\/select>/)?.[1]
 assert.ok(repoOptions)
@@ -639,3 +640,63 @@ assert.deepEqual(updateNotices(pair,'a',ticket('a',4)),[pair[1],ticket('a',4)])
 assert.deepEqual(updateNotices(pair,'b'),[pair[0]])
 assert.equal(pair.length,2)
 console.log('Passed notice limit, replacement and independent Undo checks')
+
+const {frameClock}=await import('./src/frameClock.ts')
+for(const hz of [60,90,120,144,165,240]){
+ const callbacks=new Map()
+ let nextId=0,elapsed=0,draws=0
+ globalThis.requestAnimationFrame=fn=>{callbacks.set(nextId,fn);return nextId++}
+ globalThis.cancelAnimationFrame=id=>callbacks.delete(id)
+ function paint(now){
+  assert.equal(callbacks.size,1)
+  const [id,callback]=callbacks.entries().next().value
+  callbacks.delete(id)
+  callback(now)
+ }
+ const run=frameClock(s=>{draws++;elapsed+=s})
+ run(true);run(true)
+ for(let i=0;i<=hz;i++)paint(1000*i/hz)
+ assert.equal(draws,hz+1)
+ assert.ok(Math.abs(elapsed-1)<1e-8)
+ run(false)
+ assert.equal(callbacks.size,0)
+ run(true);paint(90000)
+ assert.ok(Math.abs(elapsed-1)<1e-8)
+ paint(91000)
+ assert.ok(Math.abs(elapsed-1.1)<1e-8)
+ run(false)
+}
+delete globalThis.requestAnimationFrame
+delete globalThis.cancelAnimationFrame
+assert.equal(gallerySwipe(180,-120,0,250,360,-1,true),0)
+assert.equal(gallerySwipe(180,120,0,250,360,0,true),-1)
+assert.equal(gallerySwipe(180,120,0,250,360,-1,true),-1)
+console.log('Passed frame scheduling at simulated 60–240 Hz, pause/resume and Featured swipes')
+
+const {cancelTheme}=await import('./src/themeWipe.ts')
+const attributes=new Set()
+let pendingTheme,skips=0
+globalThis.matchMedia=()=>({matches:false})
+globalThis.innerWidth=390
+globalThis.innerHeight=844
+globalThis.document={
+ documentElement:{setAttribute:name=>attributes.add(name),removeAttribute:name=>attributes.delete(name),style:{setProperty(){},removeProperty(){}}},
+ querySelector:()=>null,
+ startViewTransition:fn=>{
+  pendingTheme=fn
+  return {skipTransition:()=>skips++,ready:Promise.resolve(),finished:Promise.resolve()}
+ }
+}
+let applied='light'
+revealTheme(()=>applied='dark')
+cancelTheme()
+pendingTheme()
+assert.equal(applied,'light')
+assert.equal(skips,1)
+assert.equal(attributes.size,0)
+revealTheme(()=>applied='dark')
+pendingTheme()
+await Promise.resolve()
+assert.equal(applied,'dark')
+assert.equal(attributes.size,0)
+console.log('Passed interrupted decagon transition and cleanup')

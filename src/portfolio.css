@@ -209,12 +209,6 @@ header .account .btn{min-height:46px}
  .addressLine .directEmail svg{display:none}
  .contactForm{padding:14px}
 }
-.repoPrint{container-type:inline-size;position:relative;display:grid;place-items:center;width:100%;height:100%}
-.repoPrint .printPattern{position:absolute;width:100%;height:100%;opacity:.29;stroke-width:1}
-.repoPrint span{position:relative;display:grid;place-items:center;width:30cqw;height:30cqw;border-radius:9cqw;background:currentColor;transform:rotate(-7deg);transition:transform .28s var(--ease)}
-.repoPrint span svg{width:15cqw;height:15cqw;color:white;stroke-width:1.6}
-.repoPrint.symbol6 span svg{color:#202448}
-.shot:is(:hover,:focus-visible) .repoPrint span{transform:rotate(0) scale(1.08)}
 @media(prefers-reduced-motion:no-preference){
  @keyframes inkIn{from{opacity:.78;transform:translateY(.08em)}to{opacity:1;transform:none}}
  .hero em{animation:inkIn .32s var(--ease)}

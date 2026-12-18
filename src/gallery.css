@@ -11,30 +11,6 @@ header nav{gap:clamp(20px,2vw,35px)}
 .galleryTitle span{font-size:.78rem;color:var(--color-muted);font-weight:550}
 .expandProjects{display:flex;justify-content:center;margin-top:38px}
 .expandProjects button[aria-expanded=true] svg{transform:rotate(180deg)}
-.poster{display:flex;flex-direction:column;overflow:hidden;align-items:center;justify-content:center;gap:7%;height:100%;width:100%;container-type:inline-size;transition:transform .4s var(--ease);position:relative}
-.shot:hover .poster{transform:scale(1.04)}
-.poster>span:first-child,.vectorArt span{display:flex;align-items:center;gap:2.3cqw;font-weight:680;font-size:7cqw;line-height:1;letter-spacing:-.04em}
-.poster svg{width:7.4cqw;height:7.4cqw}
-.traceArt{background:#19152e;color:#f9f6ff}
-.traceArt svg{color:#b998ff}
-.traceSheet,.spendSheet{background:#30284c;display:block;width:83%;padding:5% 6%;border-radius:4cqw;text-align:left}
-.traceSheet b{font-size:4.2cqw;line-height:1.1;display:block;margin-bottom:4%}
-.traceSheet span{display:flex;align-items:center;font:3.35cqw/1.75 monospace;color:#dfd6ff}
-.traceSheet i{display:block;height:2.6cqw;border-radius:1cqw;width:43%;background:#aa8bff;margin-left:12%}
-.traceSheet span:nth-child(3) i{width:23%;background:#63ceb0;margin-left:11%}
-.traceSheet span:nth-child(4) i{width:33%;background:#fc96c3;margin-left:26%}
-.traceSheet span:nth-child(5) i{width:15%;background:#ffbf65;margin-left:54%}
-.vectorArt{background:#dceaff}
-.vectorArt>svg{position:absolute;inset:0;width:100%;height:100%}
-.vectorArt span{position:relative;background:white;border-radius:10cqw;padding:4.6cqw 7.5cqw;color:#171341}
-.vectorArt span svg{color:#6352d8}
-.spendArt{background:#e1f479;color:#192c1c}
-.spendSheet{background:#172d24;color:#f6ffe6;transform:rotate(-5deg);width:72%;margin-top:1%;height:57%;display:flex;flex-direction:column}
-.spendSheet b{font-size:7.5cqw;line-height:1.35;font-weight:640}
-.spendSheet small{font-size:3.1cqw}
-.spendSheet span{flex:1;display:flex;gap:3%;align-items:flex-end}
-.spendSheet i{border-radius:1cqw;background:#e1f479;flex:1}
-.spendSheet i:nth-child(3n){background:#64c59a}
 .studyLabel{display:inline-block;padding:5px 12px;border-radius:40px;background:var(--color-tint);color:var(--color-ink);font-weight:620;font-size:.75rem;margin-bottom:12px}
 .details h2{letter-spacing:-.025em;font-size:1.8rem}
 .flow,.flow span,.references,.references a{display:flex;gap:10px;align-items:center}
@@ -119,3 +95,13 @@ header nav{gap:clamp(20px,2vw,35px)}
  .identity{gap:9px}
 }
 @media(max-width:360px){.scopes button{font-size:.7rem}.history{padding:13px}.footnav nav a{font-size:.69rem}.historyFoot{gap:6px}}
+
+.topicArt,.noteArt{display:block;position:relative;overflow:hidden;background:var(--color-soft)}
+.topicArt,.topicArt img,.noteArt img{width:100%;height:100%;object-fit:cover}
+.writing .noteArt{aspect-ratio:2/1;border-radius:16px;margin-bottom:18px}
+.writing .noteArt .skeleton,.topicArt .skeleton{display:grid;place-items:center;position:absolute;inset:0;background:var(--color-soft)}
+.noteArt .skeleton span,.topicArt .skeleton span{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--color-muted)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .topicArt img,.noteArt img{transition:transform .38s var(--ease)}
+ :is(.shot,.cvProjects button):hover .topicArt img,.writing a:hover .noteArt img{transform:scale(1.035)}
+}

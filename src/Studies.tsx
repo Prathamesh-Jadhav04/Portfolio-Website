@@ -1,6 +1,7 @@
 import {useRef,useState} from 'react'
+import {Artwork} from './Network'
 import Architecture from './Architecture'
-import {ChevronLeft,ChevronRight,Maximize2,X,ArrowUpRight,Activity,Search,Wallet} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Maximize2,X,ArrowUpRight} from 'lucide-react'
 import {external,github} from './links'
 
 export const evidence:Record<string,{title:string;detail:string;refs:string[][]}>={
@@ -66,10 +67,8 @@ export function Experiment({id}:{id:string}){
 }
 
 export function Graphic({id}:{id:string}){
- if(id==='causal')return <span className="poster traceArt" aria-hidden="true"><span><Activity/> CausalOTel</span><span className="traceSheet"><b>Checkout trace</b>{['Order','Inventory','Payment','Confirm'].map(t=><span key={t}>{t}<i/></span>)}</span></span>
- if(id==='nuro')return <span className="poster vectorArt" aria-hidden="true"><svg viewBox="0 0 320 240">{Array.from({length:225},(_,i)=>{
-  const a=i*2.4,r=Math.sqrt(i)*10.8
-  return <circle key={i} cx={160+Math.cos(a)*r} cy={120+Math.sin(a)*r*.85} r={i%8===0?3.4:1.6} fill={['#7053ea','#1642a9','#6593ff','#9a75fa'][i%4]}/>
- })}</svg><span><Search/>NuroSearch</span></span>
- return <span className="poster spendArt" aria-hidden="true"><span><Wallet/>SpendsTrack</span><span className="spendSheet"><small>Monthly spending</small><b>₹12,480</b><span>{[40,63,50,87,35,62,73,40,96,53,37,61].map((height,i)=><i key={i} style={{height:height+'%'}}/>)}</span></span></span>
+ const wide=id==='causal'||id==='nuro'
+ return <span className="topicArt" aria-hidden="true">
+  <Artwork src={'/topics/'+id+'.webp'} alt="" width={wide?864:408} height={wide?432:306} loading="lazy" decoding="async"/>
+ </span>
 }

@@ -25,11 +25,14 @@ const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 export function notePage(note,next,font){
  const {id,slug,title,intro,topic}=note
  const url='https://prathamesh-jadhav.juicyguild1.chatgpt.site/notes/'+slug
- const schema={'@context':'https://schema.org','@type':'Article',headline:title,description:intro,author:{'@type':'Person',name:'Prathamesh Jadhav'},mainEntityOfPage:url}
+ const cover='/topics/'+id+'.webp'
+ const image=new URL(cover,url).href
+ const schema={image,'@context':'https://schema.org','@type':'Article',headline:title,description:intro,author:{'@type':'Person',name:'Prathamesh Jadhav'},mainEntityOfPage:url}
  const parts=stories[id]
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>${escape(title)} | Prathamesh Jadhav</title><meta name="description" content="${escape(intro)}">
  <link rel="canonical" href="${url}"><link rel="icon" href="/pj.svg">
+ <meta property="og:image" content="${image}">
  <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(intro)}"><meta property="og:type" content="article"><meta property="og:url" content="${url}">
  <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
  <script>let theme;try{theme=localStorage.getItem('pj-theme')}catch{}if(theme==='dark'||(!theme&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.className='dark'</script>
@@ -43,7 +46,7 @@ export function notePage(note,next,font){
  a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}a:focus-visible,summary:focus-visible{outline:3px solid #ea4c89;outline-offset:5px}
  h1{font-size:clamp(36px,6vw,56px);line-height:1.08;letter-spacing:-.041em;margin:14px 0;text-wrap:balance}
  h2{font-size:23px;line-height:1.25;letter-spacing:-.025em;margin:36px 0 10px}p{margin:0;color:var(--dim)}
- small{font-size:13px;font-weight:630}.lead{font-size:21px;line-height:1.45;margin:18px 0 44px}
+ small{font-size:13px;font-weight:630}.lead{font-size:21px;line-height:1.45;margin:18px 0 24px}main img{display:block;width:100%;height:auto;border-radius:18px;margin-bottom:38px}
  aside,details{background:var(--soft);padding:22px 26px;border-radius:16px;margin:30px 0}
  aside{border-left:4px solid #ea4c89}aside h2{margin-top:0;font-size:18px}summary{cursor:pointer;font-weight:620}details p{margin-top:12px}
  footer{border-top:1px solid var(--rule);margin:40px 0 56px}footer a:first-child{background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:50px}
@@ -58,10 +61,11 @@ export function notePage(note,next,font){
    @keyframes read{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   }
  }
- @media print{nav,footer{display:none}body{color:black;background:white;--dim:black}}
+ @media print{main img,nav,footer{display:none}body{color:black;background:white;--dim:black}}
  </style></head>
  <body><nav><a href="/">← Prathamesh Jadhav</a><a href="/#notes">All notes</a></nav><main>
  <small>${escape(topic)} · Engineering notes</small><h1>${escape(title)}</h1><p class="lead">${escape(intro)}</p>
+ <img src="${cover}" alt="" width="864" height="432" decoding="async">
  ${parts.map(([heading,copy],i)=>i===4?`<details><summary>${escape(heading)}</summary><p>${escape(copy)}</p></details>`:`<${i===2?'aside':'section'}><h2>${escape(heading)}</h2><p>${escape(copy)}</p></${i===2?'aside':'section'}>`).join('')}
  </main><footer><a href="/?project=${id}#projects">Explore project ↗</a><a href="/notes/${next.slug}">Next · ${escape(next.title)} →</a></footer></body></html>`
 }

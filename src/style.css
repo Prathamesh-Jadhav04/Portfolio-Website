@@ -99,14 +99,14 @@ em{display:inline-block;font-style:normal;color:var(--color-accent);animation:ar
 .results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem clamp(18px,2vw,32px)}
 article{min-width:0;position:relative}
 .shot{width:100%;display:block;text-align:left;min-width:0;border-radius:12px}
-.thumb,.crop,.checkArt,.cityPreview{display:block;position:relative;overflow:hidden;width:100%;isolation:isolate}
+.thumb,.crop,.cityPreview{display:block;position:relative;overflow:hidden;width:100%;isolation:isolate}
 .thumb{aspect-ratio:4/3;border-radius:12px;background:#ecebf0}
-.crop,.checkArt{height:100%;transition:transform .3s}
+.crop{height:100%;transition:transform .3s}
 .crop img{max-width:none;position:absolute;width:301%;height:auto;top:-17%;left:0}
 .art1 img,.art4 img{left:-100.5%}
 .art2 img,.art5 img{left:-201%}
 .art3 img,.art4 img,.art5 img{top:-144%}
-.shot:hover .crop,.shot:hover .checkArt{transform:scale(1.03)}
+.shot:hover .crop{transform:scale(1.03)}
 .meta{gap:8px;min-width:0;padding-right:31px;margin-top:.7rem;white-space:nowrap}
 .meta strong{font-size:.875rem;line-height:1.55;font-weight:590;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .meta small{flex:none;font-size:.5625rem;font-weight:770;letter-spacing:.04em;text-transform:uppercase;color:#484357;background:#eeedf2;border-radius:4px;padding:0 5px;line-height:20px}
@@ -125,12 +125,6 @@ article{min-width:0;position:relative}
 .empty{text-align:center;padding:3rem 0}
 .empty p{margin:.5rem 0 1.4rem}
 .empty button{margin:auto}
-.checkArt{background:#9ee4d1;display:grid;place-items:center;container-type:inline-size}
-.checkArt>.terminal{width:79%;background:#1a2531;color:white;border-radius:8px;transform:rotate(-5deg);padding:4% 7% 8%;font:500 4.45cqw/1.65 monospace}
-.checkArt span,.checkArt b{display:block}
-.checkArt .terminal>span{color:#9ce9bb}
-.checkArt .dots{font-size:3.6cqw;letter-spacing:-.1em;color:#fcb68c}
-.checkArt b{font-size:5.5cqw;margin-block:3%}
 .cityPreview{aspect-ratio:1.7;border-radius:12px;margin-bottom:1rem}
 .city{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}
 .story{margin-block:80px;padding-top:80px;border-top:1px solid var(--color-rule)}

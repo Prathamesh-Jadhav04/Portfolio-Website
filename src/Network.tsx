@@ -32,7 +32,7 @@ export function Artwork({src,alt,...rest}:ImgHTMLAttributes<HTMLImageElement>){
  const [attempt,retry]=useState(0)
  useEffect(()=>{
   const image=ref.current
-  if(image?.complete)setMode(image.naturalWidth?'ready':'error')
+  setMode(!image?.complete?'loading':image.naturalWidth?'ready':'error')
  },[src,attempt])
  useEffect(()=>{
   if(mode!=='error')return

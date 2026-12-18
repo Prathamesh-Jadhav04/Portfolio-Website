@@ -9,7 +9,7 @@ import {keywords,parseStack,techMatch,matches} from './discovery'
 import {swipeStep} from './interactions'
 import ProjectTools from './ProjectTools'
 import {repositoryName} from './links'
-import {useCallback,useState,useRef,useEffect} from 'react'
+import {memo,useCallback,useState,useRef,useEffect} from 'react'
 import {Star,SearchX,ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
 
 import {external} from './links'
@@ -80,25 +80,11 @@ const study=(i:number)=>featured.includes(projects[i]?.id)
 const illustrated=(i:number)=>i<=10
 const storeKey='pj-bookmarks-v1'
 
-function RepositoryCover({i}:{i:number}){
- const p=projects[i],Icon=p.icon
- return <span className={'repoPrint symbol'+(i%8)} aria-hidden="true">
-  <svg className="printPattern" viewBox="0 0 320 240" fill="none" stroke="currentColor">
-   {Array.from({length:12},(_,n)=>i%3===0?
-    <ellipse key={n} cx="160" cy="120" rx={65+n*10} ry={42+n*4} transform={'rotate('+(n*9-66)+' 160 120)'}/>:
-    i%3===1?<rect key={n} x={100-n*9} y={60-n*9} rx={16+n*2} width={120+18*n} height={120+18*n} transform={'rotate('+(n*3-14)+' 160 120)'}/>:
-    <path key={n} d={'M-10 '+(n*14+24)+' Q55 '+(n*18-85)+' 160 120 T330 '+(n*14+35)}/>)}
-  </svg>
-  <span><Icon/></span>
- </span>
-}
-function Cover({i}:{i:number}){
- if(!illustrated(i))return <RepositoryCover i={i}/>
- if(i>=8)return <Graphic id={projects[i].id}/>
+const Cover=memo(function Cover({i}:{i:number}){
  if(i===6)return <span className="crop"><Skyline paused day={false}/></span>
- if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
- return <span className={'crop art'+i}><Artwork alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
-}
+ if(i>6)return <Graphic id={projects[i].id}/>
+ return <span className={'crop art'+i}><Artwork alt="" loading="lazy" decoding="async" src="/shots.webp" width="1536" height="1024"/></span>
+})
 const initial={expanded:false,stack:[] as string[],query:'',scope:0,bento:false,list:false,alpha:false,current:-1}
 function readURL(){
  const params=new URLSearchParams(location.search)
@@ -138,6 +124,8 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   return ()=>clearTimeout(timer)
  },[message,lastChanged])
  const {stack,query,scope,list,bento,alpha,current}=view
+ const overview=!stack.length&&scope===0&&!query.trim()&&!alpha&&!list
+ const featuredView=overview&&!expanded
  const dialog=useRef<HTMLDialogElement>(null)
  const closing=useRef(false)
  const project=projects[current]
@@ -166,7 +154,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   if(!bar||!selected||bar.scrollWidth<=bar.clientWidth)return
   const delta=selected.getBoundingClientRect().left-bar.getBoundingClientRect().left+(selected.offsetWidth-bar.clientWidth)/2
   bar.scrollBy({left:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
- },[scope,expanded])
+ },[scope,featuredView])
  const trigger=useRef<HTMLButtonElement>(null)
  function update(changes:Partial<typeof initial>,push=false){
   const next={...view,...changes}
@@ -174,7 +162,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   const values={all:next.expanded?'1':'',stack:next.stack.join(','),q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':next.bento?'bento':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
   for(const [k,v] of Object.entries(values)){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)}
   if(push)history.pushState({gallery:true},'',u)
-  else history.replaceState(history.state,'',u)
+  else if(u.href!==location.href)history.replaceState(history.state,'',u)
   setView(next)
  }
  useEffect(()=>{
@@ -279,7 +267,6 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   navigate('compare')
  }
  function clear(){update({expanded:true,query:'',scope:0,stack:[]});search.current?.focus({preventScroll:true})}
- const overview=!stack.length&&scope===0&&!query.trim()&&!alpha&&!list
  const visible=overview&&!expanded?filtered.slice(0,primary.length):filtered
  const cycle=filtered.includes(current)?filtered:ranked
  function step(delta:number){
@@ -293,7 +280,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   <div className="workHead">
   <div className="galleryTitle"><h2>{overview&&!expanded?'Featured projects':tabs[scope][0]}</h2><span role="status">{visible.length===filtered.length?filtered.length+' '+(filtered.length===1?'project':'projects'):visible.length+' of '+filtered.length}</span></div>
   <form className="search" role="search" onSubmit={e=>{e.preventDefault();document.getElementById('results')?.focus({preventScroll:true});document.getElementById('projects')?.scrollIntoView()}}>
-   <input ref={search} name="q" aria-keyshortcuts="/" aria-label="Search projects and technologies" placeholder="Search projects or skills…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
+   <input ref={search} name="q" aria-keyshortcuts="/" aria-label="Search projects and technologies" placeholder="Search projects…" autoComplete="off" value={query} onChange={e=>update({query:e.target.value})}/>
    {query&&<button type="button" className="icon" aria-label="Clear search" onClick={()=>{update({query:''});search.current?.focus()}}><X/></button>}
    {!query&&<kbd aria-hidden="true" className="slashKey">/</kbd>}
    <button className="searchSubmit icon" aria-label="Search"><Search/></button>
@@ -331,9 +318,11 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      const a=galleryStart.current,b=e.changedTouches[0]
      galleryStart.current=null
      if(!a||!b||e.touches.length)return
-     const next=gallerySwipe(a.x,b.clientX-a.x,b.clientY-a.y,e.timeStamp-a.time,innerWidth,scope)
-     if(next===scope)return
-     update({scope:next,expanded:next===0||expanded})
+     const currentScope=featuredView?-1:scope
+     const next=gallerySwipe(a.x,b.clientX-a.x,b.clientY-a.y,e.timeStamp-a.time,innerWidth,currentScope,overview)
+     if(next===currentScope)return
+     if(next===-1)update({...initial,bento})
+     else update({scope:next,expanded:next===0||expanded})
      requestAnimationFrame(()=>document.getElementById('projects')?.scrollIntoView({block:'start'}))
     }}>
    {visible.map(i=>{
@@ -349,8 +338,14 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    })}
   </div>
   {overview&&<div className="expandProjects"><button className="btn primary" aria-expanded={expanded} aria-controls="results" onClick={()=>{
-   if(expanded)document.getElementById('projects')?.scrollIntoView()
    update({expanded:!expanded})
+   requestAnimationFrame(()=>{
+    const target=expanded?document.getElementById('projects'):document.querySelector<HTMLElement>('#results article:nth-child('+ (primary.length+1) +') .shot')
+    if(!target)return
+    if(expanded)trigger.current?.focus({preventScroll:true})
+    else target.focus({preventScroll:true})
+    target.scrollIntoView({block:expanded?'start':'nearest'})
+   })
   }}>{expanded?'Show featured projects':'Show all '+projects.length+' projects'}<ArrowDown/></button></div>}
   {!filtered.length&&<div className="empty"><span className="emptyArt">{scope===3&&!saved.length?<Bookmark/>:<SearchX/>}</span><h3>{scope===3&&!saved.length?'No saved projects yet':'No projects match your search'}</h3>
    <p>{scope===3&&!saved.length?'Use the bookmark beside a project to save it on this device.':'Try another keyword or clear your filters.'}</p><button className="btn primary" onClick={()=>{clear()}}>Show all projects</button></div>}
@@ -364,7 +359,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    }} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===dialog.current)close()}}>
    {project&&<div className="modal">
     <div className="modalbar">
-     <span className={'symbol symbol'+current}><project.icon/></span>
+     <span className={'symbol symbol'+(current%8)}><project.icon/></span>
      <span>{project.stage}</span>
      <div className="pager">
       <button className="icon" disabled={cycle.length<2} aria-label="Previous project" onClick={()=>step(-1)}><ChevronLeft/></button>
@@ -404,7 +399,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
      {note&&<a className="noteLink" href={"/notes/"+note.slug}><BookOpen/> {note.title} <ArrowUpRight/></a>}
      {hasDemo&&<><h3 id="try-demo" tabIndex={-1}>Interactive example</h3>
      <Sample key={project.id} id={project.id}/>
-     <p className="caption">{current<6||current>=8?'Cover artwork is a design concept. ':''}Changes stay in this preview.</p></>}
+     <p className="caption">{current!==6?'Cover artwork is a design concept. ':''}Changes stay in this preview.</p></>}
      <div className="links">
       {project.repo&&<a className="btn primary" href={project.repo} {...external}><Github/>View source</a>}
       {project.demo&&<a className="btn secondary" href={project.demo} {...external}><Globe/>{current===0?'Reader · Sign-in required':'Open demo'}</a>}

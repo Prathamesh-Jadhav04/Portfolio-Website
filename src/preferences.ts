@@ -6,9 +6,10 @@ export function colorFrom(value:string|null):Color{
 export function greeting(hour:number){
  return hour<12?'Good morning':hour<18?'Good afternoon':'Good evening'
 }
-export function gallerySwipe(startX:number,dx:number,dy:number,ms:number,width:number,scope:number){
+export function gallerySwipe(startX:number,dx:number,dy:number,ms:number,width:number,scope:number,includeFeatured=false){
  if(startX<28||startX>width-28||ms>650||Math.abs(dx)<78||Math.abs(dx)<Math.abs(dy)*2.5)return scope
- const sequence=[0,4,1,2,3]
+ const sequence=includeFeatured?[-1,0,4,1,2,3]:[0,4,1,2,3]
+ if(!sequence.includes(scope))return scope
  return sequence[sequence.indexOf(scope)+(dx<0?1:-1)]??scope
 }
 let audio:AudioContext|undefined

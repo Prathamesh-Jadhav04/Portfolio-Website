@@ -44,3 +44,22 @@ for(const path of assets){
 }
 assert.ok(gzip<200*1024,'Initial JS and CSS exceed 200 KiB gzipped')
 console.log('Release '+version+' passed. Initial JS and CSS gzip estimate '+(gzip/1024).toFixed(1)+' KiB.')
+
+const catalog=readFileSync('src/Catalog.ts','utf8')
+const topics=['automation','reader',...Array.from(catalog.matchAll(/entry\('([^']+)'/g),match=>match[1])]
+assert.equal(new Set(topics).size,27)
+let total=0
+for(const id of topics){
+ const path='/topics/'+id+'.webp'
+ const response=await get(path)
+ assert.equal(response.status,200,path)
+ assert.equal(response.headers.get('content-type'),'image/webp')
+ const tag=response.headers.get('etag')
+ assert.ok(tag)
+ assert.equal((await get(path,{headers:{'If-None-Match':tag}})).status,304)
+ const bytes=Buffer.from(await response.arrayBuffer())
+ assert.equal(bytes.toString('ascii',8,12),'WEBP')
+ total+=bytes.length
+}
+assert.ok(total<450*1024)
+console.log('Passed '+topics.length+' WebP topics, '+Math.round(total/1024)+' KiB combined, with cache validation')

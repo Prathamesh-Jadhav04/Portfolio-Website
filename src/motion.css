@@ -53,7 +53,7 @@ input:not(.search input,.commandSearch input):focus-visible,textarea:focus-visib
 .shot:focus-visible .peek{opacity:1;transform:none}
 .shot:focus-visible{outline-offset:5px}
 .bookmark[aria-pressed=true]{color:var(--color-accent)}
-.thumb .crop,.thumb .checkArt{transition:transform .45s var(--ease)}
+.thumb .crop{transition:transform .45s var(--ease)}
 .bookmark,.shot .symbol{transition:background-color .2s,color .18s,transform .27s var(--ease)}
 .modalbar{gap:9px;font-weight:600;padding:12px 5%}
 .modalbar .symbol{width:31px;height:31px}
@@ -88,7 +88,7 @@ input:not(.search input,.commandSearch input):focus-visible,textarea:focus-visib
 @media(hover:hover) and (pointer:fine){
  .btn:not(:disabled):hover,.demoLink:hover{box-shadow:0 5px 13px #0d0c221a;transform:translateY(-2px)}
  .btn.secondary:hover{background:var(--color-soft);border-color:var(--color-ink)}
- .shot:hover .crop,.shot:hover .checkArt{transform:scale(1.045)}
+ .shot:hover .crop{transform:scale(1.045)}
  .shot:hover .peek{opacity:1;transform:none}
  .shot:hover .symbol,.skillGrid>div:hover svg{transform:rotate(-7deg) scale(1.08)}
  .bookmark:hover{color:var(--color-accent);background:var(--color-tint)}

@@ -4,6 +4,25 @@
 
 Main contains the React, TypeScript and Vite portfolio. The [earlier Next.js developer console](https://github.com/Prathamesh-Jadhav04/Portfolio-Website/tree/319caadae1bd3a48adc1bb4c77c47e8c0dabc7de) is preserved in Git history.
 
+## Version 2.3.0
+
+Released 18 December 2026. [Explore the gallery](https://prathamesh-jadhav.juicyguild1.chatgpt.site/?all=1#projects) or [read the illustrated notes](https://prathamesh-jadhav.juicyguild1.chatgpt.site/#notes).
+
+| Area | What changed | Quick check |
+| --- | --- | --- |
+| Pixel City | Replaced the 50 ms timer with a browser frame callback. Elapsed time controls movement. Stars and the train light reuse prepared data. Pausing keeps the existing skyline. | Open Tech stack. Pause, resume, switch day and night, then scroll away. Hidden and offscreen scenes stop scheduling frames. |
+| Scrolling | The header caches section positions on resize. Supporting browsers drive the progress bar and ring from scroll position in CSS. The fallback updates only the indicators. | Jump between sections and resize the window. Check the active link and reading progress. |
+| Mobile | The sticky wordmark returns to the top. The floating arrow stays on larger screens, clear of phone bookmarks and article text. | At 320 px, save a project near the bottom of the viewport. Swipe from Featured to All projects and back. |
+| Interaction feedback | Rapid theme changes cancel pending wipes. Project hover uses a single lift. Connection messages sit clear of bookmark confirmations. | Toggle the theme twice quickly, reload and check the final theme. |
+| Gallery and notes | Added 27 local WebP illustrations, about 384 KiB combined. Cards request images lazily and reserve space before decoding. The three articles use their topic artwork in the page and share metadata. | Expand the gallery, check the first newly revealed project receives focus, then open an article. Illustrations represent concepts. Actual screenshots remain labelled separately. |
+| GitHub heatmap | Reuse date formatters and computed labels when moving between days. | Select a month and navigate with arrow keys. |
+
+### Performance checks
+
+Run `npm run verify` for the production build, link checks, tests and asset budgets. The frame clock tests feed simulated 60, 90, 120, 144, 165 and 240 Hz timestamps and check elapsed time, duplicate starts, long frames and pause/resume. Release checks validate every topic image and its cache response.
+
+In a 3.016 second side-by-side sample, the throttled test browser supplied 20 animation callbacks. The old timer drew 61 scenes and the new loop drew 20. The comparison measures redundant canvas work, not device FPS. Real frame rates depend on the display, browser, power settings and workload.
+
 ## Version 2.2.0
 
 | Interaction | Where to try it |
