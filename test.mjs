@@ -630,3 +630,12 @@ assert.ok(home.includes('More skills'))
 assert.match(home,/aria-controls="view-options"/)
 assert.match(home,/aria-busy="false"/)
 console.log('Passed feedback timing, elastic bounds, gesture direction and collapsed filter accessibility checks')
+
+const {updateNotices}=await import('./src/feedback.ts')
+const ticket=(id,serial)=>({id,serial,text:'Saved',added:true})
+const pair=[ticket('a',1),ticket('b',2)]
+assert.deepEqual(updateNotices(pair,'c',ticket('c',3)),[pair[1],ticket('c',3)])
+assert.deepEqual(updateNotices(pair,'a',ticket('a',4)),[pair[1],ticket('a',4)])
+assert.deepEqual(updateNotices(pair,'b'),[pair[0]])
+assert.equal(pair.length,2)
+console.log('Passed notice limit, replacement and independent Undo checks')

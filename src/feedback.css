@@ -52,3 +52,36 @@
 @media (prefers-reduced-motion:reduce){
  .projects .results,.projects .browse,.themeButton svg,.iconSwap>span{transition:none}
 }
+
+/* Expose one stable value while the decorative reels settle. */
+.portraitStats .reels{display:flex;line-height:1.18}
+.reels>.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.reels>[aria-hidden]{height:1.18em;overflow:hidden}
+.reels>[aria-hidden] span{display:block}
+.reels>[aria-hidden]>span{transform:translateY(-75%)}
+.reels>[aria-hidden]>span span{height:1.18em}
+.projects .saveFeedback{width:min(380px,94vw);pointer-events:none}
+.projects .saveFeedback>.noticeSlot{display:grid;grid-template-rows:1fr;gap:0;border-radius:0;min-height:0;box-shadow:none;background:transparent;padding:0;animation:none}
+.noticeSlot>div{min-height:0;overflow:hidden}
+.noticePill{pointer-events:auto;display:flex;align-items:center;background:var(--color-ink);border-radius:24px;margin-top:6px;padding:6px 5px 6px 14px;gap:6px;touch-action:pan-y pinch-zoom}
+.noticePill>svg{width:18px;flex:none}
+.noticePill span{flex:1;min-width:0;font-size:.76rem;line-height:1.35}
+.noticePill strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem}
+.projects .noticePill button:last-child{display:grid;place-items:center;padding:0;background:transparent;color:inherit}
+.projects .noticeSlot[data-exit]{grid-template-rows:0fr;opacity:0}
+.noticeSlot[data-exit] .noticePill{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .reels>[aria-hidden]>span{animation:rollStat .48s cubic-bezier(.18,.72,.22,1) backwards}
+ @keyframes rollStat{from{transform:translateY(0)}to{transform:translateY(-75%)}}
+ .projects .noticeSlot{transition:grid-template-rows .18s ease,opacity .14s ease,translate .18s ease}
+ .noticePill{animation:pillArrival .18s var(--ease)}
+ @keyframes pillArrival{from{opacity:0;transform:translateY(7px) scale(.97)}}
+ .noticeSlot[data-exit="1"]{translate:35% 0}
+ .noticeSlot[data-exit="-1"]{translate:-35% 0}
+ .noticePill .lucide-check path,.success .lucide-check path,.iconSwap[data-active=true] .lucide-check path{
+  stroke-dasharray:32;animation:traceCheck .29s ease-out backwards
+ }
+ @keyframes traceCheck{from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
+ .projects .projectDialog .details[data-dir]{animation:projectDepth .27s var(--ease);transform-origin:50% 110px}
+ @keyframes projectDepth{from{opacity:.55;transform:translateX(var(--entry,22px)) scale(.978)}}
+}

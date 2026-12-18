@@ -70,20 +70,12 @@ export function Greeting(){
  return name?<p className="hello">{greeting(new Date().getHours())}, {name}.</p>:null
 }
 function Counter({count}:{count:number}){
- const [value,set]=useState(count)
- useEffect(()=>{
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  const start=performance.now()
-  let frame=0
-  function tick(now:number){
-   const t=Math.max(0,Math.min(1,(now-start)/740))
-   set(Math.round(count*(1-(1-t)**3)))
-   if(t<1)frame=requestAnimationFrame(tick)
-  }
-  frame=requestAnimationFrame(tick)
-  return ()=>cancelAnimationFrame(frame)
- },[count])
- return <b>{value}</b>
+ return <b className="reels"><span className="sr-only">{count}</span>
+  {String(count).split('').map((n,i)=><span key={i} aria-hidden="true">
+   <span style={{animationDelay:i*45+'ms'}}>{[3,2,1,0].map(offset=>
+    <span key={offset}>{(Number(n)+10-offset)%10}</span>)}</span>
+  </span>)}
+ </b>
 }
 export function Profile(){
  const box=useRef<HTMLDialogElement>(null)

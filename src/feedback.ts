@@ -68,3 +68,9 @@ export function elasticStrip(strip:HTMLElement){
   for(const [type,fn] of Object.entries(events))strip.removeEventListener(type,fn as EventListener)
  }
 }
+
+export type Notice={id:string;serial:number;text:string;added:boolean}
+export function updateNotices(items:Notice[],id:string,next?:Notice){
+ const rest=items.filter(item=>item.id!==id)
+ return next?[...rest,next].slice(-2):rest
+}

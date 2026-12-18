@@ -4,6 +4,20 @@
 
 Main contains the React, TypeScript and Vite portfolio. The [earlier Next.js developer console](https://github.com/Prathamesh-Jadhav04/Portfolio-Website/tree/319caadae1bd3a48adc1bb4c77c47e8c0dabc7de) is preserved in Git history.
 
+## Version 2.2.0
+
+| Interaction | Where to try it |
+| --- | --- |
+| Number odometer | Open the portrait. Project and case study digits roll into place. Screen readers get the final count once. |
+| Toast stack | Save two different projects in the gallery. Each notice names its project and has its own Undo. Repeated changes to one project replace its notice. |
+| Swipe and collapse | Dismiss a notice with a horizontal swipe or its close button. The stack closes the gap. Dismissal leaves the bookmark unchanged. |
+| Checkmark draw | Watch the checkmark on successful gallery saves, email and link copies, or contact confirmation. |
+| Carousel depth | Use Previous or Next inside a project. The incoming page moves from the corresponding side and scales into place. |
+
+Reduced motion keeps the same actions with stationary feedback. The decagon theme wipe and existing project swipes remain available. The gallery has no drag sorting or avatar group, so it skips drag lift and avatar fan-out. Collapse applies to notifications only. Removing a bookmark still updates the saved list immediately.
+
+Run `npm run verify` to check the two-notice limit, replacement, independent Undo and swipe thresholds.
+
 ## Version 2.1.0
 
 Released 18 December 2026. [Open the project gallery](https://prathamesh-jadhav.juicyguild1.chatgpt.site/#projects) to try the changes.

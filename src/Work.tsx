@@ -1,5 +1,6 @@
 import {IconSwap} from './IconSwap'
-import {confirmAction,elasticStrip} from './feedback'
+import {SaveNotice} from './SaveNotice'
+import {confirmAction,elasticStrip,updateNotices,type Notice} from './feedback'
 import {usePublishing} from './publishing'
 import {PanelsTopLeft as Bento} from 'lucide-react'
 import {gallerySwipe} from './preferences'
@@ -8,7 +9,7 @@ import {keywords,parseStack,techMatch,matches} from './discovery'
 import {swipeStep} from './interactions'
 import ProjectTools from './ProjectTools'
 import {repositoryName} from './links'
-import {useState,useRef,useEffect} from 'react'
+import {useCallback,useState,useRef,useEffect} from 'react'
 import {Star,SearchX,ArrowUpRight,ArrowRight,ArrowDown,ChevronLeft,ChevronRight,BookOpen,Bookmark,Contrast,Globe,Github,LayoutGrid,List,SlidersHorizontal,PanelsTopLeft,GraduationCap,MonitorCheck,CodeXml,Play,Pause,Moon,Sun,Minus,Plus,Search,ShoppingBag,Store,Users,HeartPulse,MessagesSquare,X, RotateCcw} from 'lucide-react'
 
 import {external} from './links'
@@ -127,6 +128,9 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   return ()=>document.removeEventListener('keydown',escape)
  },[filters])
  const {expanded}=view
+ const [notices,setNotices]=useState<Notice[]>([])
+ const serial=useRef(0)
+ const removeNotice=useCallback((key:number)=>setNotices(items=>items.filter(item=>item.serial!==key)),[])
  const [lastChanged,markChange]=useState('')
  useEffect(()=>{
   if(!message)return
@@ -181,7 +185,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    try{
     const entries=JSON.parse(localStorage.getItem(storeKey)||'[]')
     if(Array.isArray(entries))save([...new Set<string>(entries.filter(id=>projects.some(p=>p.id===id)))])
-    if(e)notify('')
+    if(e){notify('');setNotices([])}
    }catch{}
   }
   syncSaved()
@@ -192,6 +196,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  useEffect(()=>{
   closing.current=false
   notify('')
+  setNotices([])
   if(!project){dialog.current?.close();return}
   if(navigator.doNotTrack!=='1'&&!('globalPrivacyControl' in navigator&&navigator.globalPrivacyControl))void fetch('/api/view?page=project&id='+encodeURIComponent(project.id),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
   document.title=project.name+' | Prathamesh Jadhav'
@@ -238,13 +243,18 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   const already=saved.includes(id)
   const next=already?saved.filter(k=>k!==id):[...saved,id]
   save(next)
-  markChange(id)
-  try{
-   localStorage.setItem(storeKey,JSON.stringify(next))
-   if(button&&!already)confirmAction(button)
-   notify(undo?'':already?'Removed from saved projects':'Saved on this device')
+  let text=already?'Removed from saved projects':'Saved on this device'
+  let persisted=true
+  try{localStorage.setItem(storeKey,JSON.stringify(next))}
+  catch{persisted=false;text='Storage unavailable. Changes last until refresh.'}
+  if(persisted&&button&&!already)confirmAction(button)
+  if(project){
+   markChange(id)
+   notify(undo&&persisted?'':text)
+  }else{
+   const notice=undo&&persisted?undefined:{id,serial:++serial.current,text,added:persisted&&!already}
+   setNotices(items=>updateNotices(items,id,notice))
   }
-  catch{notify('Browser storage is unavailable. Changes last until you refresh.')}
  }
  const pinned=projects.findIndex(p=>p.id===pin)
  const ranked=pinned<0?order:[pinned,...order.filter(i=>i!==pinned)]
@@ -307,7 +317,10 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   </div></div>
   {!filters&&stack.length>0&&<div className="stackFilter">{stack.map(tag=><button key={tag} aria-label={'Remove '+tag} onClick={()=>toggleStack(tag)}>{tag}<X/></button>)}<button onClick={()=>update({stack:[]})}>Clear technologies</button></div>}
   {scope===3&&saved.length>=2&&<div className="projectTools"><button onClick={()=>compare(saved[0])}>Compare saved projects <ArrowUpRight/></button></div>}
-  <div className="saveFeedback" aria-live="polite" aria-atomic="true">{message&&!project&&<div key={lastChanged+message}><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
+  <div className="saveFeedback">{!project&&notices.map(item=>
+   <SaveNotice key={item.serial} item={item} title={titles[projects.findIndex(p=>p.id===item.id)]}
+    undo={()=>bookmark(item.id,true)} remove={removeNotice}/>
+  )}</div>
   <div id="results" tabIndex={-1} className={list?'results list':bento?'results bento':'results'}
     onTouchStart={e=>{
      const t=e.touches[0]
