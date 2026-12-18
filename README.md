@@ -34,3 +34,11 @@ See [the maintenance guide](docs/maintenance.md) for content and hosting details
 - Supporting browsers offer installation in the footer when eligible. In standalone mode, the browser hides that control. A service worker update offers an optional reload.
 
 The build generates article pages and a sitemap, and embeds the two PNG exports of the existing site mark from `tools/icons.json`. Verify the production response with `npm run verify` before publishing. Local development uses Vite and an in-memory contact database.
+
+## Version 1.8
+
+Open **Match a role** on the home page to paste a description or try one of four samples. The browser compares recognized technology keywords with project tags and excludes planned projects. Missing evidence means no matching tag was found. Coverage counts describe documented technologies. The tool does not grade a candidate or weigh job requirements.
+
+**Ask** and **Interview** support English, Hindi and Marathi. Project names and technical tags remain in English. Job text and practice answers stay in memory until the dialog closes. Three practice questions include sample answers and a review list. English AI summaries and coaching require an available browser model. No cloud model key is required.
+
+Voice input requires explicit activation and browser permission. The browser may use an external speech recognition service. The transcript is editable before submission. Playback depends on installed voices. Text controls remain available without speech support.

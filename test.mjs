@@ -445,3 +445,32 @@ for(const [w,h] of [[280,210],[360,270],[192,144]]){
  }
 }
 console.log('Passed magnetic bounds and 75 cursor edge cases')
+const model18=await build({entryPoints:['src/roleMatch.ts'],bundle:true,platform:'node',format:'esm',write:false})
+const {roleMatch,extractSkills}=await import('data:text/javascript;base64,'+Buffer.from(model18.outputFiles[0].contents).toString('base64'))
+assert.deepEqual(extractSkills('Node.js Express.js React.js Next.js').sort(),['Node.js','Express','React','Next.js'].sort())
+assert.deepEqual(extractSkills('JavaScript Java Script JS javascript'),['JavaScript'])
+assert.deepEqual(extractSkills('C++ / C# / ASP.NET Core / EF Core').sort(),['C++','C#','ASP.NET Core','EF Core'].sort())
+assert.deepEqual(extractSkills('NoSQL Go to work'),[])
+assert.equal(roleMatch('Java, Spring Boot, SQL, AWS').picks[0].p.id,'causal')
+assert.deepEqual(roleMatch('Java, Spring Boot, SQL, AWS').missing,['AWS'])
+assert.equal(roleMatch('React, Spring Boot').picks.some(r=>r.p.id==='canteen'),false)
+assert.deepEqual(roleMatch('PostgreSQL').missing,['PostgreSQL'])
+assert.equal(roleMatch('Selenium Java TestNG').picks[0].p.id,'automation')
+assert.equal(roleMatch('x'.repeat(6000)+' Java').skills.length,0)
+assert.equal(roleMatch('  ').picks.length,0)
+assert.match(answer('जावा प्रोजेक्ट दिखाओ',undefined,'hi').text,/CausalOTel/)
+assert.match(answer('शिक्षण',undefined,'mr').text,/Nashik/)
+assert.match(answer('तंत्रज्ञान','reader','mr').text,/JavaScript/)
+assert.match(answer('suggest Java and SQL projects').text,/CausalOTel/)
+assert.match((await serve('/')).headers.get('Permissions-Policy'),/microphone=\(self\)/)
+assert.match((await serve('/recruiter')).headers.get('Permissions-Policy'),/microphone=\(\)/)
+assert.match(home,/Match a role/)
+console.log('Passed job matching, tag isolation, privacy, locale and recommendation checks')
+const coach18={create:async opts=>{
+ assert.match(opts.initialPrompts[0].content,/Coach an interview/)
+ assert.doesNotMatch(opts.initialPrompts[0].content,/candidate input/)
+ return {prompt:async data=>{assert.equal(JSON.parse(data).question,'candidate input');return 'Check the payment before retrying.'},destroy(){destroyed++}}
+}}
+assert.equal(await generate(coach18,'candidate input','Payment response lost',new AbortController().signal,true),'Check the payment before retrying.')
+assert.equal(destroyed,6)
+console.log('Passed mocked local interview feedback and session cleanup')
