@@ -1,3 +1,5 @@
+import {PanelsTopLeft as Bento} from 'lucide-react'
+import {gallerySwipe} from './preferences'
 import {notes} from './noteIndex'
 import {keywords,parseStack,techMatch,matches} from './discovery'
 import {swipeStep} from './interactions'
@@ -93,10 +95,10 @@ function Cover({i}:{i:number}){
  if(i===7)return <span className="checkArt" aria-hidden="true"><span className="terminal"><span className="dots">● ● ●</span><b>Browser tests</b><span>✓ &nbsp;Login form</span><span>✓ &nbsp;Window handling</span><span>✓ &nbsp;Alert dialog</span></span></span>
  return <span className={'crop art'+i}><Artwork alt="" loading="lazy" src="/shots.webp" width="1536" height="1024"/></span>
 }
-const initial={stack:[] as string[],query:'',scope:0,list:false,alpha:false,current:-1}
+const initial={stack:[] as string[],query:'',scope:0,bento:false,list:false,alpha:false,current:-1}
 function readURL(){
  const params=new URLSearchParams(location.search)
- return {stack:parseStack(params.get('stack')),query:params.get('q')||'',scope:Math.max(0,tabs.findIndex(t=>t[0]===params.get('scope'))),list:params.get('view')==='list',alpha:params.get('sort')==='title',current:projects.findIndex(p=>p.id===params.get('project'))}
+ return {stack:parseStack(params.get('stack')),query:params.get('q')||'',scope:Math.max(0,tabs.findIndex(t=>t[0]===params.get('scope'))),bento:params.get('view')==='bento',list:params.get('view')==='list',alpha:params.get('sort')==='title',current:projects.findIndex(p=>p.id===params.get('project'))}
 }
 const categories=[
  ['Food & dining',1,'#ffe0c3'],['Reading',0,'#ceefdf'],['E-commerce',2,'#cfeaff'],
@@ -115,7 +117,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
   const timer=window.setTimeout(()=>notify(''),4500)
   return ()=>clearTimeout(timer)
  },[message,lastChanged])
- const {stack,query,scope,list,alpha,current}=view
+ const {stack,query,scope,list,bento,alpha,current}=view
  const dialog=useRef<HTMLDialogElement>(null)
  const project=projects[current]
  const note=notes.find(n=>n.id===project?.id)
@@ -123,6 +125,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  const hasDemo=illustrated(current)
  const search=useRef<HTMLInputElement>(null)
  const swipe=useRef<{x:number,y:number,time:number}|null>(null)
+ const galleryStart=useRef<{x:number;y:number;time:number}|null>(null)
  const [direction,move]=useState(1)
  useEffect(()=>{
   function focusSearch(e:KeyboardEvent){
@@ -146,7 +149,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
  function update(changes:Partial<typeof initial>,push=false){
   const next={...view,...changes}
   const u=new URL(location.href)
-  const values={stack:next.stack.join(','),q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
+  const values={stack:next.stack.join(','),q:next.query,scope:next.scope?tabs[next.scope][0]:'',view:next.list?'list':next.bento?'bento':'',sort:next.alpha?'title':'',project:projects[next.current]?.id||''}
   for(const [k,v] of Object.entries(values)){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)}
   if(push)history.pushState({gallery:true},'',u)
   else history.replaceState(history.state,'',u)
@@ -256,7 +259,7 @@ export function Projects({intro,children,theme,commands,dismiss}:{
    {!query&&<kbd aria-hidden="true" className="slashKey">/</kbd>}
    <button className="searchSubmit icon" aria-label="Search"><Search/></button>
   </form>
-   <button className="filter" data-active={list||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
+   <button className="filter" data-active={list||bento||alpha||stack.length>0} aria-label="Filters" ref={trigger} aria-expanded={filters} aria-controls="view-options" onClick={()=>showFilters(!filters)}><SlidersHorizontal/><span>Filters</span></button>
   </div>
   <div className="browse">
    <div className="scopes" role="group" aria-label="Browse projects">{[0,4,1,2,3].map(i=>{const [name,Icon]=tabs[i];return <button key={name} aria-pressed={scope===i} onClick={()=>update({scope:i})}><Icon aria-hidden="true"/>{name}{i===3&&saved.length>0?' ('+saved.length+')':''}</button>})}</div>
@@ -266,14 +269,28 @@ export function Projects({intro,children,theme,commands,dismiss}:{
 
    <div className="options">
     <label>Sort by <select value={alpha?'title':'featured'} onChange={e=>update({alpha:e.target.value==='title'})}><option value="featured">Featured</option><option value="title">Name A–Z</option></select></label>
-    <div className="layout"><button aria-pressed={!list} onClick={()=>update({list:false})} aria-label="Grid view"><LayoutGrid/></button><button aria-label="List view" aria-pressed={list} onClick={()=>update({list:true})}><List/></button></div>
+    <div className="layout"><button aria-pressed={!list&&!bento} onClick={()=>update({list:false,bento:false})} aria-label="Grid view"><LayoutGrid/></button><button aria-label="Bento view" aria-pressed={bento} onClick={()=>update({bento:true,list:false})}><Bento/></button><button aria-label="List view" aria-pressed={list} onClick={()=>update({list:true,bento:false})}><List/></button></div>
     <button onClick={()=>{update(initial);expand(false);showFilters(false);trigger.current?.focus()}}>Reset</button>
    </div>
   </div>
   {!filters&&stack.length>0&&<div className="stackFilter">{stack.map(tag=><button key={tag} aria-label={'Remove '+tag} onClick={()=>toggleStack(tag)}>{tag}<X/></button>)}<button onClick={()=>update({stack:[]})}>Clear technologies</button></div>}
   {scope===3&&saved.length>=2&&<div className="projectTools"><button onClick={()=>compare(saved[0])}>Compare saved projects <ArrowUpRight/></button></div>}
-  <div className="saveFeedback" aria-live="polite">{message&&<div><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
-  <div id="results" tabIndex={-1} className={list?'results list':'results'}>
+  <div className="saveFeedback" aria-live="polite" aria-atomic="true">{message&&<div key={lastChanged+message}><Bookmark fill="currentColor"/>{message}<button onClick={()=>bookmark(lastChanged,true)}>Undo</button></div>}</div>
+  <div id="results" tabIndex={-1} className={list?'results list':bento?'results bento':'results'}
+    onTouchStart={e=>{
+     const t=e.touches[0]
+     galleryStart.current=e.touches.length===1&&innerWidth<=767?{x:t.clientX,y:t.clientY,time:e.timeStamp}:null
+    }}
+    onTouchCancel={()=>{galleryStart.current=null}}
+    onTouchEnd={e=>{
+     const a=galleryStart.current,b=e.changedTouches[0]
+     galleryStart.current=null
+     if(!a||!b||e.touches.length)return
+     const next=gallerySwipe(a.x,b.clientX-a.x,b.clientY-a.y,e.timeStamp-a.time,innerWidth,scope)
+     if(next===scope)return
+     update({scope:next})
+     requestAnimationFrame(()=>document.getElementById('projects')?.scrollIntoView({block:'start'}))
+    }}>
    {visible.map(i=>{
     const p=projects[i],starred=saved.includes(p.id),Icon=p.icon
     return <article key={p.id} data-project={p.id}>

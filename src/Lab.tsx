@@ -80,6 +80,23 @@ export default function Lab({close}:{close:()=>void}){
   if(!raw)return
   const saved=[...history.slice(-29),raw]
   remember(saved);move(saved.length);type('')
+  if(raw.toLowerCase()==='party'){
+   write(old=>[...old.slice(-18),'$ party','✦ You found the secret command. Happy coding!'])
+   const host=dialog.current
+   if(host&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    host.querySelectorAll('.labSpark').forEach(node=>node.remove())
+    for(let i=0;i<32;i++){
+     const dot=document.createElement('i')
+     dot.className='labSpark';dot.setAttribute('aria-hidden','true')
+     dot.style.left=(i*37%100)+'%'
+     dot.style.background=['#ea4c89','#5c79ee','#e9b741','#12b490'][i%4]
+     host.append(dot)
+     const fall=dot.animate([{transform:'translate(0,-16px)'},{transform:'translate('+Math.sin(i)*70+'px,100dvh) rotate(440deg)'}],{duration:1250+i%7*100,delay:i%9*46})
+     fall.onfinish=()=>dot.remove()
+    }
+   }
+   return
+  }
   if(raw.toLowerCase()==='clear'){write([]);return}
   const result=command(raw)
   if(result.tab)choose(result.tab)
