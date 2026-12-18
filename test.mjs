@@ -561,3 +561,49 @@ assert.match(fullText,/Prathamesh-Jadhav-Resume.pdf/)
 assert.match(fullText,/minimal-content-reader\/blob\/main\/sw.js/)
 assert.doesNotMatch(fullText,/CausalOTel|NuroSearch/)
 console.log('Passed recruiter tools, case study evidence and role-specific interview export checks')
+
+const {cursorArt,installCursor}=await import('./src/cursor.ts')
+for(const dark of [true,false]){
+ for(const icon of Object.values(cursorArt('#176dcf',dark))){
+  const svg=decodeURIComponent(icon)
+  assert.match(svg,/width="28" height="28"/)
+  assert.ok(svg.includes('#176dcf'))
+  assert.ok(svg.includes(dark?'fill="#fff"':'fill="#0d0c22"'))
+  assert.doesNotMatch(svg,/script|href=/)
+ }
+}
+assert.doesNotMatch(decodeURIComponent(cursorArt('arbitrary',false).arrow),/arbitrary/)
+const media20=Object.assign(new EventTarget(),{matches:true})
+const styles20=new Map()
+const root20={dataset:{},style:{setProperty:(k,v)=>styles20.set(k,v),removeProperty:k=>styles20.delete(k)}}
+const globals20={
+ window:new EventTarget(),document:{documentElement:root20},getComputedStyle:()=>({getPropertyValue:()=>'#ea4c89'}),
+ MutationObserver:class{observe(){} disconnect(){}},
+ matchMedia:query=>{
+  for(const flag of ['hover:hover','pointer:fine','prefers-reduced-motion:no-preference','forced-colors:none'])assert.ok(query.includes(flag))
+  return media20
+ }
+}
+const previous20=Object.getOwnPropertyDescriptors(globalThis)
+try{
+ Object.assign(globalThis,globals20)
+ const dispose=installCursor()
+ assert.equal(root20.dataset.pointer,'custom')
+ assert.match(styles20.get('--pj-link'),/12 2, pointer$/)
+ window.dispatchEvent(new CustomEvent('pj-cursor',{detail:false}))
+ assert.equal(styles20.size,0)
+ window.dispatchEvent(new CustomEvent('pj-cursor',{detail:true}))
+ assert.equal(styles20.size,2)
+ media20.matches=false
+ media20.dispatchEvent(new Event('change'))
+ assert.equal(styles20.size,0)
+ media20.matches=true
+ media20.dispatchEvent(new Event('change'))
+ assert.equal(root20.dataset.pointer,'custom')
+ dispose()
+ assert.equal(styles20.size,0)
+ assert.equal(root20.dataset.pointer,undefined)
+}finally{
+ for(const k in globals20)if(previous20[k])Object.defineProperty(globalThis,k,previous20[k]);else delete globalThis[k]
+}
+console.log('Passed custom cursor contrast, input preference, native fallback and cleanup checks')

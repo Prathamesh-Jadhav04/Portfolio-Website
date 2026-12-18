@@ -1,3 +1,4 @@
+import {installCursor} from './cursor'
 import {Personal,Profile,Greeting} from './Personal'
 import {Database,Braces,Server} from 'lucide-react'
 import Lab from './Lab'
@@ -155,6 +156,7 @@ function About(){
 }
 export default function App({recruiter:initial=false}:{recruiter?:boolean}){
  const recruiter=usePortfolioView(initial)
+ useEffect(installCursor,[])
  useEffect(pointerMotion,[recruiter])
  useEffect(()=>{
   if(navigator.doNotTrack==='1'||('globalPrivacyControl' in navigator&&navigator.globalPrivacyControl))return

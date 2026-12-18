@@ -1,4 +1,4 @@
-// Keep the real cursor visible. The existing arrow follows it inside a preview.
+// The preview arrow follows the pointer within the thumbnail.
 const clamp=(n:number,limit:number)=>Math.max(-limit,Math.min(limit,n))
 export function magneticOffset(x:number,y:number,width:number,height:number){
  return [clamp((x-width/2)*.085,6),clamp((y-height/2)*.15,3)]
