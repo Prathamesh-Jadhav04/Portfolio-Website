@@ -1,0 +1,106 @@
+@media screen {
+ :root{--ease:cubic-bezier(.22,.75,.23,1);--surface-glass:color-mix(in srgb,var(--page) 84%,transparent)}
+ :root:not([data-theme=dark]){--color-ink:#161619;--color-plum:#37373e;--color-soft:#f5f5f7;--color-tray:#f7f7f9;--color-rule:#e8e8ed;--color-muted:#616167}
+ :root[data-theme=dark]{--page:#101012;--panel:#1c1c1f;--color-soft:#242427;--color-tray:#19191c;--color-rule:#35353a;--color-ink:#f5f5f7}
+ body{-webkit-font-smoothing:antialiased;font-kerning:normal}
+ #home .mast,#home .mast.raised,.cvPage .mast{background:var(--page);border-bottom:1px solid var(--color-rule);pointer-events:auto}
+ #home .mast.raised header:before{content:none}
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #home .mast,#home .mast.raised,.cvPage .mast{background:var(--surface-glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+ }
+ #home .readingLine{height:2px;inset:auto 0 -1px}
+ #home .hero{padding-block:clamp(38px,5.1vw,84px);align-items:center}
+ .hero .introCopy{display:grid;align-items:center;min-height:88px}
+ .hero .introCopy p{max-width:43ch;font-size:clamp(17px,1.42vw,21px);letter-spacing:-.02em;line-height:1.48;color:var(--color-muted);text-wrap:pretty}
+ .hero h1{letter-spacing:-.058em;line-height:1.075;margin:26px 0 19px;font-weight:680}
+ .hero h1 em{letter-spacing:inherit}
+ .hero .introChoices .seg{background:var(--color-soft)}
+ .hero .introChoices .launchLab{border-color:transparent;color:var(--color-muted);font-weight:560}
+ .hero .introChoices .launchLab svg{color:inherit}
+ .hero .launchLab:hover{color:var(--color-ink)}
+ .hero .heroArt{border-radius:clamp(24px,2.6vw,42px)}
+ .hero .heroArt:has(.originalDP[aria-hidden=false]){background:#f5f5f7}
+ .hero .heroArt img.originalDP{width:100%;height:97%;margin:auto auto 0;mix-blend-mode:multiply}
+ .heroArt :is(.profileOpen,.pause){background:#ffffffeb;box-shadow:0 2px 10px #0000000b;border:1px solid #0000000a;backdrop-filter:blur(12px);color:#161619}
+ .hero .actions{margin-top:26px}
+ .hero .actions .btn{min-height:52px;font-size:.95rem;font-weight:610;letter-spacing:-.014em}
+ .hero .actions .secondary,.workHead .filter{background:var(--color-soft);border-color:transparent}
+ .intro .assistantEntry{margin-top:18px}
+ .intro .assistantEntry .askLink{color:var(--color-muted);font-size:.85rem;font-weight:540}
+ .intro .assistantEntry .askLink:hover{color:var(--color-ink)}
+ #projects{padding-top:clamp(28px,3.7vw,56px)}
+ .galleryTitle h2,.cvPage h2,.contactPanel h2,.story h2{letter-spacing:-.045em}
+ .projects .scopes button{font-weight:550;color:var(--color-muted)}
+ .projects .scopes button[aria-pressed=true]{background:var(--color-ink);color:var(--page)}
+ .projects .scopes button:not([aria-pressed=true]):hover{background:var(--color-soft);color:var(--color-ink)}
+ .results:not(.list) .thumb{border-radius:clamp(16px,1.35vw,23px);isolation:isolate}
+ .results .meta strong{letter-spacing:-.018em}
+ .results:not(.list) .meta{margin-top:12px}
+ dialog:not(.lab){border-radius:26px;box-shadow:0 24px 100px #0002}
+ dialog::backdrop{background:rgba(12,12,17,.32);backdrop-filter:blur(9px)}
+ .projectDialog .modalbar{background:var(--panel)}
+ .cvPage .roleBrief,.contactPanel{border-radius:28px}
+ .cvPage .roleBrief{background:var(--color-soft)}
+}
+@media screen and (min-width:981px){
+ :root{--head:78px}
+ #home .hero{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:5%}
+ #home .heroArt{aspect-ratio:1.28}
+ #home .hero h1{font-size:clamp(42px,4.56vw,74px)}
+ .galleryTitle h2{font-size:clamp(30px,2.6vw,42px)}
+ .workHead{margin-bottom:24px}
+ .projects .browse{margin-bottom:26px}
+}
+@media screen and (max-width:980px){
+ .hero .introCopy p{font-size:16px}
+ .hero .actions .btn{font-size:.85rem;min-height:48px;padding-inline:15px}
+ .hero .introChoices{gap:6px}
+ .hero .introChoices .launchLab{padding-inline:8px;font-size:.76rem}
+}
+@media screen and (max-width:720px){
+ #home .hero{padding-block:26px 34px;gap:26px}
+ #home .hero h1{font-size:clamp(28px,9.65vw,54px);margin:23px 0 16px}
+ .hero .introCopy{min-height:0}
+ .hero .introCopy p{max-width:48ch;line-height:1.5}
+ .hero .actions{margin-top:21px}
+ .intro .assistantEntry{margin-top:13px}
+ .hero .heroArt{aspect-ratio:1.34}
+ .hero .actions .btn{flex:1;padding-inline:8px;gap:7px}
+ .hero .assistantEntry{gap:4px 14px}
+ .hero .assistantEntry .askLink{font-size:.79rem}
+ .projects .browse{scroll-padding-inline:4px}
+ .workHead .filter{min-height:46px}
+ dialog:not(.lab){border-radius:21px}
+}
+@media screen and (max-width:365px){
+ .hero .actions .btn{font-size:.79rem;gap:5px}
+ .hero .introChoices .launchLab{padding-inline:4px}
+ .hero .assistantEntry .askLink{font-size:.72rem}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .hero .introCopy>*{animation:copyIn .35s var(--ease)}
+ @keyframes copyIn{from{opacity:0;transform:translateY(5px)}}
+ .hero .heroArt img.originalDP{transition:transform .8s var(--ease);transform-origin:bottom}
+ .btn,.hero .introChoices button,.workHead button,.scopes button{transition:background-color .24s,color .24s,border-color .24s,box-shadow .28s,transform .32s var(--ease),translate .3s var(--ease)}
+ .btn:active,.scopes button:active{transform:scale(.974)}
+ .btn:not(:disabled):hover{box-shadow:0 4px 12px #00000010;transform:translateY(-1px)}
+ .results:not(.list) .thumb{transition:transform .4s var(--ease)}
+ .results:not(.list) .shot:hover .thumb{transform:translateY(-3px)}
+ .results:not(.list) .shot:active .thumb{transform:scale(.984)}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .heroArt:hover img.originalDP{transform:scale(1.025)}
+}
+@media screen {
+ .projects .browse{overflow-x:auto;scrollbar-width:none}
+ .browse .scopes{width:max-content;flex-wrap:nowrap}
+ .browse .scopes button{white-space:nowrap}
+ .projects .browse:focus-within{outline-offset:4px}
+ .projects .scopes button:focus-visible{outline-offset:-3px}
+ .hero .introCopy{align-items:start}
+}
+@media screen and (max-width:720px){
+ .hero .introCopy{min-height:96px}
+ .hero .techBullets{gap:6px}
+ .hero .techBullets li{font-size:.875rem}
+}

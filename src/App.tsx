@@ -8,7 +8,7 @@ import AppActions from './AppActions'
 import Notes from './Notes'
 import {progress,sectionLinks} from './interactions'
 import {useEffect,useRef,useState} from 'react'
-import {Check,Download,Github,Mail,Menu,X,Pause,Play,BriefcaseBusiness,Linkedin,MapPin,GraduationCap} from 'lucide-react'
+import {Download,Github,Mail,Menu,X,Pause,Play,BriefcaseBusiness,Linkedin,MapPin,GraduationCap} from 'lucide-react'
 import {useAppearance,type Appearance} from './appearance'
 import {PanelsTopLeft,Layers,UserRound,ArrowUp,Moon,Sun,Search} from 'lucide-react'
 import {NetworkNotice,useConnection} from './Network'
@@ -102,7 +102,6 @@ function Header({theme,show}:{theme:Appearance,show:()=>void}){
 }
 
 const words=['web apps.','APIs.','interfaces.']
-const intro=['Java backend and full-stack developer','Spring Boot, .NET and Node.js','C-DAC student at MET Nashik']
 const stack=['React and JavaScript for browser interfaces','Java and ASP.NET Core MVC for backend services','SQL for data and Selenium for browser tests']
 function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
  const [tech,setTech]=useState(false)
@@ -127,8 +126,9 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
     <button aria-pressed={!tech} onClick={()=>setTech(false)}><UserRound aria-hidden="true"/>Overview</button>
     <button aria-pressed={tech} onClick={()=>setTech(true)}><Layers aria-hidden="true"/>Tech stack</button>
    </div><button className="launchLab" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('open-lab'))}><Terminal/>Developer mode</button></div>
-   <h1 key={String(tech)}>{tech?<>From database<br/>to <em>browser.</em></>:<>Hi, I’m Prathamesh.<br/>I build <em key={index}>{words[index]}<svg viewBox="0 0 212 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q83 -3 209 6Q99 5 7 13Z" fill="currentColor"/></svg></em></>}</h1>
-   <ul className={tech?"techBullets":""} key={tech?1:0}>{(tech?stack:intro).map((t,i)=><li key={t}><span>{tech?(i===0?<Braces/>:i===1?<Server/>:<Database/>):<Check strokeWidth={3} aria-hidden="true"/>}</span>{t}</li>)}</ul>
+   <h1 key={String(tech)}>{tech?<>From database<br/>to <em>browser.</em></>:<>Hi, I’m Prathamesh.<br/>I build <em key={index}>{words[index]}</em></>}</h1>
+   <div className="introCopy">{tech?<ul className="techBullets">{stack.map((t,i)=><li key={t}><span>{i===0?<Braces/>:i===1?<Server/>:<Database/>}</span>{t}</li>)}</ul>:
+    <p>I’m a full-stack developer studying advanced computing at C-DAC, MET Nashik. I work with Java, Spring Boot, .NET and React.</p>}</div>
    <div className="actions"><a className="btn primary" href={tech?'#skills':'#projects'}><span className="jump"><PanelsTopLeft aria-hidden="true"/></span>{tech?'Explore skills':'View projects'}</a>
     <a href="#contact" className="btn secondary"><Mail/>Get in touch</a></div><Assistant/>
   </div>
