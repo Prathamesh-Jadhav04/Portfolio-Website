@@ -128,3 +128,35 @@
  .introChoices .seg button{padding-inline:6px;letter-spacing:0}
  .introChoices .mobileRecruit{font-size:.73rem}
 }
+
+/* Recruiter overview and interview handoff */
+.cvPage .cvIntro{padding-block:clamp(24px,3vw,40px);border:0}
+.roleBrief{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px 5%;padding:clamp(18px,2.4vw,32px);background:var(--color-tray);border-radius:24px;margin-bottom:12px}
+.roleBrief .seg{background:var(--color-rule)}
+.roleBrief .seg button{height:38px;font-size:.83rem;font-weight:650;text-transform:none;letter-spacing:0}
+.roleBrief h2{margin:14px 0 6px;line-height:1.3;font-size:clamp(1.15rem,2vw,1.52rem);text-wrap:balance}
+.roleBrief p{max-width:68ch;color:var(--color-muted);font-size:.96rem;line-height:1.6}
+.briefActions{display:grid;gap:10px}
+.briefActions .btn{min-height:46px;font-size:.89rem;gap:9px}
+.briefActions .btn svg,.briefEditor svg{width:18px;height:18px}
+.hiringSheet .recruiterMatch{width:100%;padding:0;overflow:visible}
+.hiringSheet .recruiterMatch .coach{margin-top:14px}
+.hiringSheet .recruiterMatch .coach .presets button{padding:8px 13px}
+.briefEditor fieldset{display:grid;grid-template-columns:1fr 1fr;gap:9px;min-width:0;margin:10px 0 16px}
+.briefEditor legend,.briefEditor p{font-size:.9rem;color:var(--color-muted);margin-block:10px}
+.briefEditor label{display:flex;align-items:center;gap:10px;border:1px solid var(--color-rule);border-radius:13px;padding:12px;cursor:pointer;font-size:.92rem;font-weight:620}
+.briefEditor label:has(:checked){background:var(--color-tray);border-color:var(--subtle)}
+.briefEditor input{width:17px;height:17px;flex-shrink:0;accent-color:var(--focus)}
+.briefEditor small{display:block;color:var(--color-muted);font-weight:500}
+.briefEditor textarea{display:block;width:100%;border-radius:12px;padding:14px;background:var(--color-soft);font-size:.9rem;line-height:1.55;resize:vertical;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .roleBrief{grid-template-columns:1fr;gap:16px}
+ .briefActions{display:flex;flex-wrap:wrap}
+ .briefActions .btn{flex:1 1 220px;padding-inline:12px}
+}
+@media(max-width:420px){
+ .briefEditor fieldset{grid-template-columns:1fr}
+ .briefEditor label{padding:8px 12px}
+ .roleBrief .seg button{padding-inline:12px}
+}
+.briefEditor .shareActions{margin-top:14px}

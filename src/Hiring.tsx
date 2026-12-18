@@ -5,7 +5,7 @@ import {projects} from './projects'
 import {evidence} from './Studies'
 
 const profile='https://prathamesh-jadhav.juicyguild1.chatgpt.site/recruiter'
-const profileURL=(full:boolean)=>profile+(full?'?role=full-stack':'')
+export const profileURL=(full:boolean)=>profile+(full?'?role=full-stack':'')
 const qrURL=(full:boolean)=>full?'/recruiter-full-stack.png':'/recruiter.png'
 export const selected=(full:boolean)=>full?['spends','reader','causal','nuro']:['causal','nuro','spends','reader']
 export const descriptions:Record<string,string>={
@@ -14,7 +14,7 @@ export const descriptions:Record<string,string>={
  spends:'I built an expense dashboard with two ways to save data. Guests keep transactions in their browser. Signed-in users load their records from Supabase, filtered by account ID.',
  reader:'I built a reader that saves the last paragraph, bookmarks and highlights on the device. A service worker caches essays and the latest news brief for offline reading.'
 }
-const prompts:Record<string,[string,string,string]>={
+export const prompts:Record<string,[string,string,string]>={
  causal:['Payment recovery','What happens if a payment times out after the customer has been charged?',
  'A lost response leaves the outcome uncertain. I check the payment service for a recorded charge before continuing. If the answer is still unclear, I keep the order pending for reconciliation. The customer waits longer, but the system avoids blindly charging them again.'],
  nuro:['Search coverage','What happens to a ranked search when one worker goes offline?',

@@ -1,3 +1,4 @@
+import {RecruiterBrief,SourceProof} from './RecruiterBrief'
 import {usePublishing} from './publishing'
 import {useState,useEffect} from 'react'
 import {BookOpen, BriefcaseBusiness, CalendarDays, ChevronDown, CodeXml, Download, Github, GraduationCap, Mail, MapPin, Moon, Sun, Share2, Printer, Linkedin, MessageSquare} from 'lucide-react'
@@ -18,16 +19,14 @@ const milestones=[
  {date:'Aug 2026 – present',name:'C-DAC · MET Nashik',text:'Post Graduate Certificate Programme in Advanced Computing (PGCP-AC).',icon:GraduationCap},
  {date:'2026',name:'B.E. in Computer Science and Engineering',text:'College of Engineering and Technology, Akola.',icon:GraduationCap}
 ]
-function SelectedWork({full,role}:{full:boolean;role:(full:boolean)=>void}){
+function SelectedWork({full}:{full:boolean}){
  const [opened,expand]=useState(full?'spends':'causal')
  useEffect(()=>expand(full?'spends':'causal'),[full])
  const order=selected(full)
  return <section aria-labelledby="selected-title">
   <div className="cvSectionTop">
    <h2 id="selected-title">Selected projects</h2>
-   <div role="group" aria-label="Prioritize projects by role" className="seg" data-tech={full}>
-    {['Backend','Full-stack'].map((label,i)=><button key={label} aria-pressed={full===!!i} onClick={()=>{role(!!i);expand(i?'spends':'causal')}}>{label}</button>)}
-   </div>
+
   </div>
   <div className="cvProjects">{order.map(id=>{
    const p=projects.find(item=>item.id===id)!
@@ -40,7 +39,7 @@ function SelectedWork({full,role}:{full:boolean;role:(full:boolean)=>void}){
     </button></h3>
     <div hidden={!visible} className="cvDescription" id={'summary-'+id}>
      <p>{descriptions[id]}</p>
-     <div><a href={'/?project='+id+'#projects'}><BookOpen/>Case study</a><a href={p.repo} {...external}><Github/>Source code</a></div>
+     <div><a href={'/?project='+id+'#projects'}><BookOpen/>Case study</a><a href={p.repo} {...external}><Github/>Source code</a><SourceProof id={id}/></div>
     </div>
    </article>
   })}</div>
@@ -54,7 +53,9 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
  useEffect(()=>{
   const sync=()=>setFull(new URLSearchParams(location.search).get('role')==='full-stack')
   sync()
-  if(location.hash==='#highlights')requestAnimationFrame(()=>document.getElementById('highlights')?.scrollIntoView({behavior:'instant'}))
+  const target=location.hash.slice(1)
+  if(['highlights','skills','architecture','compare','contributions','certifications'].includes(target))
+   requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({behavior:'instant'}))
   window.addEventListener('popstate',sync)
   return ()=>window.removeEventListener('popstate',sync)
  },[])
@@ -96,11 +97,12 @@ export default function Recruiter({theme,online}:{theme:Appearance;online:boolea
      </div>
     </div>
    </section>
+   <RecruiterBrief full={full} role={role}/>
    <nav className="cvJump" aria-label="Recruiter shortcuts">
     <a href="#highlights">Interview highlights</a><a href="#skills">Skill matrix</a><a href="#architecture">Architecture</a><a href="#compare">Compare projects</a><a href="#contributions">GitHub activity</a><a href="#certifications">Training</a>
    </nav>
    <div className="cvBody">
-    <SelectedWork full={full} role={role}/>
+    <SelectedWork full={full}/>
     <section aria-labelledby="timeline-title" className="cvTimeline">
      <div className="cvSectionTop"><h2 id="timeline-title">Career timeline</h2><CalendarDays aria-hidden="true"/></div>
      <ol>{milestones.map(({name,text,url,date,icon:Icon})=><li key={name}>
