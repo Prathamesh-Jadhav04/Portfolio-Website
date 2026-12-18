@@ -1,3 +1,5 @@
+import Lab from './Lab'
+import {Terminal} from 'lucide-react'
 import {pointerMotion} from './motion17'
 import AppActions from './AppActions'
 import Notes from './Notes'
@@ -120,7 +122,7 @@ function Hero({openCity,dark}:{openCity:()=>void;dark:boolean}){
    <div className="introChoices"><div className="seg" data-tech={tech} role="group" aria-label="Introduction view">
     <button aria-pressed={!tech} onClick={()=>setTech(false)}><UserRound aria-hidden="true"/>Overview</button>
     <button aria-pressed={tech} onClick={()=>setTech(true)}><Layers aria-hidden="true"/>Tech stack</button>
-   </div><a className="mobileRecruit" href="/recruiter"><BriefcaseBusiness/>Recruiter mode</a></div>
+   </div><button className="launchLab" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('open-lab'))}><Terminal/>Developer mode</button></div>
    <h1 key={String(tech)}>{tech?<>From database<br/>to <em>browser.</em></>:<>Hi, I’m Prathamesh.<br/>I build <em key={index}>{words[index]}<svg viewBox="0 0 212 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q83 -3 209 6Q99 5 7 13Z" fill="currentColor"/></svg></em></>}</h1>
    <ul key={tech?1:0}>{(tech?stack:intro).map(t=><li key={t}><span><Check strokeWidth={3} aria-hidden="true"/></span>{t}</li>)}</ul>
    <div className="actions"><a className="btn primary" href={tech?'#skills':'#projects'}><span className="jump"><PanelsTopLeft aria-hidden="true"/></span>{tech?'Explore skills':'View projects'}</a>
@@ -157,11 +159,17 @@ export default function App({recruiter:initial=false}:{recruiter?:boolean}){
  },[recruiter])
  const theme=useAppearance()
  const online=useConnection()
+ const [lab,setLab]=useState(false)
+ useEffect(()=>{
+  function launch(){if(!recruiter)setLab(true)}
+  window.addEventListener('open-lab',launch)
+  return ()=>window.removeEventListener('open-lab',launch)
+ },[recruiter])
  const [commands,setCommands]=useState(false)
  useEffect(()=>{
   if(recruiter)return
   function shortcut(event:KeyboardEvent){
-   if(event.isComposing||event.defaultPrevented||event.altKey||event.shiftKey)return
+   if(lab||event.isComposing||event.defaultPrevented||event.altKey||event.shiftKey)return
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
     event.preventDefault()
     if(!event.repeat)setCommands(open=>!open)
@@ -169,7 +177,7 @@ export default function App({recruiter:initial=false}:{recruiter?:boolean}){
   }
   document.addEventListener('keydown',shortcut)
   return ()=>document.removeEventListener('keydown',shortcut)
- },[recruiter])
+ },[recruiter,lab])
  if(recruiter)return <Recruiter theme={theme} online={online}/>
  return <div id="home">
   <a className="skip" href="#projects">Skip to projects</a>
@@ -182,6 +190,7 @@ export default function App({recruiter:initial=false}:{recruiter?:boolean}){
    <div className="links"><a aria-label="GitHub profile" href={github} {...external}><Github/></a><a href={linkedin} {...external} aria-label="LinkedIn profile"><Linkedin/></a><a href={'mailto:'+email} aria-label="Email Prathamesh"><Mail/></a></div></div>
    <div className="legal"><span>© 2026 Prathamesh Jadhav · Aggregate view counts only</span><span><a href="/recruiter">Recruiter profile</a> · <a href={resume} download>Résumé PDF</a></span><a href="#home" className="topLink">Back to top <ArrowUp/></a></div>
   </footer>
+  {lab&&<Lab close={()=>setLab(false)}/>}
   <PrintProfile/>
  </div>
 }

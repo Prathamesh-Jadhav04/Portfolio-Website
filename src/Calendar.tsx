@@ -10,7 +10,7 @@ const label=(d:string)=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',mo
 type Activity=typeof byDate
 type Feed={data:Activity;until:string}
 let cache:{feed:Feed;at:number}|undefined
-async function commits(signal:AbortSignal):Promise<Feed>{
+export async function commits(signal:AbortSignal):Promise<Feed>{
  const until=iso(Math.max(Date.now(),Date.parse(asOf)))
  const from=iso(Date.parse(until)-364*dayMs)
  const query='author:'+owner+' author-date:'+from+'..'+until

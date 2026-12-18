@@ -41,6 +41,7 @@ export default function Commands({theme,dismiss,navigate,projects,openProject}:P
   label,icon,keywords,group:'Go to',run:()=>navigate(id)
  })
  const actions:Item[]=[
+  {label:'Developer mode',icon:LayoutGrid,group:'Go to',keywords:'editor terminal code playground api github globe leetcode hackerrank',run:()=>window.dispatchEvent(new Event('open-lab'))},
   {label:'Recruiter mode',icon:UserRound,group:'Go to',keywords:'résumé cv hiring availability career timeline',run:()=>goToView('/recruiter')},
   {label:'Interview highlights',icon:BookMarked,group:'Go to',keywords:'recruiter questions',run:()=>goToView('/recruiter#highlights')},
   destination('Projects','projects',LayoutGrid,'work gallery portfolio'),
